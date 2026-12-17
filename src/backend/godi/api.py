@@ -223,6 +223,9 @@ def post_checkin(req):
         "coaching_source": advice["source"],
     })
     store.set_night_state(today, baby["id"], t.status.lower())
+    # One structured line per check-in, so CloudWatch shows the rules decision and who wrote the words.
+    log.info(json.dumps({"event": "checkin", "baby_id": baby["id"], "status": t.status,
+                         "reasons": t.reasons, "coaching_source": advice["source"]}))
 
     resp = {"status": t.status, "reasons_hi": t.reasons_hi, "coaching_hi": advice["text"],
             "coaching_source": advice["source"]}

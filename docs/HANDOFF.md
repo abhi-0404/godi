@@ -6,7 +6,8 @@
 - Backend (src/backend): SAM stack, 266 pytest tests green, sam validate and sam build OK. NOT deployed yet.
 - Frontend (src/frontend): React + Vite + Leaflet, builds, offline mock mode mirrors the Python rules (check-mock.mjs passes).
 - Reviewer pass done; fixes applied. Safety change: an unanswered lethargy question is never read as "no" (YELLOW, reason lethargy_unknown).
-- In progress (agents): evals + backtest (src/backend/evals, docs/evidence.md); ensemble forecast confidence, district dashboard, async voice.
+- Done since: 3-model ensemble forecast confidence, district/payer dashboard (/district), async voice (start + poll), eval suite (docs/evidence.md: triage 86/86 and 7,776-combination sweep with 0 unsafe GREEN; cold-night backtest; voice parser held-out 75% all-fields; coaching guard), cold-night alert at forecast <= 12C (2C margin from backtest). 387 backend tests green.
+- In progress: demo/video-script.md, demo/writeup.md, demo/judge-faq.md (pitch writer agent).
 
 ## Blocked on the user
 - Sign in to the AWS console and Telegram Web in the Chrome tabs (Claude tab group). Then Claude creates the IAM deploy user/profile `godi`, the Telegram bot, and deploys.

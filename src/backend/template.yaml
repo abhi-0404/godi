@@ -31,6 +31,10 @@ Globals:
   Function:
     Runtime: python3.12
     Architectures: [arm64]
+    LoggingConfig:
+      LogFormat: JSON
+      ApplicationLogLevel: INFO
+      SystemLogLevel: WARN
     Timeout: 30
     MemorySize: 512
     # CodeUri is the backend folder. `sam build` copies the source (not .venv, a few hundred KB in
