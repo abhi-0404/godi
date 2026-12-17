@@ -155,7 +155,7 @@ export default function Replay() {
               <div className="night-detail" role="status">
                 <b>{fmt(night.date)}</b>
                 <span className={night.cold_night ? "cold-t" : ""}>{Number(night.min_c).toFixed(1)}°C</span>
-                {night.cold_night && <span className="badge cold-wave">शीत लहर</span>}
+                {night.cold_night && <span className="badge cold-wave">ठंडी रात</span>}
                 <span className={`hi-count${highCount(night) ? " on" : ""}`}>
                   {highCount(night)} बच्चे ज़्यादा जोखिम में <small>high-risk</small>
                 </span>

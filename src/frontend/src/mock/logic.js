@@ -77,6 +77,8 @@ export function triage({ feet = null, feeding = null, lethargic = null, temp_c =
 
 export const TRACK_DAYS = 42;
 export const COLD_NIGHT_C = 10.0;
+// risk.py ALERT_MARGIN_C: forecast safety margin from the backtest (alert at <= 12C)
+export const ALERT_MARGIN_C = 2.0;
 export const HIGH = "high";
 export const MEDIUM = "medium";
 export const LOW = "low";
@@ -98,7 +100,7 @@ export function ageDays(baby, onIso) {
 }
 
 export function isColdNight(minC) {
-  return minC !== null && minC !== undefined && Number(minC) <= COLD_NIGHT_C;
+  return minC !== null && minC !== undefined && Number(minC) <= COLD_NIGHT_C + ALERT_MARGIN_C;
 }
 
 // Python's f"{m:.0f}" rounds half to even.

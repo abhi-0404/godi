@@ -3,7 +3,11 @@
 from datetime import date, datetime, timedelta
 
 TRACK_DAYS = 42  # HBNC window
-COLD_NIGHT_C = 10.0
+COLD_NIGHT_C = 10.0  # what counts as a cold night (also the ensemble's p_cold threshold)
+# Alert margin: the forecast backtest (docs/evidence.md) found forecasts ran about 1.3C too warm in
+# the Jan 2024 cold wave, so an alert at 10C missed 1 in 4 cold nights. Alerting at 12C caught
+# 96-99% of them for a few extra check-in messages. For newborns a missed night costs more.
+ALERT_MARGIN_C = 2.0
 
 HIGH = "high"
 MEDIUM = "medium"
@@ -16,7 +20,8 @@ def age_days(baby: dict, on: date) -> int:
 
 
 def is_cold_night(min_c) -> bool:
-    return min_c is not None and float(min_c) <= COLD_NIGHT_C
+    """Should tonight trigger the cold-night alert? Forecast at or below 10C plus the safety margin."""
+    return min_c is not None and float(min_c) <= COLD_NIGHT_C + ALERT_MARGIN_C
 
 
 def _age_points(days: int):

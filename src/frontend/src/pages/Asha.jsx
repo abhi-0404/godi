@@ -249,7 +249,7 @@ export default function Asha() {
           <div className="banner-temp">
             <span className="deg">{min !== null && min !== undefined ? `${Number(min).toFixed(0)}°C` : "--"}</span>
             <small>आज रात का<br />न्यूनतम</small>
-            {tonight && tonight.cold_night && <span className="badge cold-wave">शीत लहर <small>Cold wave</small></span>}
+            {tonight && tonight.cold_night && <span className="badge cold-wave">ठंडी रात <small>Cold night</small></span>}
           </div>
         </div>
         {tonight && tonight.confidence && <Confidence confidence={tonight.confidence} />}

@@ -236,7 +236,7 @@ export default function Mother({ babyId }) {
         <div className="tonight-temp" aria-label={minC !== null ? `आज रात का तापमान ${minC} डिग्री` : "तापमान"}>
           <span className="deg">{minC !== null ? `${Number(minC).toFixed(0)}°C` : "--"}</span>
           <small>आज रात <br />Tonight's low</small>
-          {cold && <span className="badge cold-wave">शीत लहर</span>}
+          {cold && <span className="badge cold-wave">ठंडी रात</span>}
         </div>
       </section>
 

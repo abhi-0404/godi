@@ -77,7 +77,8 @@ def test_seed_has_25_fictional_babies_inside_window():
 
 
 def test_cold_night_threshold():
-    assert is_cold_night(10) and not is_cold_night(10.1) and not is_cold_night(None)
+    # 10C cold-night definition plus the 2C forecast safety margin from the backtest
+    assert is_cold_night(10) and is_cold_night(12) and not is_cold_night(12.1) and not is_cold_night(None)
 
 
 def test_parse_daily_min_skips_nulls():

@@ -155,7 +155,7 @@ export default function District() {
           <div className="banner-temp">
             <span className="deg">{d.forecast_min_c !== null && d.forecast_min_c !== undefined ? `${Number(d.forecast_min_c).toFixed(0)}°C` : "--"}</span>
             <small>आज रात का<br />न्यूनतम</small>
-            {d.cold_night && <span className="badge cold-wave">शीत लहर <small>Cold wave</small></span>}
+            {d.cold_night && <span className="badge cold-wave">ठंडी रात <small>Cold night</small></span>}
           </div>
         </div>
         <p className="district-note">
