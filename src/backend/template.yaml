@@ -1,0 +1,237 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Godi: cold-night newborn safety. HTTP API + Lambda, DynamoDB, Polly, Transcribe, Bedrock,
+  EventBridge Scheduler (18:00 IST sweep) and a Step Functions RED escalation. All data is fictional.
+
+Parameters:
+  TelegramBotToken:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Telegram bot token from @BotFather. Leave empty to disable Telegram messages.
+  EscalationTimeoutSeconds:
+    Type: Number
+    Default: 120
+    MinValue: 10
+    Description: How long the ASHA has to acknowledge a RED alert before the ANM is told.
+  FrontendOrigin:
+    Type: String
+    Default: '*'
+    Description: Frontend URL (for links in Telegram messages), for example https://main.xxxx.amplifyapp.com
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    Timeout: 30
+    MemorySize: 512
+    # CodeUri is the backend folder. `sam build` copies the source (not .venv, a few hundred KB in
+    # total) into .aws-sam/build. There are no pip dependencies: boto3 comes with the Lambda runtime.
+    CodeUri: .
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref GodiTable
+        AUDIO_BUCKET: !Ref AudioBucket
+        TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
+        FRONTEND_ORIGIN: !Ref FrontendOrigin
+        ESCALATION_TIMEOUT_S: !Ref EscalationTimeoutSeconds
+        MODEL_ID: global.amazon.nova-2-lite-v1:0
+        BEDROCK_REGION: ap-south-1
+
+Resources:
+  GodiTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: PK, AttributeType: S}
+        - {AttributeName: SK, AttributeType: S}
+      KeySchema:
+        - {AttributeName: PK, KeyType: HASH}
+        - {AttributeName: SK, KeyType: RANGE}
+
+  AudioBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireAfterSevenDays
+            Status: Enabled
+            ExpirationInDays: 7
+      CorsConfiguration:
+        CorsRules:
+          # Demo only: any origin may PUT recordings and GET prompts through presigned URLs.
+          - AllowedOrigins: ['*']
+            AllowedMethods: [GET, PUT, HEAD]
+            AllowedHeaders: ['*']
+            ExposedHeaders: [ETag]
+            MaxAge: 3000
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ['*']
+        AllowMethods: ['*']
+        AllowHeaders: ['*']
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: godi.api.handler
+      Description: Godi HTTP API router
+      Environment:
+        Variables:
+          ESCALATION_ARN: !Ref EscalationStateMachine
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref GodiTable
+        - S3CrudPolicy:
+            BucketName: !Ref AudioBucket
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: '*'
+            - Effect: Allow
+              Action:
+                - transcribe:StartTranscriptionJob
+                - transcribe:GetTranscriptionJob
+              Resource: '*'
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:Converse
+              Resource:
+                - arn:aws:bedrock:*::foundation-model/*
+                - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/*
+            - Effect: Allow
+              # First use of a serverless foundation model auto-enables it through the Marketplace.
+              Action:
+                - aws-marketplace:ViewSubscriptions
+                - aws-marketplace:Subscribe
+              Resource: '*'
+            - Effect: Allow
+              Action: states:StartExecution
+              Resource: !Ref EscalationStateMachine
+            - Effect: Allow
+              Action:
+                - states:SendTaskSuccess
+                - states:SendTaskFailure
+              Resource: '*'
+      Events:
+        Root:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /
+            Method: ANY
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+
+  SweepFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: godi.sweep.handler
+      Description: Evening cold sweep (18:00 IST)
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref GodiTable
+      Events:
+        EveningSweep:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(0 18 * * ? *)
+            ScheduleExpressionTimezone: Asia/Kolkata
+            Description: Daily 6 PM IST cold-night sweep
+
+  NotifyAshaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: godi.escalation.notify_asha
+      Description: Escalation step 1, alert the ASHA and wait for the task token
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref GodiTable
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: states:SendTaskSuccess
+              Resource: '*'
+
+  NotifyAnmFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: godi.escalation.notify_anm
+      Description: Escalation step 2, tell the ANM when the ASHA did not answer
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref GodiTable
+
+  EscalationStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: STANDARD
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref NotifyAshaFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref NotifyAnmFunction
+      DefinitionSubstitutions:
+        NotifyAshaArn: !GetAtt NotifyAshaFunction.Arn
+        NotifyAnmArn: !GetAtt NotifyAnmFunction.Arn
+      Definition:
+        Comment: RED check-in escalation. ASHA first, ANM if there is no acknowledgement in time.
+        StartAt: NotifyAsha
+        States:
+          NotifyAsha:
+            Type: Task
+            Resource: arn:aws:states:::lambda:invoke.waitForTaskToken
+            # The API passes timeout_s (from the EscalationTimeoutSeconds parameter) in the input.
+            TimeoutSecondsPath: $.timeout_s
+            Parameters:
+              FunctionName: ${NotifyAshaArn}
+              Payload:
+                alert_id.$: $.alert_id
+                baby_id.$: $.baby_id
+                task_token.$: $$.Task.Token
+            ResultPath: $.ack
+            Catch:
+              # States.ALL includes States.Timeout; a failed ASHA notification escalates too.
+              - ErrorEquals: [States.ALL]
+                ResultPath: $.error
+                Next: NotifyAnm
+            Next: Resolved
+          NotifyAnm:
+            Type: Task
+            Resource: arn:aws:states:::lambda:invoke
+            Parameters:
+              FunctionName: ${NotifyAnmArn}
+              Payload.$: $
+            ResultPath: $.anm
+            Next: EscalatedToAnm
+          Resolved:
+            Type: Succeed
+          EscalatedToAnm:
+            Type: Succeed
+
+Outputs:
+  ApiUrl:
+    Description: Base URL of the HTTP API
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}
+  TableName:
+    Value: !Ref GodiTable
+  AudioBucketName:
+    Value: !Ref AudioBucket
+  StateMachineArn:
+    Value: !Ref EscalationStateMachine
