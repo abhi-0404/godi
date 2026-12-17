@@ -300,3 +300,71 @@ def test_audio_url_falls_back_to_standard_voice(aws):
     aws["polly"] = FlakyPolly()
     assert "op=get_object" in voice.audio_url("नमस्ते फिर से")
     assert [(c["VoiceId"], c["Engine"]) for c in aws["polly"].calls] == [("Aditi", "standard")]
+
+
+# ---- dialect, indirect phrasings, number words and units (parser fixes) ------------------------
+
+@pytest.mark.parametrize("text", [
+    "दूध नाहीं पियत", "लइका दूध नाही पियता", "बचवा दूध नाहीं पियत है", "लइका आज दूध नाहीं पी रहल बा",
+    "लइका के गोड़ ठंडा हो गइल बा आ दूध पियत नइखे",
+    "दूध पीना कम कर दिया है", "दूध खींच नहीं पा रहा", "बच्चा माँ का दूध पकड़ नहीं रहा",
+    "दूध मुँह में लेता ही नहीं", "doodh pilane par muh hata leta hai", "doodh nahi leta",
+    "baby only fed once since morning", "he can't latch", "he hardly feeds",
+])
+def test_poor_feeding_dialect_and_indirect_phrasings(text):
+    assert p(text)["feeding"] == "poor"
+
+
+@pytest.mark.parametrize("text", [
+    "लइका दूध पियत बा", "बच्चा दूध पियत है", "गोड़ गरम बाटे, दूध पियत बाटे", "he sucked well this evening",
+    "he drinks well",
+])
+def test_good_feeding_dialect_and_past_tense(text):
+    assert p(text)["feeding"] == "good"
+
+
+@pytest.mark.parametrize("text", [
+    "बहुत सोवत है", "बच्चा पूरा दिन सोवत रहा", "बच्चा जागत नाहीं बा", "लइका उठत नइखे",
+    "लरिका बहुत सोवत बाटे, जगावे पर भी नाहीं उठत", "बच्चा रो भी नहीं रहा",
+    "बच्चा 38 घंटे से सोया है, उठता नहीं", "baccha din bhar sota rehta hai",
+])
+def test_lethargy_sleeps_a_lot_and_dialect_negations(text):
+    assert p(text)["lethargic"] is True
+
+
+@pytest.mark.parametrize("text", ["बच्चा सुस्त तो नहीं है पर दूध कम पी रहा है", "गोड़ गरम बा, दूध पियत बा, सुस्त नइखे"])
+def test_lethargy_denial_with_particles_stays_false(text):
+    assert p(text)["lethargic"] is False
+
+
+def test_won_t_wake_for_feeds_is_not_good_feeding():
+    out = p("he has been sleeping the whole day and won't wake up for feeds")
+    assert out["lethargic"] is True and out["feeding"] != "good"
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("गोड़ बरफ जइसन बा", "cold"), ("पैर बरफ जैसे हैं", "cold"), ("पैर बर्फ जैसे हैं", "cold"),
+    ("गोड़ ठंडा नइखे", "warm"), ("पैर ठंडे तो नहीं हैं", "warm"),
+])
+def test_feet_dialect_and_ice(text, expected):
+    assert p(text)["feet"] == expected
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("छियानवे डिग्री आ रहा है", 35.6), ("थर्मामीटर में सत्तानवे पॉइंट आठ आ रहा है", 36.6),
+    ("अट्ठानवे पॉइंट छह", 37.0), ("सौ डिग्री बुखार है", 37.8), ("temperature 100.2 aa raha hai", 37.9),
+])
+def test_temperature_fahrenheit_in_words(text, expected):
+    assert p(text)["temp_c"] == pytest.approx(expected, abs=0.15)
+
+
+@pytest.mark.parametrize("text", [
+    "बच्चा 35 दिन का है, पैर गर्म हैं", "बच्चा 36 घंटे से दूध नहीं पी रहा", "बच्चा 40 दिन का है और दूध ठीक से पी रहा है",
+    "वज़न 2 किलो 40 ग्राम है", "baccha 38 din ka hai", "born 36 hours ago", "he is 40 days old",
+])
+def test_ages_and_weights_are_not_temperatures(text):
+    assert p(text)["temp_c"] is None
+
+
+def test_a_real_temperature_next_to_an_age_is_still_read():
+    assert p("बच्चा 10 दिन का है, तापमान 36.4")["temp_c"] == 36.4

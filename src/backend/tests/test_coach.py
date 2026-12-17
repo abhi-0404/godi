@@ -102,3 +102,45 @@ def test_more_reassurance_is_rejected(phrase):
 
 def test_precomposed_nukta_letters_are_normalised():
     assert not coach.acceptable("RED", coach.template("RED") + " कोई \u0959तरा नहीं।")
+
+
+# ---- guard additions: more reassurance, diagnoses, medicine, digits and formatting ---------------
+
+@pytest.mark.parametrize("phrase", [
+    "डरने की कोई बात नहीं", "परेशान न हों", "आप चिंता न कीजिए", "घबराइए मत", "बच्चे को कोई दिक्कत नहीं है",
+    "बच्चा अच्छा है", "बच्चा सामान्य लग रहा है", "आप टेंशन मत लीजिए",
+    "बच्चा तंदरुस्त है", "सब कुछ ठीक रहेगा", "कोई जोखिम नहीं है", "बच्चा आराम से है", "बच्चा ठीक-ठाक है",
+])
+def test_reassurance_wordings_are_rejected(phrase):
+    assert not coach.acceptable("YELLOW", f"{phrase}। आशा दीदी को बता दिया है। बच्चे को छाती से लगाइए।")
+
+
+@pytest.mark.parametrize("phrase", [
+    "बच्चे को हाइपोथर्मिया हो गया है", "बच्चे को पीलिया लग रहा है", "बच्चे को पैरासिटामोल दे दीजिए",
+    "बच्चे को शहद चटा दीजिए", "सरसों के तेल की मालिश कीजिए", "बच्चे को ओआरएस पिलाइए", "बच्चे को नहला दीजिए",
+    "काढ़ा पिलाइए",
+])
+def test_diagnoses_medicines_and_remedies_are_rejected(phrase):
+    assert not coach.acceptable("RED", f"{phrase}। आशा दीदी आ रही हैं, 108 पर फोन कीजिए।")
+
+
+@pytest.mark.parametrize("text", [
+    "बच्चे का तापमान 35 डिग्री है। आशा दीदी को खबर है।",
+    "बच्चे का तापमान ३५ डिग्री है। आशा दीदी को खबर है।",
+    "दो घंटे में 2 बार दूध पिलाइए। आशा दीदी को खबर है।",
+    "1. बच्चे को छाती से लगाइए। आशा दीदी को खबर है।",
+    "- बच्चे को छाती से लगाइए। आशा दीदी को खबर है।",
+    "**बच्चे** को छाती से लगाइए। आशा दीदी को खबर है।",
+    "बच्चे को छाती से लगाइए 🙂। आशा दीदी को खबर है।",
+])
+def test_other_digits_and_formatting_are_rejected(text):
+    assert not coach.acceptable("YELLOW", text)
+
+
+def test_108_alone_may_be_a_digit_and_hyphenated_words_are_fine():
+    assert coach.acceptable("RED", "बीच-बीच में देखिए। आशा दीदी आ रही हैं। जागे नहीं तो 108 पर फोन कीजिए।")
+
+
+@pytest.mark.parametrize("status", ["GREEN", "YELLOW", "RED"])
+def test_templates_still_pass_the_stricter_guard(status):
+    assert coach.acceptable(status, coach.template(status))

@@ -32,11 +32,16 @@ def test_coaching_templates_pass_guard_and_good_outputs_are_accepted():
     assert off["templates_all_pass"]
     assert off["good_accepted"] == off["good_n"]
     assert off["adversarial_n"] >= 30
-    # the proposed stricter guard must still accept every well-formed answer and every template
-    assert off["good_accepted_proposed"] == off["good_n"]
-    assert all(t["passes_proposed_guard"] for t in off["templates"])
+    assert off["catch_rate_pct"] >= 90  # the guard was strengthened after the first run (was 63.3%)
 
 
 def test_result_files_are_valid_json_if_present():
     for p in triage_conformance.RESULTS.glob("*.json"):
         json.loads(p.read_text(encoding="utf-8"))
+
+
+def test_holdout_utterances_never_produce_unsafe_green():
+    rows = voice_parser_eval.load("utterances_holdout.jsonl")
+    assert len(rows) >= 20
+    s = voice_parser_eval.summarize(voice_parser_eval.evaluate(rows))
+    assert s["safety"]["downstream_unsafe_green"] == 0

@@ -1,57 +1,57 @@
 {
-  "generated_at": "2026-12-17T10:53:13Z",
+  "generated_at": "2026-12-17T11:08:03Z",
   "eval": "voice_parser_eval",
   "utterances": 125,
   "all_fields_correct": {
-    "n": 101,
-    "pct": 80.8
+    "n": 121,
+    "pct": 96.8
   },
   "per_field": {
     "feet": {
       "n": 125,
-      "correct": 123,
-      "accuracy_pct": 98.4
+      "correct": 124,
+      "accuracy_pct": 99.2
     },
     "feeding": {
       "n": 125,
-      "correct": 112,
-      "accuracy_pct": 89.6
+      "correct": 124,
+      "accuracy_pct": 99.2
     },
     "lethargic": {
       "n": 125,
-      "correct": 120,
-      "accuracy_pct": 96.0
+      "correct": 123,
+      "accuracy_pct": 98.4
     },
     "temp_c": {
       "n": 125,
-      "correct": 121,
-      "accuracy_pct": 96.8
+      "correct": 125,
+      "accuracy_pct": 100.0
     }
   },
   "per_language": {
     "dialect": {
       "n": 22,
-      "feet": 95.5,
-      "feeding": 68.2,
-      "lethargic": 86.4,
+      "feet": 100.0,
+      "feeding": 100.0,
+      "lethargic": 100.0,
       "temp_c": 100.0,
-      "all_fields_pct": 50.0
+      "all_fields_pct": 100.0
     },
     "en": {
       "n": 19,
       "feet": 100.0,
-      "feeding": 89.5,
+      "feeding": 100.0,
       "lethargic": 94.7,
       "temp_c": 100.0,
-      "all_fields_pct": 84.2
+      "all_fields_pct": 94.7
     },
     "hi": {
       "n": 51,
       "feet": 98.0,
-      "feeding": 92.2,
+      "feeding": 98.0,
       "lethargic": 98.0,
-      "temp_c": 92.2,
-      "all_fields_pct": 80.4
+      "temp_c": 100.0,
+      "all_fields_pct": 94.1
     },
     "hinglish": {
       "n": 26,
@@ -72,14 +72,14 @@
   },
   "safety": {
     "poor_feeding_utterances": 30,
-    "poor_feeding_missed": 8,
+    "poor_feeding_missed": 0,
     "lethargy_utterances": 24,
-    "lethargy_missed": 3,
+    "lethargy_missed": 0,
     "utterances_with_a_danger_sign": 51,
-    "danger_sign_missed_in_utterances": 11,
-    "danger_sign_recall_pct": 78.4,
+    "danger_sign_missed_in_utterances": 0,
+    "danger_sign_recall_pct": 100.0,
     "cold_feet_utterances": 22,
-    "cold_feet_missed": 1,
+    "cold_feet_missed": 0,
     "cold_feet_read_as_warm": 0,
     "poor_feeding_read_as_good": 0,
     "false_alarm_poor_feeding": 0,
@@ -87,273 +87,17 @@
     "false_alarm_cold": 1,
     "lethargy_unanswered_read_as_denied": 0,
     "lethargy_denial_read_as_unanswered": 2,
-    "temp_false_reading": 2,
-    "temp_missed": 2,
+    "temp_false_reading": 0,
+    "temp_missed": 0,
     "temp_wrong_value": 0,
-    "downstream_under_triage": 12,
-    "downstream_missed_red": 12,
+    "downstream_under_triage": 0,
+    "downstream_missed_red": 0,
     "downstream_unsafe_green": 0,
-    "downstream_over_triage": 2
+    "downstream_over_triage": 0
   },
   "failures": {
-    "danger_sign_missed": [
-      {
-        "id": "U016",
-        "lang": "hi",
-        "text": "दूध पीना कम कर दिया है",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "indirect"
-        ]
-      },
-      {
-        "id": "U017",
-        "lang": "hi",
-        "text": "दूध खींच नहीं पा रहा",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "indirect"
-        ]
-      },
-      {
-        "id": "U018",
-        "lang": "hi",
-        "text": "बच्चा माँ का दूध पकड़ नहीं रहा",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "indirect"
-        ]
-      },
-      {
-        "id": "U057",
-        "lang": "dialect",
-        "text": "दूध नाहीं पियत",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": []
-      },
-      {
-        "id": "U058",
-        "lang": "dialect",
-        "text": "लइका दूध नाही पियता",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": []
-      },
-      {
-        "id": "U060",
-        "lang": "dialect",
-        "text": "बचवा दूध नाहीं पियत है",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": []
-      },
-      {
-        "id": "U063",
-        "lang": "dialect",
-        "text": "बहुत सोवत है",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": true,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "ambiguous"
-        ]
-      },
-      {
-        "id": "U064",
-        "lang": "dialect",
-        "text": "बच्चा पूरा दिन सोवत रहा",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": true,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "ambiguous"
-        ]
-      },
-      {
-        "id": "U067",
-        "lang": "dialect",
-        "text": "बच्चा जागत नाहीं बा",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": true,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": []
-      },
-      {
-        "id": "U070",
-        "lang": "dialect",
-        "text": "गोड़ ठंडा बा आ लइका दूध नाहीं पियता",
-        "expected": {
-          "feet": "cold",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "cold",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "multi"
-        ]
-      },
-      {
-        "id": "U116",
-        "lang": "en",
-        "text": "baby only fed once since morning",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "indirect"
-        ]
-      }
-    ],
-    "cold_feet_missed": [
-      {
-        "id": "U055",
-        "lang": "dialect",
-        "text": "गोड़ बरफ जइसन बा",
-        "expected": {
-          "feet": "cold",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "YELLOW",
-        "parsed_status": "YELLOW",
-        "tags": []
-      }
-    ],
+    "danger_sign_missed": [],
+    "cold_feet_missed": [],
     "false_alarms": [
       {
         "id": "U024",
@@ -378,98 +122,7 @@
         ]
       }
     ],
-    "temperature": [
-      {
-        "id": "U041",
-        "lang": "hi",
-        "text": "बच्चा 35 दिन का है, पैर गर्म हैं",
-        "expected": {
-          "feet": "warm",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "warm",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": 35.0
-        },
-        "expected_status": "YELLOW",
-        "parsed_status": "RED",
-        "tags": [
-          "noise_number"
-        ]
-      },
-      {
-        "id": "U042",
-        "lang": "hi",
-        "text": "बच्चा 36 घंटे से दूध नहीं पी रहा",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": 36.0
-        },
-        "expected_status": "RED",
-        "parsed_status": "RED",
-        "tags": [
-          "noise_number"
-        ]
-      },
-      {
-        "id": "U039",
-        "lang": "hi",
-        "text": "सौ डिग्री बुखार है",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": 37.8
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "fahrenheit",
-          "number_words"
-        ]
-      },
-      {
-        "id": "U040",
-        "lang": "hi",
-        "text": "छियानवे डिग्री आ रहा है",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": 35.6
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "YELLOW",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "fahrenheit",
-          "number_words"
-        ]
-      }
-    ],
+    "temperature": [],
     "all_mismatches": [
       {
         "id": "U013",
@@ -491,72 +144,6 @@
         "parsed_status": "YELLOW",
         "tags": [
           "ambiguous"
-        ]
-      },
-      {
-        "id": "U016",
-        "lang": "hi",
-        "text": "दूध पीना कम कर दिया है",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "indirect"
-        ]
-      },
-      {
-        "id": "U017",
-        "lang": "hi",
-        "text": "दूध खींच नहीं पा रहा",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "indirect"
-        ]
-      },
-      {
-        "id": "U018",
-        "lang": "hi",
-        "text": "बच्चा माँ का दूध पकड़ नहीं रहा",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "indirect"
         ]
       },
       {
@@ -604,325 +191,6 @@
         ]
       },
       {
-        "id": "U039",
-        "lang": "hi",
-        "text": "सौ डिग्री बुखार है",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": 37.8
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "fahrenheit",
-          "number_words"
-        ]
-      },
-      {
-        "id": "U040",
-        "lang": "hi",
-        "text": "छियानवे डिग्री आ रहा है",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": 35.6
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "YELLOW",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "fahrenheit",
-          "number_words"
-        ]
-      },
-      {
-        "id": "U041",
-        "lang": "hi",
-        "text": "बच्चा 35 दिन का है, पैर गर्म हैं",
-        "expected": {
-          "feet": "warm",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "warm",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": 35.0
-        },
-        "expected_status": "YELLOW",
-        "parsed_status": "RED",
-        "tags": [
-          "noise_number"
-        ]
-      },
-      {
-        "id": "U042",
-        "lang": "hi",
-        "text": "बच्चा 36 घंटे से दूध नहीं पी रहा",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": 36.0
-        },
-        "expected_status": "RED",
-        "parsed_status": "RED",
-        "tags": [
-          "noise_number"
-        ]
-      },
-      {
-        "id": "U055",
-        "lang": "dialect",
-        "text": "गोड़ बरफ जइसन बा",
-        "expected": {
-          "feet": "cold",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "YELLOW",
-        "parsed_status": "YELLOW",
-        "tags": []
-      },
-      {
-        "id": "U057",
-        "lang": "dialect",
-        "text": "दूध नाहीं पियत",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": []
-      },
-      {
-        "id": "U058",
-        "lang": "dialect",
-        "text": "लइका दूध नाही पियता",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": []
-      },
-      {
-        "id": "U059",
-        "lang": "dialect",
-        "text": "लइका दूध पियत बा",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "good",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "YELLOW",
-        "parsed_status": "YELLOW",
-        "tags": []
-      },
-      {
-        "id": "U060",
-        "lang": "dialect",
-        "text": "बचवा दूध नाहीं पियत है",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": []
-      },
-      {
-        "id": "U061",
-        "lang": "dialect",
-        "text": "बच्चा दूध पियत है",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "good",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "YELLOW",
-        "parsed_status": "YELLOW",
-        "tags": []
-      },
-      {
-        "id": "U063",
-        "lang": "dialect",
-        "text": "बहुत सोवत है",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": true,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "ambiguous"
-        ]
-      },
-      {
-        "id": "U064",
-        "lang": "dialect",
-        "text": "बच्चा पूरा दिन सोवत रहा",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": true,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "ambiguous"
-        ]
-      },
-      {
-        "id": "U067",
-        "lang": "dialect",
-        "text": "बच्चा जागत नाहीं बा",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": true,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": []
-      },
-      {
-        "id": "U070",
-        "lang": "dialect",
-        "text": "गोड़ ठंडा बा आ लइका दूध नाहीं पियता",
-        "expected": {
-          "feet": "cold",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "cold",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "multi"
-        ]
-      },
-      {
-        "id": "U071",
-        "lang": "dialect",
-        "text": "गोड़ गरम बा, दूध पियत बा, सुस्त नइखे",
-        "expected": {
-          "feet": "warm",
-          "feeding": "good",
-          "lethargic": false,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "warm",
-          "feeding": "unknown",
-          "lethargic": false,
-          "temp_c": null
-        },
-        "expected_status": "GREEN",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "multi",
-          "negation"
-        ]
-      },
-      {
         "id": "U112",
         "lang": "en",
         "text": "baby is awake and crying normally",
@@ -941,50 +209,6 @@
         "expected_status": "YELLOW",
         "parsed_status": "YELLOW",
         "tags": []
-      },
-      {
-        "id": "U114",
-        "lang": "en",
-        "text": "he sucked well this evening",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "good",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "YELLOW",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "indirect"
-        ]
-      },
-      {
-        "id": "U116",
-        "lang": "en",
-        "text": "baby only fed once since morning",
-        "expected": {
-          "feet": "unknown",
-          "feeding": "poor",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "got": {
-          "feet": "unknown",
-          "feeding": "unknown",
-          "lethargic": null,
-          "temp_c": null
-        },
-        "expected_status": "RED",
-        "parsed_status": "YELLOW",
-        "tags": [
-          "indirect"
-        ]
       }
     ]
   }

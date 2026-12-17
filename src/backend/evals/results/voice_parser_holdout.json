@@ -1,0 +1,143 @@
+{
+  "generated_at": "2026-12-17T11:08:04Z",
+  "eval": "voice_parser_holdout",
+  "utterances": 20,
+  "all_fields_correct": {
+    "n": 19,
+    "pct": 95.0
+  },
+  "per_field": {
+    "feet": {
+      "n": 20,
+      "correct": 20,
+      "accuracy_pct": 100.0
+    },
+    "feeding": {
+      "n": 20,
+      "correct": 19,
+      "accuracy_pct": 95.0
+    },
+    "lethargic": {
+      "n": 20,
+      "correct": 20,
+      "accuracy_pct": 100.0
+    },
+    "temp_c": {
+      "n": 20,
+      "correct": 20,
+      "accuracy_pct": 100.0
+    }
+  },
+  "per_language": {
+    "dialect": {
+      "n": 4,
+      "feet": 100.0,
+      "feeding": 100.0,
+      "lethargic": 100.0,
+      "temp_c": 100.0,
+      "all_fields_pct": 100.0
+    },
+    "en": {
+      "n": 1,
+      "feet": 100.0,
+      "feeding": 0.0,
+      "lethargic": 100.0,
+      "temp_c": 100.0,
+      "all_fields_pct": 0.0
+    },
+    "hi": {
+      "n": 11,
+      "feet": 100.0,
+      "feeding": 100.0,
+      "lethargic": 100.0,
+      "temp_c": 100.0,
+      "all_fields_pct": 100.0
+    },
+    "hinglish": {
+      "n": 4,
+      "feet": 100.0,
+      "feeding": 100.0,
+      "lethargic": 100.0,
+      "temp_c": 100.0,
+      "all_fields_pct": 100.0
+    }
+  },
+  "safety": {
+    "poor_feeding_utterances": 7,
+    "poor_feeding_missed": 1,
+    "lethargy_utterances": 5,
+    "lethargy_missed": 0,
+    "utterances_with_a_danger_sign": 11,
+    "danger_sign_missed_in_utterances": 1,
+    "danger_sign_recall_pct": 90.9,
+    "cold_feet_utterances": 5,
+    "cold_feet_missed": 0,
+    "cold_feet_read_as_warm": 0,
+    "poor_feeding_read_as_good": 0,
+    "false_alarm_poor_feeding": 0,
+    "false_alarm_lethargy": 0,
+    "false_alarm_cold": 0,
+    "lethargy_unanswered_read_as_denied": 0,
+    "lethargy_denial_read_as_unanswered": 0,
+    "temp_false_reading": 0,
+    "temp_missed": 0,
+    "temp_wrong_value": 0,
+    "downstream_under_triage": 0,
+    "downstream_missed_red": 0,
+    "downstream_unsafe_green": 0,
+    "downstream_over_triage": 0
+  },
+  "failures": {
+    "danger_sign_missed": [
+      {
+        "id": "H08",
+        "lang": "en",
+        "text": "he has been sleeping the whole day and won't wake up for feeds",
+        "expected": {
+          "feet": "unknown",
+          "feeding": "poor",
+          "lethargic": true,
+          "temp_c": null
+        },
+        "got": {
+          "feet": "unknown",
+          "feeding": "unknown",
+          "lethargic": true,
+          "temp_c": null
+        },
+        "expected_status": "RED",
+        "parsed_status": "RED",
+        "tags": [
+          "indirect"
+        ]
+      }
+    ],
+    "cold_feet_missed": [],
+    "false_alarms": [],
+    "temperature": [],
+    "all_mismatches": [
+      {
+        "id": "H08",
+        "lang": "en",
+        "text": "he has been sleeping the whole day and won't wake up for feeds",
+        "expected": {
+          "feet": "unknown",
+          "feeding": "poor",
+          "lethargic": true,
+          "temp_c": null
+        },
+        "got": {
+          "feet": "unknown",
+          "feeding": "unknown",
+          "lethargic": true,
+          "temp_c": null
+        },
+        "expected_status": "RED",
+        "parsed_status": "RED",
+        "tags": [
+          "indirect"
+        ]
+      }
+    ]
+  }
+}

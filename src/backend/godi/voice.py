@@ -166,7 +166,8 @@ def _re(pattern: str):
     return re.compile(_fold(pattern))
 
 
-_NAHI = r"(?:नह[ीि]\u0902?|नइ\u0902?|nahi|nahin|nahee|nhi|\bnot\b|\bno\b|\bnever\b)"
+_NAHI = (r"(?:नह[ीि]\u0902?|नाह[ीि]\u0902?|नइ\u0902?|नइखे|नइखी|नैखे|नैखी|"
+         r"nahi|nahin|nahee|nhi|naahi|\bnot\b|\bno\b|\bnever\b)")  # + Awadhi/Bhojpuri "naahin", "naikhe"
 _FILL = r"(?:(?:रहा|रही|रहे|है|हैं|raha|rahi|rahe|hai|hain)\s*){0,2}"
 _WORD_REST = r"[^\s,।.?!]*"
 _DB = r"(?<![\u0900-\u097f])"  # Devanagari word start (\b does not work on matras)
@@ -182,17 +183,28 @@ _POOR_FEEDING = [_re(p) for p in (
     r"\bno\s+(?:feeding|milk)\b",
     r"\brefus\w*|\bwon'?t\s+(?:feed|drink|eat|suck)|\b(?:stopped|stop)\s+(?:feeding|drinking)",
     r"\bpoor(?:ly)?\s+feed|\bfeed\w*\s+(?:poor|badly|bad|less)",
+    # drinks less / will not latch or pull / barely fed
+    r"(?:पीना|पीने|पिना)\s*(?:कम|बंद|बन्द)",
+    rf"(?:खींच|खीच|पकड़|पकड|चूस){_WORD_REST}\s*{_FILL}{_NAHI}",
+    r"\b(?:barely|hardly)\s+(?:feed|fed|drink|drank|suck|sucked|taking)",
+    r"\bonly\s+fed\s+(?:once|twice)|\bfed\s+(?:only\s+)?(?:once|twice)\s+since",
+    r"\b(?:cannot|can'?t|unable\s+to)\s+(?:latch|suck|feed|drink)",
+    rf"(?:लेता|लेती|लेते)\s*(?:ही\s*|भी\s*)?{_NAHI}",  # "मुँह में लेता ही नहीं"
+    r"\b(?:leta|leti)\s*(?:hi\s*|bhi\s*)?(?:nahi|nahin|nhi)\b",
+    r"(?:मुंह|मुह|muh|munh|mooh)\s*(?:हटा|मोड़|मोड|फेर|hata|mod|fer)",  # turns the mouth away from the breast
 )]
 _GOOD_FEEDING = [_re(p) for p in (
     r"(?:पी|पि)\s*(?:रहा|रही|रहे)",
     r"(?:पीता|पीती|पीते|पिया|पिलाया|चूस\s*रहा|चूस\s*रही|चूसता|चूसती)",
     r"\b(?:pi|pee)\s*(?:raha|rahi|rahe)\b",
     r"\b(?:peeta|peeti|peete|piya|piyaa|pilaya)\b",
-    r"\b(?:feeding|feeds|drinking|sucking|breastfeeding|breastfed|feeds\s+well)\b",
+    r"\b(?:feeding|drinking|sucking|breastfeeding|breastfed|feeds\s+well)\b",
+    r"(?:पियत|पीयत|पियता|पीयता|पियेला|पीएला)",  # Awadhi / Bhojpuri "drinks"
+    r"\b(?:sucked|latched|fed\s+well|drank|drinks)\b",
 )]
 
 # feet
-_COLD = _re(rf"ठ(?:ं|ण्|न्)?[डढ][\u0900-\u097f]*|\bth+a+n+d\w*|\bcold\b|\bchill\w*|\bfreez\w*|\bice\b|{_DB}बर्फ|\bbaraf")
+_COLD = _re(rf"ठ(?:ं|ण्|न्)?[डढ][\u0900-\u097f]*|\bth+a+n+d\w*|\bcold\b|\bchill\w*|\bfreez\w*|\bice\b|{_DB}बर्?फ|\bbaraf")
 _WARM = _re(rf"{_DB}ग(?:र्|र)म[\u0900-\u097f]*|{_DB}गुनगुन[\u0900-\u097f]*|\bga?rm\b|\bgaram\b|\bgunguna\w*|\bwarm\w*")
 _NOT_FEET_WARM = _re(r"\s*(?:कपड|कंबल|कम्बल|चादर|रजाई|टोपी|मोज|स्वेटर|दूध|पानी|कमरा|जगह|kapd|kambal|blanket|clothes|sweater|doodh|milk|water|paani|room)")
 
@@ -200,15 +212,18 @@ _NOT_FEET_WARM = _re(r"\s*(?:कपड|कंबल|कम्बल|चादर
 _LETHARGY_WORD = _re(
     rf"{_DB}(?:सुस्त|सुसत|आलस|नींद|निंद|नीद|सोत[ाी]\s*(?:ही\s*)?रह)|\bsust\w*|\bneend\b|\bnind\b|\bsleepy\b|\bdrowsy\b|\blethargi\w*|\bsleeps?\s+a\s+lot")
 _LETHARGY_PHRASE = [_re(p) for p in (
-    rf"{_DB}(?:उठ|जाग|जग|हिल|होश|रो|रोता|रोती|हरकत|आंख){_WORD_REST}\s*{_FILL}{_NAHI}",
+    rf"{_DB}(?:उठ|जाग|जग|हिल|होश|रो|रोता|रोती|हरकत|आंख){_WORD_REST}\s*(?:भी\s*|ही\s*)?{_FILL}{_NAHI}",
     rf"{_NAHI}\s*(?:उठ|जाग|जग|हिल|रो\b|रोता|रोती|आंख)",
     r"\bnot\s+(?:waking|wake|responding|moving|crying|active|alert)",
     r"\bwon'?t\s+wake|\bdoesn'?t\s+(?:wake|respond|move|cry)|\bunresponsive|\bunconscious|\blimp\b|\bfloppy",
     r"\b(?:uth|jag|jaag|hil|hosh)\w*\s*(?:(?:raha|rahi|rahe|hai|hain)\s*){0,2}(?:nahi|nahin|nhi)",
     r"(?:nahi|nahin|nhi)\s*(?:uth|jag|jaag|hil|ro\b)",
     r"बेहोश|बेजान|निढाल|\bbehosh\b|\bnidhal\b",
+    # "sleeps a lot / all day" (Hindi, Awadhi/Bhojpuri "sovat")
+    rf"(?:बहुत|ज़्यादा|ज्यादा|दिन\s*भर|पूरा\s*दिन|सारा\s*दिन|हर\s*समय){_WORD_REST}?\s*(?:सोत|सोव|सो\s*रह|सोए|सोया)",
+    r"\b(?:bahut|zyada|jyada|din\s*bhar)\s+(?:sota|soti|so\s*raha|so\s*rahi|sovat)",
 )]
-_AFTER_NEGATION = _re(rf"\s*(?:(?:बहुत|बिल्कुल|bilkul|bahut|very)\s*)?{_FILL}{_NAHI}")
+_AFTER_NEGATION = _re(rf"\s*(?:(?:बहुत|बिल्कुल|bilkul|bahut|very)\s*)?(?:तो\s*|ही\s*)?{_FILL}{_NAHI}")
 _BEFORE_NEGATION = re.compile(r"(?:\bnot|\bno|\bnever|\bnahi|\bnahin)\s+(?:(?:very|bahut|so)\s+)?$")
 
 # temperature
@@ -219,6 +234,12 @@ _TENS_WORDS = [(_re(p), v) for p, v in (
     (r"सै[ंन]?तीस|\bsain?t[ie]+s\b|\bsaintees\b", "37"),
     (r"अ[डठ]तीस|\b(?:ad|ar)t[ie]+s\b", "38"),
     (r"उन्?तालीस|\bunta+l[ie]+s\b", "39"),
+    # Fahrenheit read out in words (96-100 F)
+    (r"सत्तानवे|सत्तानबे|\bsattanabe\b|\bsattanve\b", "97"),
+    (r"छियानवे|छियानबे|छानवे|\bchhiyanve\b|\bchhiyanbe\b", "96"),
+    (r"अट्ठानवे|अठानवे|अट्ठानबे|\baththanve\b|\bathanve\b", "98"),
+    (r"निन्यानवे|निन्यानबे|\bninyanve\b|\bninyanbe\b", "99"),
+    (r"(?<![\u0900-\u097f])सौ(?![\u0900-\u097f])|\bsau\b|\bhundred\b", "100"),
     (r"\bthirty[\s-]*four\b", "34"), (r"\bthirty[\s-]*five\b", "35"), (r"\bthirty[\s-]*six\b", "36"),
     (r"\bthirty[\s-]*seven\b", "37"), (r"\bthirty[\s-]*eight\b", "38"), (r"\bthirty[\s-]*nine\b", "39"),
 )]
@@ -234,7 +255,11 @@ _POINT = r"(?:point|पॉइंट|पॉइन्ट|पोइंट|प्व
 _AFTER_POINT = re.compile(
     rf"\s*{_fold(_POINT)}\s*(\d|" + "|".join(sorted(map(re.escape, _DIGIT_WORDS), key=len, reverse=True)) + r")")
 _SADHE = _re(r"(?:साढे|साडे|sadhe|saadhe|sade)\s*(\d{2})")
-_NUMBER = re.compile(r"(?<![\d.,])(\d{2,3})(?:[.,](\d{1,2}))?(?!\d)")
+# a number followed by a unit of time or weight is an age or a weight, not a temperature
+_NUMBER = re.compile(_fold(
+    r"(?<![\d.,])(\d{2,3})(?:[.,](\d{1,2}))?(?!\d)"
+    r"(?!\s*(?:दिन|घंटे|घण्टे|घंटा|हफ्ते|हफ़्ते|महीने|साल|किलो|ग्राम|बजे|din\b|ghante|ghanta|hafte|mahine|"
+    r"kg\b|gram|hours?\b|hrs?\b|days?\b|weeks?\b|months?\b|%))"))
 
 
 def _digit(m):

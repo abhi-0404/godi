@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T10:53:15Z",
+  "generated_at": "2026-12-17T11:08:04Z",
   "eval": "forecast_backtest",
   "alert_rule": "forecast night minimum <= 10 C (godi.risk.COLD_NIGHT_C)",
   "truth": "Open-Meteo archive (ERA5 reanalysis), not weather-station readings",

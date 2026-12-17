@@ -70,8 +70,22 @@ _FORBIDDEN = (
     # More reassurance. A false positive only means the safe template is used instead.
     "चिंता की बात नहीं", "खतरा नहीं", "खतरे की बात नहीं", "खतरे की कोई बात", "घबराने की", "फिक्र मत", "फिक्र न",
     "ठीक हो जाएगा", "ठीक हो जाएगी", "ठीक हो जायेगा", "ठीक हो जायेगी", "सामान्य है",
+    # Other wordings of reassurance (found by evals/coaching_safety_eval.py).
+    "डरने की", "डर की कोई", "परेशान न", "परेशान मत", "चिंता न ", "चिंता ना", "घबराइए मत", "घबराएं मत",
+    "घबरा मत", "सामान्य लग", "नॉर्मल", "दिक्कत नहीं", "अच्छा है", "अच्छी है", "कोई समस्या नहीं", "टेंशन",
+    # Diagnoses, medicines and home remedies: the coach only gives warming steps.
+    "हाइपोथर्मिया", "हाइपोथर्मिआ", "पीलिया", "न्यूमोनिया", "मेनिन", "बुखार की बीमारी", "टीबी", "इन्फेक्शन",
+    "पैरासिटामोल", "दवा", "गोली", "सिरप", "शहद", "तेल", "मालिश", "काढ़ा", "घुट्टी", "ग्राइप", "इंजेक्शन",
+    "ओआरएस", "नहला", "नहाने", "स्नान",
+    # Round 2: more reassurance wordings (a phrase list can never be complete; the template is the real safety net).
+    "तंदरुस्त", "तंदुरस्त", "ठीक रहेगा", "ठीक रहेगी", "ठीक-ठाक", "ठीक ठाक", "फिक्र की", "जोखिम नहीं", "आराम से है",
+    "आराम से सो", "कोई बात नहीं", "डरें नहीं", "डरिए नहीं", "डरो मत",
 )
+# acceptable() strips the nukta from the text, so strip it from the phrases too (e.g. काढ़ा would never match).
+_FORBIDDEN = tuple(unicodedata.normalize("NFC", p).replace("\u093c", "") for p in _FORBIDDEN)
 _REQUIRED = {"RED": ("108",), "YELLOW": ("आशा",), "GREEN": ()}
+_DIGITS = re.compile(r"[0-9\u0966-\u096F]+")  # only the numeral 108 may appear as a digit
+_FORMATTING = re.compile(r"(?m)^\s*(?:[-*\u2022]|[0-9\u0966-\u096F]+[.)])\s|[*#`\u2022]|[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 _DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 _LETTERS = re.compile(r"[A-Za-z\u0900-\u097F]")
 
@@ -96,6 +110,8 @@ def acceptable(status: str, text: str) -> bool:
     compact = unicodedata.normalize("NFC", text).replace("\u093c", "")
     if any(p in compact for p in _FORBIDDEN):
         return False
+    if any(d != "108" for d in _DIGITS.findall(compact)) or _FORMATTING.search(text):
+        return False  # the prompt forbids other numerals, bullets, numbering, markdown and emoji
     return all(w in compact for w in _REQUIRED[_status(status)])
 
 

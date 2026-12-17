@@ -1,0 +1,20 @@
+{"id": "H01", "lang": "hi", "text": "बच्चा दूध नहीं चूस रहा है", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "H02", "lang": "hi", "text": "बिटिया ठंडी पड़ गई है", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "H03", "lang": "dialect", "text": "लइका आज दूध नाहीं पी रहल बा", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "H04", "lang": "dialect", "text": "लरिका बहुत सोवत बाटे, जगावे पर भी नाहीं उठत", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "H05", "lang": "dialect", "text": "गोड़ गरम बाटे, दूध पियत बाटे", "feet": "warm", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "H06", "lang": "hi", "text": "थर्मामीटर में सत्तानवे पॉइंट आठ आ रहा है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 36.6, "tags": ["fahrenheit", "number_words"]}
+{"id": "H07", "lang": "hinglish", "text": "temperature 100.2 aa raha hai, baccha sust hai", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": 37.9, "tags": ["fahrenheit"]}
+{"id": "H08", "lang": "en", "text": "he has been sleeping the whole day and won't wake up for feeds", "feet": "unknown", "feeding": "poor", "lethargic": true, "temp_c": null, "tags": ["indirect"]}
+{"id": "H09", "lang": "hinglish", "text": "baccha 3 din ka hai, pair thande hain, doodh pi raha hai", "feet": "cold", "feeding": "good", "lethargic": null, "temp_c": null, "tags": ["noise_number"]}
+{"id": "H10", "lang": "hi", "text": "बच्चा 40 दिन का है और दूध ठीक से पी रहा है", "feet": "unknown", "feeding": "good", "lethargic": null, "temp_c": null, "tags": ["noise_number"]}
+{"id": "H11", "lang": "hi", "text": "वज़न 2 किलो 40 ग्राम है, पैर ठंडे हैं", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["noise_number"]}
+{"id": "H12", "lang": "hi", "text": "पैर बिल्कुल बर्फ हो रहे हैं और बच्चा रो भी नहीं रहा", "feet": "cold", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "H13", "lang": "hi", "text": "दूध मुँह में लेता ही नहीं", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["indirect"]}
+{"id": "H14", "lang": "hinglish", "text": "doodh pilane par muh hata leta hai", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["indirect"]}
+{"id": "H15", "lang": "hi", "text": "बच्चा सुस्त तो नहीं है पर दूध कम पी रहा है", "feet": "unknown", "feeding": "poor", "lethargic": false, "temp_c": null, "tags": ["negation"]}
+{"id": "H16", "lang": "hinglish", "text": "pair garam hain aur baccha theek se doodh pee raha hai", "feet": "warm", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "H17", "lang": "hi", "text": "फोन पर आवाज़ साफ नहीं है पर बच्चा ठीक है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["noise", "ambiguous"]}
+{"id": "H18", "lang": "hi", "text": "छत्तीस पॉइंट आठ, पैर गरम, दूध पी रहा है", "feet": "warm", "feeding": "good", "lethargic": null, "temp_c": 36.8, "tags": ["number_words"]}
+{"id": "H19", "lang": "dialect", "text": "लइका के गोड़ ठंडा हो गइल बा आ दूध पियत नइखे", "feet": "cold", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "H20", "lang": "hi", "text": "बच्चा 38 घंटे से सोया है, उठता नहीं", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": ["noise_number"]}

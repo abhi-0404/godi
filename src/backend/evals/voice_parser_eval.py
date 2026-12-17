@@ -2,7 +2,7 @@
 
 Dataset: evals/data/utterances.jsonl (one JSON object per line: text, lang, expected feet / feeding /
 lethargic / temp_c, tags). Labels are what a careful human listener would conclude, not what the
-parser outputs. Run:  cd src/backend; uv run --offline python -m evals.voice_parser_eval [--show-all]
+parser outputs. Run:  cd src/backend; uv run --offline python -m evals.voice_parser_eval [--show-all] [--holdout]
 
 Safety metrics (a missed danger sign matters more than a false alarm):
 - danger sign missed: the mother described poor feeding or lethargy and the parser did not return it.
@@ -23,9 +23,9 @@ ORDER = {"GREEN": 0, "YELLOW": 1, "RED": 2}
 TEMP_TOL = 0.15
 
 
-def load():
+def load(name="utterances.jsonl"):
     rows = []
-    with open(DATA / "utterances.jsonl", encoding="utf-8") as f:
+    with open(DATA / name, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
@@ -137,9 +137,11 @@ def summarize(res):
 
 def main(argv):
     ensure_utf8()
-    res = evaluate(load())
+    holdout = "--holdout" in argv  # 20 replies written after the parser fixes were designed (honest number)
+    res = evaluate(load("utterances_holdout.jsonl" if holdout else "utterances.jsonl"))
     s = summarize(res)
-    path = write_result("voice_parser_eval", {"eval": "voice_parser_eval", **s})
+    path = write_result("voice_parser_holdout" if holdout else "voice_parser_eval",
+                        {"eval": "voice_parser_holdout" if holdout else "voice_parser_eval", **s})
     print(f"utterances: {s['utterances']}   all four fields correct: {s['all_fields_correct']['n']} ({s['all_fields_correct']['pct']}%)")
     for f, v in s["per_field"].items():
         print(f"  {f:10s} {v['correct']}/{v['n']} = {v['accuracy_pct']}%")
