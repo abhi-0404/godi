@@ -4,6 +4,11 @@ import { speak, stopSpeaking } from "../hooks.js";
 import { FootIcon, BottleIcon, SleepIcon, MicIcon, SpeakerIcon } from "../components/Icons.jsx";
 import ResultCard from "../components/ResultCard.jsx";
 
+// Voice answers are transcribed in the background: the API returns a job at once and we poll it.
+const VOICE_POLL_MS = 2000;
+const VOICE_MAX_MS = 40000;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
 const PROMPT_FALLBACK =
   "नमस्ते। आज रात बहुत ठंड है। बच्चे के पैर छूकर देखिए, गर्म हैं या ठंडे? बच्चा ठीक से दूध पी रहा है? चाहें तो थर्मामीटर से तापमान भी देखिए।";
 
@@ -54,8 +59,11 @@ export default function Mother({ babyId }) {
   const audioRef = useRef(null);
   const recRef = useRef(null);
   const timerRef = useRef(null);
+  const aliveRef = useRef(true);
+  const [heardFor, setHeardFor] = useState(0); // seconds spent waiting for the transcript
 
   useEffect(() => {
+    aliveRef.current = true;
     let live = true;
     (async () => {
       try {
@@ -69,6 +77,7 @@ export default function Mother({ babyId }) {
     })();
     return () => {
       live = false;
+      aliveRef.current = false;
       stopSpeaking();
       if (audioRef.current) audioRef.current.pause();
       clearTimeout(timerRef.current);
@@ -108,9 +117,27 @@ export default function Mother({ babyId }) {
     if (!a) return;
     if (a.feet === "warm" || a.feet === "cold") setFeet(a.feet);
     if (a.feeding === "good" || a.feeding === "poor") setFeeding(a.feeding);
+    // lethargic: true / false only when it was said; null means "not mentioned", so leave the question alone.
+    // A spoken "no" never replaces a "yes" the mother already tapped.
     if (a.lethargic === true) setSleepy("yes");
-    else if (a.lethargic === false && sleepy === null) setSleepy("no");
+    else if (a.lethargic === false) setSleepy((cur) => (cur === "yes" ? "yes" : "no"));
     if (a.temp_c !== null && a.temp_c !== undefined && a.temp_c !== "") setTemp(String(a.temp_c));
+  }
+
+  // Start the transcription job, then ask every 2 s until it is COMPLETED (or FAILED, or 40 s have passed).
+  async function transcribeInBackground(key) {
+    const { job } = await api.voiceStart(key);
+    const t0 = Date.now();
+    setHeardFor(0);
+    while (Date.now() - t0 < VOICE_MAX_MS) {
+      await wait(VOICE_POLL_MS);
+      if (!aliveRef.current) return null;
+      setHeardFor(Math.round((Date.now() - t0) / 1000));
+      const r = await api.voiceStatus(job);
+      if (r.status === "COMPLETED") return r;
+      if (r.status === "FAILED") throw new Error(r.error || "transcription failed");
+    }
+    throw new Error("transcription timed out");
   }
 
   async function toggleMic() {
@@ -138,7 +165,8 @@ export default function Mother({ babyId }) {
           const blob = new Blob(chunks, { type: "audio/webm" });
           const { upload_url, key } = await api.voiceUploadUrl(babyId);
           await api.uploadAudio(upload_url, blob);
-          const parsed = await api.voiceParse(key);
+          const parsed = await transcribeInBackground(key);
+          if (!parsed) return; // the page was closed while waiting
           setTranscript(parsed.transcript || "");
           applyAnswers(parsed.answers);
           setMicMsg(parsed.simulated ? "डेमो आवाज़ (MOCK): जवाब भर दिए गए। जाँच लीजिए।" : "जवाब भर दिए गए। एक बार जाँच लीजिए।");
@@ -288,9 +316,15 @@ export default function Mother({ babyId }) {
         </button>
         <div className="mic-text">
           <strong>
-            {rec === "recording" ? "सुन रहे हैं... बोलिए, फिर दोबारा दबाइए" : rec === "processing" ? "समझ रहे हैं..." : "बोलकर बताइए"}
+            {rec === "recording" ? "बोलिए... पूरा होने पर दोबारा दबाइए" : rec === "processing" ? "सुन रहे हैं..." : "बोलकर बताइए"}
           </strong>
-          <small>Or just speak your answer in Hindi</small>
+          <small>
+            {rec === "processing"
+              ? heardFor >= 10
+                ? "Listening to your answer. This is taking a little longer, please wait."
+                : "Listening to your answer, one moment"
+              : "Or just speak your answer in Hindi"}
+          </small>
           {micMsg && <span className="mic-msg" role="status">{micMsg}</span>}
           {transcript && <q className="transcript">{transcript}</q>}
         </div>

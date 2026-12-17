@@ -43,10 +43,13 @@ export const api = {
     const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "audio/webm" }, body: blob });
     if (!res.ok) throw new Error(`upload failed (${res.status})`);
   },
-  voiceParse: (key) => (MOCK ? mockApi.voiceParse(key) : http("POST", "/voice/parse", { key })),
+  // Async voice: voiceStart returns {job} at once; voiceStatus is polled until COMPLETED or FAILED.
+  voiceStart: (key) => (MOCK ? mockApi.voiceStart(key) : http("POST", "/voice/parse", { key })),
+  voiceStatus: (job) => (MOCK ? mockApi.voiceStatus(job) : http("GET", `/voice/parse${qs({ job })}`)),
   visit: (babyId, outcome) =>
     MOCK ? mockApi.visit({ baby_id: babyId, outcome }) : http("POST", "/visit", { baby_id: babyId, outcome }),
   alerts: (ashaId = "A1") => (MOCK ? mockApi.alerts() : http("GET", `/alerts${qs({ asha_id: ashaId })}`)),
+  district: (date) => (MOCK ? mockApi.district(date) : http("GET", `/district${qs({ date })}`)),
   replay: (start, end) => (MOCK ? mockApi.replay({ start, end }) : http("POST", "/replay", { start, end })),
 };
 

@@ -6,6 +6,7 @@ import Home from "./pages/Home.jsx";
 import Mother from "./pages/Mother.jsx";
 import Asha from "./pages/Asha.jsx";
 import Replay from "./pages/Replay.jsx";
+import District from "./pages/District.jsx";
 
 function route(path) {
   const clean = path.replace(/\/+$/, "") || "/";
@@ -13,6 +14,7 @@ function route(path) {
   if (m) return { name: "mother", babyId: decodeURIComponent(m[1] || "B01") };
   if (clean === "/asha") return { name: "asha" };
   if (clean === "/replay") return { name: "replay" };
+  if (clean === "/district") return { name: "district" };
   return { name: "home" };
 }
 
@@ -39,6 +41,7 @@ export default function App() {
           {tab("/mother/B01", "माँ", "Mother", r.name === "mother")}
           {tab("/asha", "आशा दीदी", "ASHA", r.name === "asha")}
           {tab("/replay", "पिछली सर्दी", "Replay", r.name === "replay")}
+          {tab("/district", "जिला", "District", r.name === "district")}
         </nav>
         <div className="badges">
           <span className="badge demo" title="All people and data in this app are fictional">डेमो डेटा, काल्पनिक <small>Demo data, fictional</small></span>
@@ -50,6 +53,7 @@ export default function App() {
         {r.name === "mother" && <Mother key={r.babyId} babyId={r.babyId} />}
         {r.name === "asha" && <Asha />}
         {r.name === "replay" && <Replay />}
+        {r.name === "district" && <District />}
       </main>
       <footer className="foot">
         <span>यह डॉक्टर की सलाह नहीं है। कोई भी चिंता हो तो आशा दीदी या 108 को बुलाइए।</span>

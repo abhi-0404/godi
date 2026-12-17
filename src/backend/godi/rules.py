@@ -53,7 +53,8 @@ def triage(feet=None, feeding=None, lethargic=None, temp_c=None) -> Triage:
     feet = _norm(feet, {"warm", "cold"})
     feeding = _norm(feeding, {"good", "poor"})
     lethargy_unknown = lethargic is None
-    lethargic = lethargic is True
+    # Only an explicit False is a "no". Any other value ("yes", 1, "true") is treated as the danger sign.
+    lethargic = not lethargy_unknown and lethargic is not False
 
     reasons = []
     used_temp = None

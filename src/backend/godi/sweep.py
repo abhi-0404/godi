@@ -23,14 +23,37 @@ def village_min(day: date):
         return None, f"forecast unavailable ({type(e).__name__})"
 
 
+def village_confidence(day: date):
+    """Ensemble confidence for tonight's cold (see forecast.ensemble_night_min), or None.
+
+    Only for tonight and the next days: past nights have no ensemble. Never raises.
+    """
+    if day < timeutil.today():
+        return None
+    v = seed.VILLAGE
+    return forecast.ensemble_night_min(v["lat"], v["lon"], day.isoformat())
+
+
 def _now_for(day: date) -> datetime:
     return timeutil.now() if day == timeutil.today() else datetime.combine(day, time(18, 0), tzinfo=timeutil.IST)
 
 
-def summary_hi(day: str, min_c, rows: list) -> str:
+def confidence_line_hi(confidence) -> str | None:
+    """"ठंडी रात की संभावना 82% (3 में से 3 मॉडल सहमत)", or None without an ensemble."""
+    if not confidence:
+        return None
+    agree = confidence.get("models_agree") or {}
+    pct = round(float(confidence["p_cold"]) * 100)
+    return f"ठंडी रात की संभावना {pct}% ({agree.get('total', 0)} में से {agree.get('cold', 0)} मॉडल सहमत)"
+
+
+def summary_hi(day: str, min_c, rows: list, confidence=None) -> str:
     top = [r for r in rows if r["band"] != risk.LOW][:3] or rows[:3]
-    lines = [f"आज रात ({day}) का न्यूनतम तापमान लगभग {min_c:.0f}°C रहेगा, ठंडी रात है।",
-             "सबसे ज़्यादा खतरे वाले बच्चे:"]
+    lines = [f"आज रात ({day}) का न्यूनतम तापमान लगभग {min_c:.0f}°C रहेगा, ठंडी रात है।"]
+    conf_line = confidence_line_hi(confidence)
+    if conf_line:
+        lines.append(conf_line)
+    lines.append("सबसे ज़्यादा खतरे वाले बच्चे:")
     for i, r in enumerate(top, 1):
         why = ", ".join(r["reasons_hi"][:2])
         lines.append(f"{i}. {r['name']} (माँ: {r['mother_name']}), स्कोर {r['score']}. {why}")
@@ -40,13 +63,16 @@ def summary_hi(day: str, min_c, rows: list) -> str:
 def run_sweep(day: date | None = None, min_c=None, notify_asha: bool = False) -> dict:
     """Rank every tracked baby for the night of `day`, store the rows, optionally Telegram the ASHA.
 
-    min_c overrides the forecast (handy for demoing a cold night on a warm evening).
+    min_c overrides the forecast (handy for demoing a cold night on a warm evening). An override
+    has no ensemble behind it, so `confidence` is then null instead of contradicting the number.
     """
     day = day or timeutil.today()
     store.seed_if_empty(day.isoformat())  # first run on a fresh table seeds the demo village
     error = None
+    confidence = None
     if min_c is None:
         min_c, error = village_min(day)
+        confidence = village_confidence(day)
     babies = store.list_babies()
     now = _now_for(day)
     rows = risk.rank(babies, day, min_c, store.latest_checkins([b["id"] for b in babies]), now)
@@ -55,12 +81,14 @@ def run_sweep(day: date | None = None, min_c=None, notify_asha: bool = False) ->
         r["forecast_min_c"] = min_c
         r["state"] = previous.get(r["baby_id"]) or "pending"  # keep red/visited from earlier today
     store.put_night_rows(day.isoformat(), rows)
+    store.put_night_meta(day.isoformat(), {"forecast_min_c": min_c, "confidence": confidence})
     cold = risk.is_cold_night(min_c)
-    result = {"date": day.isoformat(), "forecast_min_c": min_c, "cold_night": cold, "babies": rows}
+    result = {"date": day.isoformat(), "forecast_min_c": min_c, "cold_night": cold,
+              "confidence": confidence, "babies": rows}
     if error:
         result["forecast_error"] = error
     if notify_asha and cold and rows:
-        text = summary_hi(day.isoformat(), min_c, rows)
+        text = summary_hi(day.isoformat(), min_c, rows, confidence)
         sent = {}
         for w in seed.WORKERS:
             if w["role"] == "ASHA":

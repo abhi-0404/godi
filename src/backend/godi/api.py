@@ -7,10 +7,10 @@ import logging
 import os
 import re
 import uuid
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
-from . import coach, escalation, notify, risk, rules, store, sweep, timeutil, voice
+from . import coach, district, escalation, notify, risk, rules, store, sweep, timeutil, voice
 
 log = logging.getLogger(__name__)
 
@@ -129,7 +129,16 @@ def get_tonight(req):
         r["latest_checkin_at"] = c["ts"] if c else None
     rows.sort(key=lambda r: (-r["score"], r["age_days"]))
     min_c = rows[0].get("forecast_min_c") if rows else _tonight_min(day.isoformat())
-    return {"date": day.isoformat(), "forecast_min_c": min_c, "cold_night": risk.is_cold_night(min_c), "babies": rows}
+    confidence = store.get_night_meta(day.isoformat()).get("confidence")
+    return {"date": day.isoformat(), "forecast_min_c": min_c, "cold_night": risk.is_cold_night(min_c),
+            "confidence": confidence, "babies": rows}
+
+
+def get_district(req):
+    q = req["query"]
+    day = _date(q.get("date"), default=timeutil.today())
+    _ensure_night(day)
+    return district.gather(day, q.get("asha_id") or DEFAULT_ASHA)
 
 
 def get_baby(req):
@@ -249,17 +258,32 @@ def get_upload_url(req):
 
 
 def post_voice_parse(req):
+    """Start the Transcribe job and return its name at once; the browser polls GET /voice/parse."""
     key = _str(req["body"], "key")
     if not key.startswith(voice.UPLOAD_PREFIX) or ".." in key:
         raise ApiError(400, "key must be an upload key")
     try:
-        transcript = voice.transcribe(key)
-    except TimeoutError:
-        raise ApiError(504, "transcription timed out, please tap the answers instead")
+        return {"job": voice.start_transcription(key)}
     except Exception as e:
-        log.warning("transcribe failed: %s", e)
-        raise ApiError(502, "could not transcribe, please tap the answers instead")
-    return {"transcript": transcript, "answers": voice.parse_answers(transcript)}
+        log.warning("could not start transcription: %s", e)
+        raise ApiError(502, "could not start transcription, please tap the answers instead")
+
+
+def get_voice_parse(req):
+    job = _str(req["query"], "job")
+    if not voice.valid_job(job):
+        raise ApiError(400, "job is not a voice job")
+    try:
+        result = voice.transcription_result(job)
+    except Exception as e:
+        code = ((getattr(e, "response", None) or {}).get("Error") or {}).get("Code")
+        if code in ("BadRequestException", "NotFoundException"):
+            raise ApiError(404, "job not found", job=job)
+        log.warning("transcription status failed: %s", e)
+        raise ApiError(502, "could not read the transcription, please tap the answers instead")
+    if result["status"] == "COMPLETED":
+        result["answers"] = voice.parse_answers(result["transcript"])
+    return result
 
 
 def _ack_alert(alert: dict, outcome: str | None = None) -> bool:
@@ -330,6 +354,24 @@ def post_admin_seed(req):
     return {"seeded": seeded, "babies": len(store.list_babies())}
 
 
+def post_admin_backfill(req):
+    """Run the sweep for the previous nights that have no rows yet (real archive temperatures, no
+    check-ins), so the district dashboard has a 7-night history on a fresh table."""
+    days = req["body"].get("days", 6)
+    if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= 14:
+        raise ApiError(400, "days must be a whole number from 1 to 14")
+    today = timeutil.today()
+    filled, skipped = [], []
+    for i in range(days, 0, -1):
+        d = today - timedelta(days=i)
+        if store.get_night(d.isoformat()):
+            skipped.append(d.isoformat())
+        else:
+            sweep.run_sweep(d)
+            filled.append(d.isoformat())
+    return {"filled": filled, "skipped": skipped}
+
+
 def post_telegram_register(req):
     body = req["body"]
     worker_id = _str(body, "worker_id")
@@ -352,16 +394,19 @@ ROUTES = [
     ("GET", r"/health", health),
     ("POST", r"/sweep", post_sweep),
     ("GET", r"/tonight", get_tonight),
+    ("GET", r"/district", get_district),
     ("GET", r"/babies/(?P<id>[^/]+)", get_baby),
     ("GET", r"/prompt-audio", get_prompt_audio),
     ("POST", r"/checkin", post_checkin),
     ("GET", r"/voice/upload-url", get_upload_url),
     ("POST", r"/voice/parse", post_voice_parse),
+    ("GET", r"/voice/parse", get_voice_parse),
     ("POST", r"/visit", post_visit),
     ("POST", r"/ack", post_ack),
     ("GET", r"/alerts", get_alerts),
     ("POST", r"/replay", post_replay),
     ("POST", r"/admin/seed", post_admin_seed),
+    ("POST", r"/admin/backfill", post_admin_backfill),
     ("POST", r"/telegram/register", post_telegram_register),
     ("GET", r"/telegram/updates", get_telegram_updates),
 ]

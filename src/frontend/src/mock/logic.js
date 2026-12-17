@@ -267,3 +267,209 @@ export function fabricatedMin(dayIso) {
   const swing = winter ? Math.sin(day * 0.9) * 2.0 : 0;
   return Math.round((base + wave + swing + noise) * 10) / 10;
 }
+
+// ---------------------------------------------------------------- forecast.py ensemble (confidence)
+
+export const SEVERE_C = 4.0;
+
+function percentile(sortedVals, q) {
+  if (sortedVals.length === 1) return sortedVals[0];
+  const pos = q * (sortedVals.length - 1);
+  const lo = Math.floor(pos);
+  const hi = Math.min(lo + 1, sortedVals.length - 1);
+  return sortedVals[lo] + (sortedVals[hi] - sortedVals[lo]) * (pos - lo);
+}
+
+const round1 = (x) => Math.round(x * 10 + 1e-9) / 10;
+const round2 = (x) => Math.round(x * 100 + 1e-9) / 100;
+
+// forecast.py summarize_ensemble(): byModel = {model: [night minimum of each member]}
+export function summarizeEnsemble(byModel) {
+  const all = Object.values(byModel).flat().sort((a, b) => a - b);
+  const n = all.length;
+  if (n === 0) return null;
+  const models = {};
+  let coldModels = 0;
+  for (const name of Object.keys(byModel).sort()) {
+    const vals = [...byModel[name]].sort((a, b) => a - b);
+    const med = percentile(vals, 0.5);
+    models[name] = { members: vals.length, median_c: round1(med) };
+    if (med <= COLD_NIGHT_C) coldModels += 1;
+  }
+  return {
+    members: n,
+    p_cold: round2(all.filter((v) => v <= COLD_NIGHT_C).length / n),
+    p_severe: round2(all.filter((v) => v <= SEVERE_C).length / n),
+    median_c: round1(percentile(all, 0.5)),
+    p10_c: round1(percentile(all, 0.1)),
+    p90_c: round1(percentile(all, 0.9)),
+    models,
+    models_agree: { cold: coldModels, total: Object.keys(models).length },
+  };
+}
+
+// Mock only: a deterministic fake ensemble (ICON 40, GFS 31, ECMWF 51 members, like the real API)
+// centred near the deterministic minimum, so the offline demo shows the confidence chip.
+export function mockEnsemble(minC, seedKey = "") {
+  let state = 7;
+  for (const ch of seedKey) state = (state * 31 + ch.charCodeAt(0)) % 2147483647;
+  const rnd = () => {
+    state = (state * 48271) % 2147483647;
+    return state / 2147483647;
+  };
+  const normal = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.7320508; // mean 0, sd 1 (Irwin-Hall)
+  const spec = [["icon_seamless", 40, -0.4], ["gfs_seamless", 31, 1.3], ["ecmwf_ifs025", 51, 0.2]];
+  const byModel = {};
+  for (const [name, count, shift] of spec) {
+    byModel[name] = Array.from({ length: count }, () => minC + shift + normal() * 3.2);
+  }
+  return summarizeEnsemble(byModel);
+}
+
+// ---------------------------------------------------------------- district.py
+
+export const HISTORY_NIGHTS = 7;
+export const USD_INR = 87.0;
+export const POLLY_USD_PER_CHAR = 16 / 1_000_000;
+export const TRANSCRIBE_USD_PER_S = 0.024 / 60;
+export const BEDROCK_USD_PER_CALL = 0.0007;
+export const OTHER_USD_PER_CHECKIN = 0.0005;
+export const DELIVERY_USD_PER_MOTHER_SEASON = 0.1;
+export const TRANSCRIBE_S_PER_VOICE_CHECKIN = 15;
+export const SEASON_CHECKINS = 10;
+export const SEASON_POLLY_CHARS_PER_CHECKIN = 500;
+export const SEASON_TRANSCRIBE_S_PER_CHECKIN = 15;
+export const SEASON_BEDROCK_CALLS_PER_CHECKIN = 1;
+export const BENCHMARKS_INR = { call_centre_followup: 95, bracelet: 2499 };
+// voice.prompt_text() with no name: the Polly prompt that is synthesized once per mother.
+export const PROMPT_CHARS = 196;
+
+const inr = (usd) => Math.round(usd * USD_INR * 100) / 100;
+
+export function costBlock(usage, mothers) {
+  const polly = usage.polly_chars * POLLY_USD_PER_CHAR;
+  const transcribe = usage.transcribe_seconds * TRANSCRIBE_USD_PER_S;
+  const bedrock = usage.bedrock_calls * BEDROCK_USD_PER_CALL;
+  const other = usage.checkins * OTHER_USD_PER_CHECKIN;
+  const observed = polly + transcribe + bedrock + other;
+  const sPolly = SEASON_CHECKINS * SEASON_POLLY_CHARS_PER_CHECKIN * POLLY_USD_PER_CHAR;
+  const sTranscribe = SEASON_CHECKINS * SEASON_TRANSCRIBE_S_PER_CHECKIN * TRANSCRIBE_USD_PER_S;
+  const sBedrock = SEASON_CHECKINS * SEASON_BEDROCK_CALLS_PER_CHECKIN * BEDROCK_USD_PER_CALL;
+  const sOther = SEASON_CHECKINS * OTHER_USD_PER_CHECKIN;
+  const season = sPolly + sTranscribe + sBedrock + sOther + DELIVERY_USD_PER_MOTHER_SEASON;
+  return {
+    estimate: true,
+    usd_inr: USD_INR,
+    usage: { ...usage },
+    observed: { inr: inr(observed), per_mother_inr: mothers ? inr(observed / mothers) : null },
+    season: {
+      checkins: SEASON_CHECKINS,
+      per_mother_inr: inr(season),
+      breakdown_inr: {
+        polly: inr(sPolly),
+        transcribe: inr(sTranscribe),
+        bedrock: inr(sBedrock),
+        other_aws: inr(sOther),
+        delivery: inr(DELIVERY_USD_PER_MOTHER_SEASON),
+      },
+    },
+    benchmarks_inr: { ...BENCHMARKS_INR },
+    note: "Estimate from list prices (docs/idea.md section 8), not an invoice.",
+  };
+}
+
+export function usageFromCheckins(checkins, mothers) {
+  const texts = new Set(checkins.map((c) => c.coaching_hi).filter(Boolean));
+  let chars = 0;
+  texts.forEach((t) => {
+    chars += [...t].length;
+  });
+  return {
+    checkins: checkins.length,
+    polly_chars: chars + PROMPT_CHARS * mothers,
+    transcribe_seconds: TRANSCRIBE_S_PER_VOICE_CHECKIN * checkins.filter((c) => c.transcript).length,
+    bedrock_calls: checkins.filter((c) => c.coaching_source === "bedrock").length,
+  };
+}
+
+export function ackMinutes(alert) {
+  const start = Date.parse(alert.started_at);
+  const end = Date.parse(alert.acked_at);
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null;
+  return (end - start) / 60000;
+}
+
+function median(values) {
+  if (!values.length) return null;
+  const v = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(v.length / 2);
+  const m = v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+  return round1(m);
+}
+
+const escalated = (a) => a.status === "escalated" || Boolean(a.escalated_at);
+
+function alertStats(alerts) {
+  const mins = alerts.map(ackMinutes).filter((m) => m !== null);
+  return {
+    red: alerts.length,
+    acked: alerts.filter((a) => a.status === "acked").length,
+    open: alerts.filter((a) => a.status === "open" || a.status === "escalated").length, // not yet acknowledged
+    escalated_to_anm: alerts.filter(escalated).length,
+    median_ack_min: median(mins),
+    max_ack_min: mins.length ? round1(Math.max(...mins)) : null,
+  };
+}
+
+// district.py build(). nights: {iso day: [night rows]}; checkins/alerts: every stored item.
+// dayOf(iso) gives the (local) calendar day of a timestamp; the default reads the ISO prefix, which
+// is what the backend does with its IST timestamps.
+export function buildDistrict(day, nights, checkins, alerts, dayOf = (iso) => String(iso || "").slice(0, 10)) {
+  const rows = nights[day] || [];
+  const bands = {
+    high: rows.filter((r) => r.band === HIGH).length,
+    medium: rows.filter((r) => r.band === MEDIUM).length,
+    low: rows.filter((r) => r.band === LOW).length,
+  };
+  const minC = rows.length ? rows[0].forecast_min_c : null;
+  const on = (d, items, key) => items.filter((i) => dayOf(i[key]) === d);
+  const todays = on(day, checkins, "ts");
+  const checkedIds = new Set(todays.map((c) => c.baby_id).filter(Boolean));
+  const highIds = new Set(rows.filter((r) => r.band === HIGH).map((r) => r.baby_id));
+  const highChecked = [...highIds].filter((id) => checkedIds.has(id)).length;
+
+  const history = [];
+  for (let i = HISTORY_NIGHTS - 1; i >= 0; i--) {
+    const d = addDays(day, -i);
+    const night = nights[d] || [];
+    const dAlerts = on(d, alerts, "started_at");
+    history.push({
+      date: d,
+      min_c: night.length ? night[0].forecast_min_c : null,
+      high: night.filter((r) => r.band === HIGH).length,
+      checkins: on(d, checkins, "ts").length,
+      red: dAlerts.length,
+      acked_median_min: median(dAlerts.map(ackMinutes).filter((m) => m !== null)),
+    });
+  }
+  const count = (s) => todays.filter((c) => c.status === s).length;
+  return {
+    date: day,
+    village: VILLAGE.name,
+    district: VILLAGE.district,
+    forecast_min_c: minC,
+    cold_night: isColdNight(minC),
+    tracked: rows.length,
+    bands,
+    checkins: { total: todays.length, GREEN: count("GREEN"), YELLOW: count("YELLOW"), RED: count("RED"), babies_checked: checkedIds.size },
+    high_risk: {
+      total: highIds.size,
+      checked: highChecked,
+      coverage_pct: highIds.size ? Math.round((100 * highChecked) / highIds.size) : null,
+    },
+    alerts: alertStats(on(day, alerts, "started_at")),
+    visited_tonight: rows.filter((r) => r.state === "visited" || r.state === "referred").length,
+    history,
+    cost: costBlock(usageFromCheckins(checkins, rows.length), rows.length),
+  };
+}

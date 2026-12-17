@@ -7,6 +7,7 @@ Key layout (attributes PK and SK):
   BABY#<id>      PROFILE | CHECKIN#<iso ts>
   ROSTER         BABY#<id>                 copy of the profile, so listing needs one query
   NIGHT#<date>   BABY#<id>                 risk row + state
+  NIGHT#<date>   META                      per-night extras (forecast confidence)
   ALERT#<id>     META
   ALERTS#<asha>  <started_at>#<id>         pointer rows so alerts can be listed per ASHA
   WORKER#<id>    PROFILE
@@ -172,6 +173,14 @@ def get_night(day: str) -> list:
     rows = _query(f"NIGHT#{day}", "BABY#")
     rows.sort(key=lambda r: (-r.get("score", 0), r.get("age_days", 0)))
     return rows
+
+
+def put_night_meta(day: str, meta: dict) -> None:
+    _put(f"NIGHT#{day}", "META", {**meta, "date": day})
+
+
+def get_night_meta(day: str) -> dict:
+    return _get(f"NIGHT#{day}", "META") or {}
 
 
 def set_night_state(day: str, baby_id: str, state: str, **extra) -> bool:

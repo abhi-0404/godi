@@ -72,6 +72,18 @@ def _no_aws_env(monkeypatch):
         monkeypatch.delenv(name, raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _no_ensemble_network(monkeypatch):
+    """Never call the real ensemble API from a test: the call fails and confidence is None, unless a
+    test passes fetch= or patches forecast.ensemble_night_min."""
+    from godi import forecast
+
+    def offline(url, params, timeout=8):
+        raise OSError("network is off in tests")
+
+    monkeypatch.setattr(forecast, "_get", offline)
+
+
 @pytest.fixture
 def clock(monkeypatch):
     """Freeze 'now' at 18:30 IST on 2026-12-17."""

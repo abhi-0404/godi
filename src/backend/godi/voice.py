@@ -8,7 +8,6 @@ import hashlib
 import logging
 import os
 import re
-import time
 import unicodedata
 import urllib.request
 import uuid
@@ -20,8 +19,6 @@ FALLBACK_VOICE = ("Aditi", "standard")  # if neural Kajal is not available in th
 UPLOAD_PREFIX = "uploads/"
 AUDIO_PREFIX = "audio/"
 URL_TTL_S = 3600
-# API Gateway HTTP API cuts every request at 30 s, so stop polling well before that.
-TRANSCRIBE_MAX_WAIT_S = 20
 
 _clients = {}
 
@@ -107,30 +104,44 @@ def _fetch_json(url: str) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def transcribe(key: str, max_wait: float = TRANSCRIBE_MAX_WAIT_S, sleep=time.sleep, fetch=_fetch_json) -> str:
-    """Run a hi-IN batch job on an uploaded recording and return the transcript.
+JOB_PREFIX = "godi-"
+_JOB_RE = re.compile(r"^godi-[0-9a-f]{32}$")
 
-    Raises TimeoutError if it does not finish in max_wait seconds, RuntimeError if the job fails.
+
+def valid_job(name) -> bool:
+    """Only jobs this app started can be read back (stops probing other Transcribe jobs)."""
+    return isinstance(name, str) and bool(_JOB_RE.match(name))
+
+
+def start_transcription(key: str) -> str:
+    """Start a hi-IN batch job on an uploaded recording and return its job name at once.
+
+    The API never waits for Transcribe (API Gateway cuts a request at 30 s): the browser
+    polls GET /voice/parse?job=<name>, which calls transcription_result().
     """
     client = _get_client("transcribe")
-    name = f"godi-{uuid.uuid4().hex}"
+    name = f"{JOB_PREFIX}{uuid.uuid4().hex}"
     client.start_transcription_job(
         TranscriptionJobName=name, LanguageCode="hi-IN", MediaFormat="webm",
         Media={"MediaFileUri": f"s3://{_bucket()}/{key}"})
-    waited = 0.0
-    while True:
-        job = client.get_transcription_job(TranscriptionJobName=name)["TranscriptionJob"]
-        status = job["TranscriptionJobStatus"]
-        if status == "COMPLETED":
-            data = fetch(job["Transcript"]["TranscriptFileUri"])
-            transcripts = (data.get("results") or {}).get("transcripts") or [{}]
-            return (transcripts[0].get("transcript") or "").strip()
-        if status == "FAILED":
-            raise RuntimeError(job.get("FailureReason", "transcription failed"))
-        if waited >= max_wait:
-            raise TimeoutError("transcription did not finish in time")
-        sleep(1.5)
-        waited += 1.5
+    return name
+
+
+def transcription_result(job_name: str, fetch=None) -> dict:
+    """{"status": "IN_PROGRESS"} | {"status": "COMPLETED", "transcript": str} | {"status": "FAILED", "error": str}.
+
+    QUEUED counts as IN_PROGRESS. Raises whatever boto3 raises if the job does not exist.
+    """
+    client = _get_client("transcribe")
+    job = client.get_transcription_job(TranscriptionJobName=job_name)["TranscriptionJob"]
+    status = job["TranscriptionJobStatus"]
+    if status == "COMPLETED":
+        data = (fetch or _fetch_json)(job["Transcript"]["TranscriptFileUri"])
+        transcripts = (data.get("results") or {}).get("transcripts") or [{}]
+        return {"status": "COMPLETED", "transcript": (transcripts[0].get("transcript") or "").strip()}
+    if status == "FAILED":
+        return {"status": "FAILED", "error": job.get("FailureReason") or "transcription failed"}
+    return {"status": "IN_PROGRESS"}
 
 
 # ---- answer parser ------------------------------------------------------------------

@@ -207,12 +207,13 @@ class FakePolly:
 
 class FakeTranscribe:
     def __init__(self, statuses, uri="https://t.fake/out.json"):
-        self.statuses, self.uri, self.started = list(statuses), uri, []
+        self.statuses, self.uri, self.started, self.polled = list(statuses), uri, [], 0
 
     def start_transcription_job(self, **kw):
         self.started.append(kw)
 
     def get_transcription_job(self, TranscriptionJobName):
+        self.polled += 1
         status = self.statuses.pop(0) if len(self.statuses) > 1 else self.statuses[0]
         job = {"TranscriptionJobStatus": status}
         if status == "COMPLETED":
@@ -259,25 +260,34 @@ def test_upload_url_is_a_presigned_put_under_uploads(aws):
     assert voice.upload_url("../../x")["key"].startswith("uploads/x/")
 
 
-def test_transcribe_completes_and_returns_text(aws):
-    tr = FakeTranscribe(["IN_PROGRESS", "IN_PROGRESS", "COMPLETED"])
+def test_start_transcription_returns_the_job_name_without_waiting(aws):
+    tr = FakeTranscribe(["IN_PROGRESS"])
     aws["transcribe"] = tr
-    sleeps = []
-    text = voice.transcribe("uploads/B01/a.webm", sleep=sleeps.append,
-                            fetch=lambda url: {"results": {"transcripts": [{"transcript": " पैर ठंडे हैं "}]}})
-    assert text == "पैर ठंडे हैं" and len(sleeps) == 2
+    name = voice.start_transcription("uploads/B01/a.webm")
+    assert voice.valid_job(name) and tr.polled == 0  # started, never polled
     job = tr.started[0]
+    assert job["TranscriptionJobName"] == name
     assert (job["LanguageCode"], job["MediaFormat"]) == ("hi-IN", "webm")
     assert job["Media"] == {"MediaFileUri": "s3://bkt/uploads/B01/a.webm"}
 
 
-def test_transcribe_times_out_and_fails(aws):
+def test_job_names_are_validated():
+    assert voice.valid_job("godi-" + "a" * 32)
+    for bad in ("", None, "godi-xyz", "other-" + "a" * 32, "godi-" + "A" * 32, "godi-" + "a" * 33, 5):
+        assert not voice.valid_job(bad)
+
+
+def test_transcription_result_in_progress_completed_failed(aws):
+    aws["transcribe"] = FakeTranscribe(["QUEUED"])
+    assert voice.transcription_result("godi-x") == {"status": "IN_PROGRESS"}
     aws["transcribe"] = FakeTranscribe(["IN_PROGRESS"])
-    with pytest.raises(TimeoutError):
-        voice.transcribe("uploads/B01/a.webm", max_wait=3, sleep=lambda s: None)
+    assert voice.transcription_result("godi-x") == {"status": "IN_PROGRESS"}
+    aws["transcribe"] = FakeTranscribe(["COMPLETED"])
+    out = voice.transcription_result(
+        "godi-x", fetch=lambda url: {"results": {"transcripts": [{"transcript": " पैर ठंडे हैं "}]}})
+    assert out == {"status": "COMPLETED", "transcript": "पैर ठंडे हैं"}
     aws["transcribe"] = FakeTranscribe(["FAILED"])
-    with pytest.raises(RuntimeError, match="bad audio"):
-        voice.transcribe("uploads/B01/a.webm", sleep=lambda s: None)
+    assert voice.transcription_result("godi-x") == {"status": "FAILED", "error": "bad audio"}
 
 
 def test_audio_url_falls_back_to_standard_voice(aws):

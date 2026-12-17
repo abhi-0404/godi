@@ -1,11 +1,17 @@
 // In-browser mock of the Godi HTTP API (see docs/architecture.md).
 // State lives in localStorage so a mother's check-in in one tab shows up live in the ASHA tab.
 
-import { buildBabies, triage, rank, isColdNight, addDays, fabricatedMin, RED, YELLOW, GREEN } from "./logic.js";
+import {
+  buildBabies, triage, rank, isColdNight, addDays, fabricatedMin, mockEnsemble, buildDistrict, HISTORY_NIGHTS,
+  HIGH, RED, YELLOW, GREEN,
+} from "./logic.js";
 
 const KEY = "godi-mock-state-v1";
 const TONIGHT_MIN_C = 4.0; // the demo story: 4 degrees tonight
 const ESCALATION_TIMEOUT_S = 180;
+
+const voiceJobs = {};
+const VOICE_MOCK_MS = 3000; // how long the fake transcription "takes", so the polling state is visible
 
 const memory = {};
 const store = {
@@ -70,6 +76,7 @@ function refreshAlerts(s) {
   for (const a of s.alerts) {
     if (a.status === "open" && now - Date.parse(a.started_at) > ESCALATION_TIMEOUT_S * 1000) {
       a.status = "escalated";
+      a.escalated_at = new Date(Date.parse(a.started_at) + ESCALATION_TIMEOUT_S * 1000).toISOString();
       changed = true;
     }
   }
@@ -97,7 +104,56 @@ function tonightPayload(s) {
       latest_checkin_ts: c ? c.ts : null,
     };
   });
-  return { date: today, forecast_min_c: TONIGHT_MIN_C, cold_night: isColdNight(TONIGHT_MIN_C), babies: rows };
+  return {
+    date: today,
+    forecast_min_c: TONIGHT_MIN_C,
+    cold_night: isColdNight(TONIGHT_MIN_C),
+    confidence: mockEnsemble(TONIGHT_MIN_C, today),
+    babies: rows,
+  };
+}
+
+// Local calendar day of an ISO timestamp (the mock keeps real Date timestamps, not IST strings).
+function localDay(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// How many degrees warmer than tonight each earlier night was (index = nights ago).
+const COLD_WAVE_LEAD_IN = [0, 0.6, 1.1, 2.4, 4.3, 6.0, 7.1];
+
+// The six nights before today for the district chart. The offline demo has no stored history, so
+// these are simulated (flagged simulated: true in the payload): same village, fabricated temperatures.
+function simulatedHistory(today) {
+  const nights = {};
+  const checkins = [];
+  const alerts = [];
+  for (let i = 1; i < HISTORY_NIGHTS; i++) {
+    const d = addDays(today, -i);
+    const minC = Math.round((TONIGHT_MIN_C + COLD_WAVE_LEAD_IN[i]) * 10) / 10; // the cold wave deepening into tonight
+    const rows = rank(buildBabies(d), d, minC).map((r) => ({ ...r, forecast_min_c: minC }));
+    nights[d] = rows;
+    const high = rows.filter((r) => r.band === HIGH);
+    const cold = isColdNight(minC);
+    const h = (Number(d.slice(8, 10)) * 37 + Number(d.slice(5, 7)) * 11) % 17;
+    const [y, m, dd] = d.split("-").map(Number);
+    const at = (hour, min) => new Date(y, m - 1, dd, hour, min).toISOString();
+    const checking = cold ? high.slice(0, Math.max(1, Math.round(high.length * (0.7 + (h % 4) * 0.08)))) : high.slice(0, 1);
+    checking.forEach((r, k) => {
+      const status = cold && k % 4 === h % 4 ? RED : k % 3 === 0 ? GREEN : YELLOW;
+      checkins.push({ baby_id: r.baby_id, ts: at(19, k), status, coaching_hi: `सिम्युलेटेड ${status}`, coaching_source: "template" });
+      if (status === RED) {
+        const mins = 3 + ((h + k) % 8);
+        alerts.push({
+          alert_id: `SIM-${d}-${k}`, baby_id: r.baby_id, status: "acked",
+          started_at: at(19, k), acked_at: new Date(Date.parse(at(19, k)) + mins * 60000).toISOString(),
+        });
+      }
+    });
+  }
+  return { nights, checkins, alerts };
 }
 
 const PROMPT_HI =
@@ -162,6 +218,9 @@ export const mockApi = {
       status: t.status,
       reasons_hi: t.reasons_hi,
       answers: { feet: body.feet, feeding: body.feeding, lethargic: body.lethargic ?? null, temp_c: body.temp_c ?? null },
+      coaching_hi: out.coaching_hi,
+      coaching_source: "template",
+      transcript: body.transcript || null,
     });
     // A new check-in reopens the baby's card (a baby visited earlier tonight can get cold again).
     if (t.status !== GREEN) delete s.visits[baby.id];
@@ -193,10 +252,22 @@ export const mockApi = {
     return { upload_url: null, key: `mock/voice-${Date.now()}.webm` };
   },
 
-  async voiceParse() {
-    await sleep(900);
+  // Async voice: start returns a job at once, status is polled (the real API answers the same way).
+  async voiceStart() {
+    await sleep(150);
+    const job = `mock-job-${Date.now()}`;
+    voiceJobs[job] = Date.now();
+    return { job };
+  },
+
+  async voiceStatus(job) {
+    await sleep(80);
+    const started = voiceJobs[job];
+    if (started === undefined) throw new Error("job not found");
+    if (Date.now() - started < VOICE_MOCK_MS) return { status: "IN_PROGRESS" };
     // Mock mode cannot transcribe. It returns a fixed Hindi sentence so the flow can be shown offline.
     return {
+      status: "COMPLETED",
       transcript: "बच्चे के पैर ठंडे हैं और वो दूध नहीं पी रहा",
       answers: { feet: "cold", feeding: "poor", lethargic: null, temp_c: null },
       simulated: true,
@@ -223,6 +294,22 @@ export const mockApi = {
     const s = load();
     refreshAlerts(s);
     return { alerts: [...s.alerts].reverse() };
+  },
+
+  async district(date) {
+    await sleep(150);
+    const s = load();
+    const tonight = tonightPayload(s);
+    const sim = simulatedHistory(s.date);
+    const todayRows = tonight.babies.map((r) => ({ ...r, forecast_min_c: TONIGHT_MIN_C }));
+    const out = buildDistrict(
+      date || s.date,
+      { ...sim.nights, [s.date]: todayRows },
+      [...sim.checkins, ...s.checkins],
+      [...sim.alerts, ...s.alerts],
+      localDay
+    );
+    return { ...out, simulated_history: true };
   },
 
   async replay({ start, end }) {

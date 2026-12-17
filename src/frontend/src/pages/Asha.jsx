@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api, MOCK, resetDemo } from "../api.js";
 import { usePolling, useNow } from "../hooks.js";
 import MapView, { MARKER_COLORS } from "../components/MapView.jsx";
+import Confidence from "../components/Confidence.jsx";
 
 const BAND_HI = { high: "ज़्यादा जोखिम", medium: "मध्यम", low: "कम" };
 const BAND_EN = { high: "High", medium: "Medium", low: "Low" };
@@ -251,6 +252,7 @@ export default function Asha() {
             {tonight && tonight.cold_night && <span className="badge cold-wave">शीत लहर <small>Cold wave</small></span>}
           </div>
         </div>
+        {tonight && tonight.confidence && <Confidence confidence={tonight.confidence} />}
         <div className="banner-row">
           <div className="counts" role="list" aria-label="जोखिम की गिनती">
             <span className="count high" role="listitem"><b>{counts.high || 0}</b> ज़्यादा <small>High</small></span>

@@ -28,6 +28,7 @@ export default function Home() {
 
       <p className="replay-link">
         <Link to="/replay">पिछली सर्दी फिर से देखें <small>Replay last winter</small></Link>
+        <Link to="/district">जिला डैशबोर्ड <small>District dashboard (for health officers)</small></Link>
       </p>
 
       <p className="note">

@@ -75,5 +75,10 @@ def test_unanswered_lethargy_never_reassures():
     assert t.status == YELLOW and "lethargy_unknown" in t.reasons
 
 
+@pytest.mark.parametrize("odd", ["true", "yes", 1, "false", 0])
+def test_non_boolean_lethargy_is_never_read_as_no(odd):
+    assert triage(feet="warm", feeding="good", lethargic=odd, temp_c=36.8).status == RED
+
+
 def test_lethargy_explicit_no_allows_green():
     assert triage(feet="warm", feeding="good", lethargic=False, temp_c=36.8).status == GREEN

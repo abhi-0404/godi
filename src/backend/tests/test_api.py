@@ -118,12 +118,22 @@ def test_sweep_notify_flag_sends_telegram_to_asha(app, table):
 
 def test_sweep_survives_forecast_failure(app, monkeypatch):
     monkeypatch.undo()  # drop the village_min fake: use the real one with a failing fetch
+    monkeypatch.setattr(sweep, "village_confidence", lambda day: None)  # undo() also dropped the offline guard
     monkeypatch.setattr(forecast, "night_min_forecast", lambda *a, **k: (_ for _ in ()).throw(OSError("offline")))
     from godi import timeutil
     monkeypatch.setattr(timeutil, "today", lambda: __import__("datetime").date(2026, 12, 17))
     out = ok("POST", "/sweep", body={"date": "2026-12-17"})
     assert out["forecast_min_c"] is None and out["cold_night"] is False and "forecast_error" in out
     assert len(out["babies"]) == 25
+
+
+def test_tonight_carries_the_stored_confidence_or_null(app, monkeypatch):
+    conf = {"members": 122, "p_cold": 0.82, "p_severe": 0.1, "median_c": 8.4, "p10_c": 6.1, "p90_c": 10.9,
+            "models": {"icon_seamless": {"members": 40, "median_c": 8.3}}, "models_agree": {"cold": 3, "total": 3}}
+    assert ok("GET", "/tonight")["confidence"] is None  # app fixture: ensemble offline
+    monkeypatch.setattr(sweep, "village_confidence", lambda day: conf)
+    assert ok("POST", "/sweep")["confidence"] == conf
+    assert ok("GET", "/tonight")["confidence"] == conf  # read back from the table (Decimal round trip)
 
 
 def test_tonight_runs_sweep_on_demand_and_adds_latest_status(app):
@@ -317,26 +327,53 @@ def test_prompt_audio_failure_still_returns_text(app):
     assert status == 502 and data["text_hi"].startswith("नमस्ते")
 
 
-def test_voice_upload_url_and_parse(app, monkeypatch):
-    tr = FakeTranscribe(["COMPLETED"])
+def test_voice_upload_url_and_async_parse(app, monkeypatch):
+    tr = FakeTranscribe(["IN_PROGRESS", "COMPLETED"])
     monkeypatch.setattr(voice, "_get_client", {"s3": FakeS3(), "transcribe": tr}.__getitem__)
     monkeypatch.setattr(voice, "_fetch_json", lambda url: {"results": {"transcripts": [{"transcript": "पैर ठंडे हैं दूध नहीं पी रहा"}]}})
-    monkeypatch.setattr(voice.transcribe, "__defaults__", (25, lambda s: None, voice._fetch_json))
     monkeypatch.setenv("AUDIO_BUCKET", "bkt")
     up = ok("GET", "/voice/upload-url", query={"baby_id": "B01"})
     assert up["key"].startswith("uploads/B01/") and "put_object" in up["upload_url"]
-    out = ok("POST", "/voice/parse", body={"key": up["key"]})
-    assert out["transcript"] == "पैर ठंडे हैं दूध नहीं पी रहा"
-    assert out["answers"] == {"feet": "cold", "feeding": "poor", "lethargic": None, "temp_c": None}
+
+    started = ok("POST", "/voice/parse", body={"key": up["key"]})  # returns at once, no polling
+    assert list(started) == ["job"] and voice.valid_job(started["job"]) and tr.polled == 0
+
+    assert ok("GET", "/voice/parse", query={"job": started["job"]}) == {"status": "IN_PROGRESS"}
+    done = ok("GET", "/voice/parse", query={"job": started["job"]})
+    assert done["status"] == "COMPLETED" and done["transcript"] == "पैर ठंडे हैं दूध नहीं पी रहा"
+    assert done["answers"] == {"feet": "cold", "feeding": "poor", "lethargic": None, "temp_c": None}
+
     assert call("GET", "/voice/upload-url", query={"baby_id": "NOPE"})[0] == 404
     assert call("POST", "/voice/parse", body={})[0] == 400
     assert call("POST", "/voice/parse", body={"key": "secrets/x"})[0] == 400
 
 
-def test_voice_parse_timeout_and_failure(app, monkeypatch):
-    monkeypatch.setattr(voice, "transcribe", lambda key: (_ for _ in ()).throw(TimeoutError()))
-    assert call("POST", "/voice/parse", body={"key": "uploads/B01/a.webm"})[0] == 504
-    monkeypatch.setattr(voice, "transcribe", lambda key: (_ for _ in ()).throw(RuntimeError("x")))
+def test_voice_parse_poll_failed_and_bad_job(app, monkeypatch):
+    job = "godi-" + "b" * 32
+    monkeypatch.setattr(voice, "_get_client", {"transcribe": FakeTranscribe(["FAILED"])}.__getitem__)
+    assert ok("GET", "/voice/parse", query={"job": job}) == {"status": "FAILED", "error": "bad audio"}
+    assert call("GET", "/voice/parse")[0] == 400
+    assert call("GET", "/voice/parse", query={"job": "not-a-job"})[0] == 400  # never reads other jobs
+
+    class Missing:
+        def get_transcription_job(self, TranscriptionJobName):
+            err = RuntimeError("no such job")
+            err.response = {"Error": {"Code": "BadRequestException"}}
+            raise err
+
+    monkeypatch.setattr(voice, "_get_client", {"transcribe": Missing()}.__getitem__)
+    assert call("GET", "/voice/parse", query={"job": job})[0] == 404
+
+    class Down:
+        def get_transcription_job(self, TranscriptionJobName):
+            raise RuntimeError("boom")
+
+    monkeypatch.setattr(voice, "_get_client", {"transcribe": Down()}.__getitem__)
+    assert call("GET", "/voice/parse", query={"job": job})[0] == 502
+
+
+def test_voice_parse_start_failure_is_a_502(app, monkeypatch):
+    monkeypatch.setattr(voice, "start_transcription", lambda key: (_ for _ in ()).throw(RuntimeError("x")))
     assert call("POST", "/voice/parse", body={"key": "uploads/B01/a.webm"})[0] == 502
 
 

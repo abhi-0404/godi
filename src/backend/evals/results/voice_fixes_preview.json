@@ -1,0 +1,193 @@
+{
+  "generated_at": "2026-12-17T10:53:14Z",
+  "eval": "voice_fixes_preview",
+  "note": "suggested patterns applied in memory only; voice.py unchanged",
+  "before": {
+    "all_fields_pct": 80.8,
+    "per_field": {
+      "feet": {
+        "n": 125,
+        "correct": 123,
+        "accuracy_pct": 98.4
+      },
+      "feeding": {
+        "n": 125,
+        "correct": 112,
+        "accuracy_pct": 89.6
+      },
+      "lethargic": {
+        "n": 125,
+        "correct": 120,
+        "accuracy_pct": 96.0
+      },
+      "temp_c": {
+        "n": 125,
+        "correct": 121,
+        "accuracy_pct": 96.8
+      }
+    },
+    "safety": {
+      "poor_feeding_utterances": 30,
+      "poor_feeding_missed": 8,
+      "lethargy_utterances": 24,
+      "lethargy_missed": 3,
+      "utterances_with_a_danger_sign": 51,
+      "danger_sign_missed_in_utterances": 11,
+      "danger_sign_recall_pct": 78.4,
+      "cold_feet_utterances": 22,
+      "cold_feet_missed": 1,
+      "cold_feet_read_as_warm": 0,
+      "poor_feeding_read_as_good": 0,
+      "false_alarm_poor_feeding": 0,
+      "false_alarm_lethargy": 0,
+      "false_alarm_cold": 1,
+      "lethargy_unanswered_read_as_denied": 0,
+      "lethargy_denial_read_as_unanswered": 2,
+      "temp_false_reading": 2,
+      "temp_missed": 2,
+      "temp_wrong_value": 0,
+      "downstream_under_triage": 12,
+      "downstream_missed_red": 12,
+      "downstream_unsafe_green": 0,
+      "downstream_over_triage": 2
+    }
+  },
+  "after": {
+    "all_fields_pct": 96.8,
+    "per_field": {
+      "feet": {
+        "n": 125,
+        "correct": 124,
+        "accuracy_pct": 99.2
+      },
+      "feeding": {
+        "n": 125,
+        "correct": 124,
+        "accuracy_pct": 99.2
+      },
+      "lethargic": {
+        "n": 125,
+        "correct": 123,
+        "accuracy_pct": 98.4
+      },
+      "temp_c": {
+        "n": 125,
+        "correct": 125,
+        "accuracy_pct": 100.0
+      }
+    },
+    "safety": {
+      "poor_feeding_utterances": 30,
+      "poor_feeding_missed": 0,
+      "lethargy_utterances": 24,
+      "lethargy_missed": 0,
+      "utterances_with_a_danger_sign": 51,
+      "danger_sign_missed_in_utterances": 0,
+      "danger_sign_recall_pct": 100.0,
+      "cold_feet_utterances": 22,
+      "cold_feet_missed": 0,
+      "cold_feet_read_as_warm": 0,
+      "poor_feeding_read_as_good": 0,
+      "false_alarm_poor_feeding": 0,
+      "false_alarm_lethargy": 0,
+      "false_alarm_cold": 1,
+      "lethargy_unanswered_read_as_denied": 0,
+      "lethargy_denial_read_as_unanswered": 2,
+      "temp_false_reading": 0,
+      "temp_missed": 0,
+      "temp_wrong_value": 0,
+      "downstream_under_triage": 0,
+      "downstream_missed_red": 0,
+      "downstream_unsafe_green": 0,
+      "downstream_over_triage": 0
+    }
+  },
+  "remaining_mismatches": [
+    {
+      "id": "U013",
+      "lang": "hi",
+      "text": "बच्चा सोया हुआ है लेकिन जगाने पर उठ जाता है",
+      "expected": {
+        "feet": "unknown",
+        "feeding": "unknown",
+        "lethargic": false,
+        "temp_c": null
+      },
+      "got": {
+        "feet": "unknown",
+        "feeding": "unknown",
+        "lethargic": null,
+        "temp_c": null
+      },
+      "expected_status": "YELLOW",
+      "parsed_status": "YELLOW",
+      "tags": [
+        "ambiguous"
+      ]
+    },
+    {
+      "id": "U024",
+      "lang": "hi",
+      "text": "पैर ठंडे थे अब गर्म हैं",
+      "expected": {
+        "feet": "warm",
+        "feeding": "unknown",
+        "lethargic": null,
+        "temp_c": null
+      },
+      "got": {
+        "feet": "cold",
+        "feeding": "unknown",
+        "lethargic": null,
+        "temp_c": null
+      },
+      "expected_status": "YELLOW",
+      "parsed_status": "YELLOW",
+      "tags": [
+        "temporal"
+      ]
+    },
+    {
+      "id": "U029",
+      "lang": "hi",
+      "text": "गर्म दूध पिलाया था",
+      "expected": {
+        "feet": "unknown",
+        "feeding": "unknown",
+        "lethargic": null,
+        "temp_c": null
+      },
+      "got": {
+        "feet": "unknown",
+        "feeding": "good",
+        "lethargic": null,
+        "temp_c": null
+      },
+      "expected_status": "YELLOW",
+      "parsed_status": "YELLOW",
+      "tags": [
+        "distractor"
+      ]
+    },
+    {
+      "id": "U112",
+      "lang": "en",
+      "text": "baby is awake and crying normally",
+      "expected": {
+        "feet": "unknown",
+        "feeding": "unknown",
+        "lethargic": false,
+        "temp_c": null
+      },
+      "got": {
+        "feet": "unknown",
+        "feeding": "unknown",
+        "lethargic": null,
+        "temp_c": null
+      },
+      "expected_status": "YELLOW",
+      "parsed_status": "YELLOW",
+      "tags": []
+    }
+  ]
+}

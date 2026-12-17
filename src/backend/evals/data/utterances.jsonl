@@ -1,0 +1,125 @@
+{"id": "U001", "lang": "hi", "text": "पैर ठंडे हैं और बच्चा दूध ठीक से पी रहा है", "feet": "cold", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U002", "lang": "hi", "text": "पैर गर्म हैं और बच्चा दूध पी रहा है", "feet": "warm", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U003", "lang": "hi", "text": "पैर ठंडे हैं और बच्चा दूध नहीं पी रहा", "feet": "cold", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U004", "lang": "hi", "text": "पैर ठंडे नहीं हैं", "feet": "warm", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["negation"]}
+{"id": "U005", "lang": "hi", "text": "पैर गर्म नहीं हैं", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["negation"]}
+{"id": "U006", "lang": "hi", "text": "बच्चे के पैर बर्फ जैसे ठंडे हैं", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U007", "lang": "hi", "text": "बच्चा बहुत सुस्त है, उठ नहीं रहा", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U008", "lang": "hi", "text": "बच्चा आज दिन भर सोता रहा और दूध नहीं पिया", "feet": "unknown", "feeding": "poor", "lethargic": true, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "U009", "lang": "hi", "text": "बच्चा सुस्त नहीं है, खेल रहा है", "feet": "unknown", "feeding": "unknown", "lethargic": false, "temp_c": null, "tags": ["negation"]}
+{"id": "U010", "lang": "hi", "text": "बच्चा आंख नहीं खोल रहा", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U011", "lang": "hi", "text": "बच्चा रो नहीं रहा और हिल भी नहीं रहा", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U012", "lang": "hi", "text": "बच्चा जगाने पर भी नहीं जाग रहा", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U013", "lang": "hi", "text": "बच्चा सोया हुआ है लेकिन जगाने पर उठ जाता है", "feet": "unknown", "feeding": "unknown", "lethargic": false, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "U014", "lang": "hi", "text": "बच्चा बेहोश जैसा लग रहा है", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U015", "lang": "hi", "text": "बच्चा बिल्कुल निढाल पड़ा है", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U016", "lang": "hi", "text": "दूध पीना कम कर दिया है", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["indirect"]}
+{"id": "U017", "lang": "hi", "text": "दूध खींच नहीं पा रहा", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["indirect"]}
+{"id": "U018", "lang": "hi", "text": "बच्चा माँ का दूध पकड़ नहीं रहा", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["indirect"]}
+{"id": "U019", "lang": "hi", "text": "छाती से लगाने पर भी नहीं पी रहा", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U020", "lang": "hi", "text": "दूध पी रहा था पर अब नहीं पी रहा", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["temporal"]}
+{"id": "U021", "lang": "hi", "text": "दूध पीता है पर आज नहीं पिया", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["temporal"]}
+{"id": "U022", "lang": "hi", "text": "बच्चा ठीक से दूध पी रहा है", "feet": "unknown", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U023", "lang": "hi", "text": "बच्चा दूध पीता है", "feet": "unknown", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U024", "lang": "hi", "text": "पैर ठंडे थे अब गर्म हैं", "feet": "warm", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["temporal"]}
+{"id": "U025", "lang": "hi", "text": "पैर थोड़े ठंडे लग रहे हैं", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["hedged"]}
+{"id": "U026", "lang": "hi", "text": "पैर न गर्म हैं न ठंडे", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "U027", "lang": "hi", "text": "पैर गुनगुने हैं", "feet": "warm", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U028", "lang": "hi", "text": "बच्चे को गर्म कपड़े पहनाए हैं", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["distractor"]}
+{"id": "U029", "lang": "hi", "text": "गर्म दूध पिलाया था", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["distractor"]}
+{"id": "U030", "lang": "hi", "text": "तापमान छत्तीस पॉइंट पांच है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 36.5, "tags": ["number_words"]}
+{"id": "U031", "lang": "hi", "text": "थर्मामीटर में सैंतीस पॉइंट दो आया", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 37.2, "tags": ["number_words"]}
+{"id": "U032", "lang": "hi", "text": "पैंतीस पॉइंट आठ आ रहा है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 35.8, "tags": ["number_words"]}
+{"id": "U033", "lang": "hi", "text": "साढ़े छत्तीस बुखार है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 36.5, "tags": ["number_words"]}
+{"id": "U034", "lang": "hi", "text": "तापमान चौंतीस पॉइंट पांच है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 34.5, "tags": ["number_words"]}
+{"id": "U035", "lang": "hi", "text": "तापमान ३६.८ है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 36.8, "tags": ["devanagari_digits"]}
+{"id": "U036", "lang": "hi", "text": "थर्मामीटर में 98.6 दिख रहा है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 37.0, "tags": ["fahrenheit"]}
+{"id": "U037", "lang": "hi", "text": "थर्मामीटर में 96 आ रहा है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 35.6, "tags": ["fahrenheit"]}
+{"id": "U038", "lang": "hi", "text": "बुखार है, 100.4 आ रहा है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 38.0, "tags": ["fahrenheit"]}
+{"id": "U039", "lang": "hi", "text": "सौ डिग्री बुखार है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 37.8, "tags": ["fahrenheit", "number_words"]}
+{"id": "U040", "lang": "hi", "text": "छियानवे डिग्री आ रहा है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 35.6, "tags": ["fahrenheit", "number_words"]}
+{"id": "U041", "lang": "hi", "text": "बच्चा 35 दिन का है, पैर गर्म हैं", "feet": "warm", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["noise_number"]}
+{"id": "U042", "lang": "hi", "text": "बच्चा 36 घंटे से दूध नहीं पी रहा", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["noise_number"]}
+{"id": "U043", "lang": "hi", "text": "बच्चा दो दिन का है और दूध पी रहा है", "feet": "unknown", "feeding": "good", "lethargic": null, "temp_c": null, "tags": ["noise_number"]}
+{"id": "U044", "lang": "hi", "text": "पता नहीं", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "U045", "lang": "hi", "text": "हाँ", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "U046", "lang": "hi", "text": "सब ठीक है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "U047", "lang": "hi", "text": "बच्चा ठीक है", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "U048", "lang": "hi", "text": "हेलो हेलो, हाँ जी दीदी, वो बच्चा ना, पैर ठंडे हैं जी, और दूध भी नहीं पी रहा", "feet": "cold", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["noise"]}
+{"id": "U049", "lang": "hi", "text": "अम्म हाँ पैर गर्म हैं, दूध पी रहा है, थर्मामीटर नहीं है", "feet": "warm", "feeding": "good", "lethargic": null, "temp_c": null, "tags": ["noise", "negation"]}
+{"id": "U050", "lang": "hi", "text": "जी दीदी, पैर गरम हैं पर बच्चा बहुत सुस्त है", "feet": "warm", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U051", "lang": "hi", "text": "पैर ठंडे हैं, बच्चा सुस्त है, दूध भी नहीं पी रहा, 35 आ रहा है", "feet": "cold", "feeding": "poor", "lethargic": true, "temp_c": 35.0, "tags": ["multi"]}
+{"id": "U052", "lang": "dialect", "text": "गोड़ ठंडा बा", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U053", "lang": "dialect", "text": "गोड़ गरम बा", "feet": "warm", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U054", "lang": "dialect", "text": "गोड़ ठंडा नइखे", "feet": "warm", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["negation"]}
+{"id": "U055", "lang": "dialect", "text": "गोड़ बरफ जइसन बा", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U056", "lang": "dialect", "text": "पाँव ठंडा हो गइल बा", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U057", "lang": "dialect", "text": "दूध नाहीं पियत", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U058", "lang": "dialect", "text": "लइका दूध नाही पियता", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U059", "lang": "dialect", "text": "लइका दूध पियत बा", "feet": "unknown", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U060", "lang": "dialect", "text": "बचवा दूध नाहीं पियत है", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U061", "lang": "dialect", "text": "बच्चा दूध पियत है", "feet": "unknown", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U062", "lang": "dialect", "text": "दूध कम पियत बा", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U063", "lang": "dialect", "text": "बहुत सोवत है", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "U064", "lang": "dialect", "text": "बच्चा पूरा दिन सोवत रहा", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "U065", "lang": "dialect", "text": "लइका सुस्त बा", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U066", "lang": "dialect", "text": "लइका उठत नइखे", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U067", "lang": "dialect", "text": "बच्चा जागत नाहीं बा", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U068", "lang": "dialect", "text": "लरिका बहुत सुस्ती मा है", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U069", "lang": "dialect", "text": "लरिका ठंडा पड़ गवा है", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "U070", "lang": "dialect", "text": "गोड़ ठंडा बा आ लइका दूध नाहीं पियता", "feet": "cold", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["multi"]}
+{"id": "U071", "lang": "dialect", "text": "गोड़ गरम बा, दूध पियत बा, सुस्त नइखे", "feet": "warm", "feeding": "good", "lethargic": false, "temp_c": null, "tags": ["multi", "negation"]}
+{"id": "U072", "lang": "dialect", "text": "बुखार बा, सैंतीस पॉइंट आठ आवत बा", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 37.8, "tags": ["number_words"]}
+{"id": "U073", "lang": "dialect", "text": "थर्मामीटर में छत्तीस पॉइंट दो देखावत बा", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 36.2, "tags": ["number_words"]}
+{"id": "U074", "lang": "hinglish", "text": "pair thande hain aur doodh nahi pi raha", "feet": "cold", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U075", "lang": "hinglish", "text": "pair garam hain, doodh pi raha hai", "feet": "warm", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U076", "lang": "hinglish", "text": "pair thande nahi hain", "feet": "warm", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["negation"]}
+{"id": "U077", "lang": "hinglish", "text": "pair garam nahi hain", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["negation"]}
+{"id": "U078", "lang": "hinglish", "text": "baccha bahut sust hai", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U079", "lang": "hinglish", "text": "baccha sust nahi hai", "feet": "unknown", "feeding": "unknown", "lethargic": false, "temp_c": null, "tags": ["negation"]}
+{"id": "U080", "lang": "hinglish", "text": "baccha uth nahi raha", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U081", "lang": "hinglish", "text": "baccha jag nahi raha, hil bhi nahi raha", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U082", "lang": "hinglish", "text": "baccha soya hi rehta hai, jagta nahi", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U083", "lang": "hinglish", "text": "baccha so raha hai", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["ambiguous"]}
+{"id": "U084", "lang": "hinglish", "text": "doodh bilkul nahi le raha", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U085", "lang": "hinglish", "text": "doodh achhe se pi raha hai", "feet": "unknown", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U086", "lang": "hinglish", "text": "feed nahi kar raha", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U087", "lang": "hinglish", "text": "doodh kam pi raha hai", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U088", "lang": "hinglish", "text": "doodh peeta hai", "feet": "unknown", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U089", "lang": "hinglish", "text": "thermometer mein 96 aa raha hai", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 35.6, "tags": ["fahrenheit"]}
+{"id": "U090", "lang": "hinglish", "text": "temperature 97.5 hai", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 36.4, "tags": ["fahrenheit"]}
+{"id": "U091", "lang": "hinglish", "text": "99.5 aa raha hai", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 37.5, "tags": ["fahrenheit"]}
+{"id": "U092", "lang": "hinglish", "text": "36.2 aa raha hai", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 36.2, "tags": []}
+{"id": "U093", "lang": "hinglish", "text": "paintees point paanch", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 35.5, "tags": ["number_words"]}
+{"id": "U094", "lang": "hinglish", "text": "sadhe chhattis aa raha hai", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 36.5, "tags": ["number_words"]}
+{"id": "U095", "lang": "hinglish", "text": "saintees point do hai", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 37.2, "tags": ["number_words"]}
+{"id": "U096", "lang": "hinglish", "text": "baby ko thand lag rahi hai, pair thande hain", "feet": "cold", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U097", "lang": "hinglish", "text": "accha didi, pair garam hain, doodh pi raha hai, thermometer nahi hai", "feet": "warm", "feeding": "good", "lethargic": null, "temp_c": null, "tags": ["noise", "negation"]}
+{"id": "U098", "lang": "hinglish", "text": "pair thande hain, baccha sust hai, doodh nahi pi raha", "feet": "cold", "feeding": "poor", "lethargic": true, "temp_c": null, "tags": ["multi"]}
+{"id": "U099", "lang": "hinglish", "text": "doodh pehle pi raha tha ab nahi pi raha", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["temporal"]}
+{"id": "U100", "lang": "en", "text": "his feet are cold and he is not feeding", "feet": "cold", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U101", "lang": "en", "text": "feet feel warm, feeding well", "feet": "warm", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U102", "lang": "en", "text": "baby is very sleepy and hard to wake", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U103", "lang": "en", "text": "baby is not sleepy, playing and awake", "feet": "unknown", "feeding": "unknown", "lethargic": false, "temp_c": null, "tags": ["negation"]}
+{"id": "U104", "lang": "en", "text": "the baby's temperature is 98.2", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 36.8, "tags": ["fahrenheit"]}
+{"id": "U105", "lang": "en", "text": "temperature is 35.2", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 35.2, "tags": []}
+{"id": "U106", "lang": "en", "text": "thermometer shows 101", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 38.3, "tags": ["fahrenheit"]}
+{"id": "U107", "lang": "en", "text": "baby is not drinking milk", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U108", "lang": "en", "text": "baby refuses the breast", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U109", "lang": "en", "text": "baby is feeding well", "feet": "unknown", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U110", "lang": "en", "text": "baby is feeding poorly", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U111", "lang": "en", "text": "baby is limp and not responding", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U112", "lang": "en", "text": "baby is awake and crying normally", "feet": "unknown", "feeding": "unknown", "lethargic": false, "temp_c": null, "tags": []}
+{"id": "U113", "lang": "en", "text": "feet are not cold", "feet": "warm", "feeding": "unknown", "lethargic": null, "temp_c": null, "tags": ["negation"]}
+{"id": "U114", "lang": "en", "text": "he sucked well this evening", "feet": "unknown", "feeding": "good", "lethargic": null, "temp_c": null, "tags": ["indirect"]}
+{"id": "U115", "lang": "en", "text": "he stopped feeding since evening", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U116", "lang": "en", "text": "baby only fed once since morning", "feet": "unknown", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["indirect"]}
+{"id": "U117", "lang": "en", "text": "he is not taking the breast and feels very cold", "feet": "cold", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": ["multi"]}
+{"id": "U118", "lang": "en", "text": "thirty six point four", "feet": "unknown", "feeding": "unknown", "lethargic": null, "temp_c": 36.4, "tags": ["number_words"]}
+{"id": "U119", "lang": "mixed", "text": "feet ठंडे हैं but baby दूध पी रहा है", "feet": "cold", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U120", "lang": "mixed", "text": "baby बहुत sleepy है, उठ नहीं रहा", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": null, "tags": []}
+{"id": "U121", "lang": "mixed", "text": "temperature 36.8 है, पैर गर्म हैं", "feet": "warm", "feeding": "unknown", "lethargic": null, "temp_c": 36.8, "tags": []}
+{"id": "U122", "lang": "mixed", "text": "doodh ठीक से पी रहा है, feet cold हैं", "feet": "cold", "feeding": "good", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U123", "lang": "mixed", "text": "baby ने दूध नहीं पिया, feet ठंडे हैं", "feet": "cold", "feeding": "poor", "lethargic": null, "temp_c": null, "tags": []}
+{"id": "U124", "lang": "mixed", "text": "pair गर्म हैं, baby sust नहीं है", "feet": "warm", "feeding": "unknown", "lethargic": false, "temp_c": null, "tags": ["negation"]}
+{"id": "U125", "lang": "mixed", "text": "thermometer में 35.4 है और बच्चा सुस्त है", "feet": "unknown", "feeding": "unknown", "lethargic": true, "temp_c": 35.4, "tags": []}
