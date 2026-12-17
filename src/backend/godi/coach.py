@@ -9,6 +9,7 @@ gets correct advice.
 import logging
 import os
 import re
+import unicodedata
 
 log = logging.getLogger(__name__)
 
@@ -28,7 +29,7 @@ TEMPLATES = {
         "बच्चे को अभी अपनी छाती से चिपकाकर (त्वचा से त्वचा) रखिए। "
         "सिर पर टोपी और पैरों में मोज़े पहनाइए, और ऊपर से कपड़ा या कंबल ओढ़ाकर सिर भी ढकिए। "
         "कमरे की दरारें और खुली जगहें बंद कीजिए, बच्चे को दूध पिलाइए, और एक घंटे बाद फिर जांच कीजिए। "
-        "आशा दीदी को खबर कर दी गई है।"
+        "आशा दीदी आपकी यह जांच देख सकती हैं, और अगर बच्चा दूध न पिए या सुस्त लगे तो उन्हें तुरंत फोन कीजिए।"
     ),
     "RED": (
         "बच्चे को अभी अपनी छाती से चिपकाकर (त्वचा से त्वचा) रखिए, और हो सके तो दूध पिलाती रहिए। "
@@ -41,7 +42,8 @@ MANDATORY = {
     "GREEN": "Keep the baby skin-to-skin (on the mother's chest) tonight, and put a cap and socks on the baby.",
     "YELLOW": ("Put the baby skin-to-skin now. Put a cap and socks on, cover the baby including the head. "
                "Close gaps and drafts in the room. Feed the baby. Check the baby again in 1 hour. "
-               "Say that the ASHA didi has been informed."),
+               "Say that the ASHA didi can see this check, and to call her at once if the baby stops feeding "
+               "or seems very sleepy."),
     "RED": ("Keep the baby skin-to-skin. Keep feeding if possible. Say that the ASHA didi is being called right now "
             "and help is coming. Tell her to call 108 if the baby is not waking up or is breathing badly."),
 }
@@ -65,6 +67,9 @@ _FORBIDDEN = (
     "सब ठीक", "बिल्कुल ठीक", "बिलकुल ठीक", "ठीक है", "ठीक हैं", "सुरक्षित", "चिंता न करें", "चिंता मत",
     "चिंता की कोई बात नहीं", "घबराएं नहीं", "घबराइए नहीं", "घबराओ मत", "खतरे से बाहर", "स्वस्थ", "तंदुरुस्त",
     "निमोनिया", "सेप्सिस", "संक्रमण", "बीमारी है",
+    # More reassurance. A false positive only means the safe template is used instead.
+    "चिंता की बात नहीं", "खतरा नहीं", "खतरे की बात नहीं", "खतरे की कोई बात", "घबराने की", "फिक्र मत", "फिक्र न",
+    "ठीक हो जाएगा", "ठीक हो जाएगी", "ठीक हो जायेगा", "ठीक हो जायेगी", "सामान्य है",
 )
 _REQUIRED = {"RED": ("108",), "YELLOW": ("आशा",), "GREEN": ()}
 _DEVANAGARI = re.compile(r"[\u0900-\u097F]")
@@ -87,7 +92,8 @@ def acceptable(status: str, text: str) -> bool:
     letters = _LETTERS.findall(text)
     if not letters or len(_DEVANAGARI.findall(text)) / len(letters) < 0.8:
         return False
-    compact = text.replace("\u093c", "")
+    # NFC splits precomposed nukta letters (U+0958-U+095F), so dropping U+093C covers both spellings.
+    compact = unicodedata.normalize("NFC", text).replace("\u093c", "")
     if any(p in compact for p in _FORBIDDEN):
         return False
     return all(w in compact for w in _REQUIRED[_status(status)])

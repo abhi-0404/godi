@@ -16,10 +16,12 @@ import uuid
 log = logging.getLogger(__name__)
 
 VOICE_ID = "Kajal"
+FALLBACK_VOICE = ("Aditi", "standard")  # if neural Kajal is not available in the region
 UPLOAD_PREFIX = "uploads/"
 AUDIO_PREFIX = "audio/"
 URL_TTL_S = 3600
-TRANSCRIBE_MAX_WAIT_S = 25
+# API Gateway HTTP API cuts every request at 30 s, so stop polling well before that.
+TRANSCRIBE_MAX_WAIT_S = 20
 
 _clients = {}
 
@@ -73,8 +75,15 @@ def audio_url(text: str) -> str:
     s3 = _get_client("s3")
     key = _audio_key(text)
     if not _exists(s3, key):
-        resp = _get_client("polly").synthesize_speech(
-            Text=text, OutputFormat="mp3", VoiceId=VOICE_ID, Engine="neural", LanguageCode="hi-IN")
+        polly = _get_client("polly")
+        try:
+            resp = polly.synthesize_speech(
+                Text=text, OutputFormat="mp3", VoiceId=VOICE_ID, Engine="neural", LanguageCode="hi-IN")
+        except Exception as e:
+            log.warning("neural %s failed (%s), using %s", VOICE_ID, type(e).__name__, FALLBACK_VOICE[0])
+            resp = polly.synthesize_speech(
+                Text=text, OutputFormat="mp3", VoiceId=FALLBACK_VOICE[0], Engine=FALLBACK_VOICE[1],
+                LanguageCode="hi-IN")
         s3.put_object(Bucket=_bucket(), Key=key, Body=resp["AudioStream"].read(), ContentType="audio/mpeg")
     return s3.generate_presigned_url(
         "get_object", Params={"Bucket": _bucket(), "Key": key}, ExpiresIn=URL_TTL_S)
@@ -94,7 +103,7 @@ def upload_url(baby_id: str) -> dict:
 def _fetch_json(url: str) -> dict:
     import json
 
-    with urllib.request.urlopen(url, timeout=8) as resp:
+    with urllib.request.urlopen(url, timeout=5) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
@@ -269,16 +278,19 @@ def _feeding(t: str) -> str:
     return "unknown"
 
 
-def _lethargic(t: str) -> bool:
+def _lethargic(t: str):
+    """True if a danger sign is heard, False only if explicitly denied, None if not mentioned."""
     if any(p.search(t) for p in _LETHARGY_PHRASE):
         return True
+    denied = False
     for m in _LETHARGY_WORD.finditer(t):
         if not _negated(t, m):
             return True
-    return False
+        denied = True
+    return False if denied else None
 
 
 def parse_answers(transcript: str) -> dict:
-    """{"feet": warm|cold|unknown, "feeding": good|poor|unknown, "lethargic": bool, "temp_c": float|None}"""
+    """{"feet": warm|cold|unknown, "feeding": good|poor|unknown, "lethargic": bool|None, "temp_c": float|None}"""
     t = _norm(transcript)
     return {"feet": _feet(t), "feeding": _feeding(t), "lethargic": _lethargic(t), "temp_c": _parse_temp(t)}

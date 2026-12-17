@@ -15,6 +15,13 @@ Parameters:
     Default: 120
     MinValue: 10
     Description: How long the ASHA has to acknowledge a RED alert before the ANM is told.
+  AdminKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: >
+      If set, /admin/* and /telegram/* need the header x-admin-key with this value.
+      Leave empty to keep them open (local testing only).
   FrontendOrigin:
     Type: String
     Default: '*'
@@ -34,6 +41,7 @@ Globals:
         TABLE_NAME: !Ref GodiTable
         AUDIO_BUCKET: !Ref AudioBucket
         TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
+        ADMIN_KEY: !Ref AdminKey
         FRONTEND_ORIGIN: !Ref FrontendOrigin
         ESCALATION_TIMEOUT_S: !Ref EscalationTimeoutSeconds
         MODEL_ID: global.amazon.nova-2-lite-v1:0
@@ -108,8 +116,11 @@ Resources:
               Action:
                 - bedrock:InvokeModel
                 - bedrock:Converse
+              # A global inference profile routes to the region-less foundation model ARN
+              # (arn:aws:bedrock:::foundation-model/...), so it is listed explicitly.
               Resource:
                 - arn:aws:bedrock:*::foundation-model/*
+                - arn:aws:bedrock:::foundation-model/*
                 - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/*
             - Effect: Allow
               # First use of a serverless foundation model auto-enables it through the Marketplace.

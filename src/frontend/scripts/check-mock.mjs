@@ -10,7 +10,7 @@ const ok = (name, fn) => {
   console.log(`ok ${n} - ${name}`);
 };
 
-const WARM_GOOD = { feet: "warm", feeding: "good" };
+const WARM_GOOD = { feet: "warm", feeding: "good", lethargic: false };
 
 ok("triage temperature thresholds", () => {
   assert.equal(triage({ ...WARM_GOOD, temp_c: 35.4 }).status, "RED");
@@ -30,7 +30,8 @@ ok("triage danger signs", () => {
 
 ok("triage never reassures on missing data", () => {
   assert.equal(triage({}).status, "YELLOW");
-  assert.deepEqual(triage({}).reasons, ["feet_unknown", "feeding_unknown"]);
+  assert.deepEqual(triage({}).reasons, ["feet_unknown", "feeding_unknown", "lethargy_unknown"]);
+  assert.equal(triage({ feet: "warm", feeding: "good", temp_c: 36.8 }).status, "YELLOW");
   assert.equal(triage({ feet: "warm" }).status, "YELLOW");
   assert.equal(triage({ feet: "banana", feeding: "good" }).status, "YELLOW");
   assert.equal(triage({ feet: "cold", feeding: "good" }).status, "YELLOW");

@@ -146,7 +146,7 @@ def test_tonight_empty_table_seeds_itself(table, clock, monkeypatch):
 # ---- babies -------------------------------------------------------------------------
 
 def test_get_baby(app):
-    ok("POST", "/checkin", body={"baby_id": "B01", "feet": "warm", "feeding": "good", "temp_c": 36.8})
+    ok("POST", "/checkin", body={"baby_id": "B01", "feet": "warm", "feeding": "good", "lethargic": False, "temp_c": 36.8})
     out = ok("GET", "/babies/B01")
     assert out["baby"]["name"] == "Sunita ki beti" and out["baby"]["lat"] == pytest.approx(27.578)
     assert len(out["checkins"]) == 1 and out["checkins"][0]["status"] == "GREEN"
@@ -157,7 +157,7 @@ def test_get_baby(app):
 # ---- check-in -----------------------------------------------------------------------
 
 def test_checkin_green(app):
-    out = ok("POST", "/checkin", body={"baby_id": "B01", "feet": "warm", "feeding": "good", "temp_c": 36.8})
+    out = ok("POST", "/checkin", body={"baby_id": "B01", "feet": "warm", "feeding": "good", "lethargic": False, "temp_c": 36.8})
     assert out["status"] == "GREEN" and out["reasons_hi"] == [] and "alert_id" not in out
     assert out["coaching_hi"] == coach.TEMPLATES["GREEN"] and out["coaching_source"] == "template"
     assert app.started == []
@@ -165,7 +165,7 @@ def test_checkin_green(app):
 
 def test_checkin_yellow_when_anything_is_unknown(app):
     out = ok("POST", "/checkin", body={"baby_id": "B01"})
-    assert out["status"] == "YELLOW" and len(out["reasons_hi"]) == 2 and "alert_id" not in out
+    assert out["status"] == "YELLOW" and len(out["reasons_hi"]) == 3 and "alert_id" not in out
 
 
 @pytest.mark.parametrize("body", [
@@ -203,7 +203,7 @@ def test_red_when_state_machine_start_fails_still_alerts(app, monkeypatch):
 
 
 def test_checkin_transcript_fills_unknowns_but_taps_win(app):
-    out = ok("POST", "/checkin", body={"baby_id": "B01", "transcript": "पैर गर्म हैं, दूध पी रहा है, 36.7"})
+    out = ok("POST", "/checkin", body={"baby_id": "B01", "lethargic": False, "transcript": "पैर गर्म हैं, दूध पी रहा है, 36.7"})
     assert out["status"] == "GREEN"
     out = ok("POST", "/checkin", body={"baby_id": "B02", "feet": "cold", "feeding": "good",
                                        "transcript": "पैर गर्म हैं दूध नहीं पी रहा"})
@@ -327,7 +327,7 @@ def test_voice_upload_url_and_parse(app, monkeypatch):
     assert up["key"].startswith("uploads/B01/") and "put_object" in up["upload_url"]
     out = ok("POST", "/voice/parse", body={"key": up["key"]})
     assert out["transcript"] == "पैर ठंडे हैं दूध नहीं पी रहा"
-    assert out["answers"] == {"feet": "cold", "feeding": "poor", "lethargic": False, "temp_c": None}
+    assert out["answers"] == {"feet": "cold", "feeding": "poor", "lethargic": None, "temp_c": None}
     assert call("GET", "/voice/upload-url", query={"baby_id": "NOPE"})[0] == 404
     assert call("POST", "/voice/parse", body={})[0] == 400
     assert call("POST", "/voice/parse", body={"key": "secrets/x"})[0] == 400
@@ -405,3 +405,13 @@ def test_telegram_updates_without_token(app, monkeypatch):
     monkeypatch.undo()
     out = ok("GET", "/telegram/updates")
     assert out == {"ok": False, "reason": "no token", "chats": []}
+
+
+def test_admin_routes_need_key_when_configured(table, clock, monkeypatch):
+    monkeypatch.setenv("ADMIN_KEY", "s3cret")
+    assert call("POST", "/admin/seed")[0] == 403
+    assert call("GET", "/telegram/updates")[0] == 403
+    event = {"rawPath": "/admin/seed", "requestContext": {"http": {"method": "POST"}},
+             "headers": {"x-admin-key": "s3cret"}}
+    assert api.handler(event)["statusCode"] == 200
+    assert ok("GET", "/health") == {"ok": True}  # public routes stay open

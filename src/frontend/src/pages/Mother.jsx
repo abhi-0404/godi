@@ -167,7 +167,7 @@ export default function Mother({ babyId }) {
         baby_id: babyId,
         feet: feet || "unknown",
         feeding: feeding || "unknown",
-        lethargic: sleepy === "yes",
+        lethargic: sleepy === "yes" ? true : sleepy === "no" ? false : null,
       };
       if (temp.trim() !== "") payload.temp_c = Number(temp.replace(",", "."));
       if (transcript) payload.transcript = transcript;

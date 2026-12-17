@@ -25,6 +25,7 @@ REASONS_HI = {
     "feet_cold": "बच्चे के पैर ठंडे हैं",
     "feet_unknown": "पैरों की जानकारी नहीं मिली",
     "feeding_unknown": "दूध पीने की जानकारी नहीं मिली",
+    "lethargy_unknown": "सुस्ती की जानकारी नहीं मिली",
     "temp_invalid": "थर्मामीटर की रीडिंग सही नहीं लगती, दोबारा देखें",
 }
 
@@ -47,10 +48,12 @@ def _norm(value, allowed, default="unknown"):
     return v if v in allowed else default
 
 
-def triage(feet=None, feeding=None, lethargic=False, temp_c=None) -> Triage:
+def triage(feet=None, feeding=None, lethargic=None, temp_c=None) -> Triage:
+    """lethargic: True (danger sign), False (mother said no), None (not answered: never read as no)."""
     feet = _norm(feet, {"warm", "cold"})
     feeding = _norm(feeding, {"good", "poor"})
-    lethargic = bool(lethargic)
+    lethargy_unknown = lethargic is None
+    lethargic = lethargic is True
 
     reasons = []
     used_temp = None
@@ -85,6 +88,8 @@ def triage(feet=None, feeding=None, lethargic=False, temp_c=None) -> Triage:
         yellow.append("feet_unknown")
     if feeding == "unknown":
         yellow.append("feeding_unknown")
+    if lethargy_unknown:
+        yellow.append("lethargy_unknown")
     if yellow or "temp_invalid" in reasons:
         return Triage(YELLOW, yellow + reasons, used_temp)
 

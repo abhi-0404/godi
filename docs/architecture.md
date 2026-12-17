@@ -63,7 +63,7 @@ RiskRow: `{baby_id, name, mother_name, age_days, birth_weight_g, preterm, house_
 
 ## Decision rules (rules.py) - the AI never decides
 - RED: temp < 35.5C, or temp >= 37.5C, or feeding poor, or lethargic.
-- YELLOW: temp 35.5-36.4C, or feet cold, or any answer unknown (never reassure on missing data).
+- YELLOW: temp 35.5-36.4C, or feet cold, or any answer unknown, including an unanswered lethargy question (never reassure on missing data). `lethargic` is true, false or null; null is never read as "no".
 - GREEN: otherwise (feet warm, feeding good, no danger sign, temp normal or not given).
 - Implausible temperatures (< 30 or > 43C) are ignored and flagged.
 

@@ -161,7 +161,7 @@ export const mockApi = {
       ts: new Date().toISOString(),
       status: t.status,
       reasons_hi: t.reasons_hi,
-      answers: { feet: body.feet, feeding: body.feeding, lethargic: !!body.lethargic, temp_c: body.temp_c ?? null },
+      answers: { feet: body.feet, feeding: body.feeding, lethargic: body.lethargic ?? null, temp_c: body.temp_c ?? null },
     });
     // A new check-in reopens the baby's card (a baby visited earlier tonight can get cold again).
     if (t.status !== GREEN) delete s.visits[baby.id];
@@ -198,7 +198,7 @@ export const mockApi = {
     // Mock mode cannot transcribe. It returns a fixed Hindi sentence so the flow can be shown offline.
     return {
       transcript: "बच्चे के पैर ठंडे हैं और वो दूध नहीं पी रहा",
-      answers: { feet: "cold", feeding: "poor", lethargic: false, temp_c: null },
+      answers: { feet: "cold", feeding: "poor", lethargic: null, temp_c: null },
       simulated: true,
     };
   },

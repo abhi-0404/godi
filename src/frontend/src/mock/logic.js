@@ -20,6 +20,7 @@ export const REASONS_HI = {
   feet_cold: "बच्चे के पैर ठंडे हैं",
   feet_unknown: "पैरों की जानकारी नहीं मिली",
   feeding_unknown: "दूध पीने की जानकारी नहीं मिली",
+  lethargy_unknown: "सुस्ती की जानकारी नहीं मिली",
   temp_invalid: "थर्मामीटर की रीडिंग सही नहीं लगती, दोबारा देखें",
 };
 
@@ -34,10 +35,12 @@ function result(status, reasons, tempC) {
 }
 
 // rules.py triage()
-export function triage({ feet = null, feeding = null, lethargic = false, temp_c = null } = {}) {
+// lethargic: true (danger sign), false (mother said no), null/undefined (not answered, never read as no)
+export function triage({ feet = null, feeding = null, lethargic = null, temp_c = null } = {}) {
   feet = norm(feet, ["warm", "cold"]);
   feeding = norm(feeding, ["good", "poor"]);
-  lethargic = Boolean(lethargic);
+  const lethargyUnknown = lethargic === null || lethargic === undefined;
+  lethargic = lethargic === true;
 
   const reasons = [];
   let used = null;
@@ -63,6 +66,7 @@ export function triage({ feet = null, feeding = null, lethargic = false, temp_c 
   if (feet === "cold") yellow.push("feet_cold");
   if (feet === "unknown") yellow.push("feet_unknown");
   if (feeding === "unknown") yellow.push("feeding_unknown");
+  if (lethargyUnknown) yellow.push("lethargy_unknown");
   if (yellow.length || reasons.includes("temp_invalid")) {
     return result(YELLOW, [...yellow, ...reasons], used);
   }

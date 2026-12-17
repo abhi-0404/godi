@@ -96,10 +96,20 @@ def test_lethargic_true(text):
 
 @pytest.mark.parametrize("text", [
     "बच्चा सुस्त नहीं है", "सुस्त नहीं", "बिल्कुल सुस्त नहीं है", "sust nahi hai", "not lethargic", "not sleepy at all",
-    "बच्चा आराम से सो रहा है", "पैर गर्म हैं दूध पी रहा है", "सुस्त नहीं है, दूध नहीं पी रहा", "",
+    "सुस्त नहीं है, दूध नहीं पी रहा",
 ])
-def test_lethargic_false(text):
+def test_lethargic_explicitly_denied_is_false(text):
     assert p(text)["lethargic"] is False
+
+
+@pytest.mark.parametrize("text", ["पैर गर्म हैं दूध पी रहा है", "", "pair garam hain"])
+def test_lethargy_not_mentioned_is_unknown(text):
+    # Not mentioned must stay unknown (None) so the rules never read silence as "no".
+    assert p(text)["lethargic"] is None
+
+
+def test_sleeping_peacefully_is_never_a_false_alarm_or_a_reassurance_by_itself():
+    assert p("बच्चा आराम से सो रहा है")["lethargic"] is not True
 
 
 def test_negated_lethargy_does_not_hide_other_answers():
@@ -152,12 +162,12 @@ def test_full_hindi_answers():
 
 def test_full_hinglish_answers():
     assert p("pair garam hain aur doodh pi raha hai, temperature 36.6") == {
-        "feet": "warm", "feeding": "good", "lethargic": False, "temp_c": 36.6}
+        "feet": "warm", "feeding": "good", "lethargic": None, "temp_c": 36.6}
 
 
 def test_full_english_answers():
     assert p("The feet are cold and she is not feeding well") == {
-        "feet": "cold", "feeding": "poor", "lethargic": False, "temp_c": None}
+        "feet": "cold", "feeding": "poor", "lethargic": None, "temp_c": None}
 
 
 def test_mixed_negations_in_one_sentence():
@@ -166,7 +176,7 @@ def test_mixed_negations_in_one_sentence():
 
 
 def test_output_is_always_complete():
-    assert p("") == {"feet": "unknown", "feeding": "unknown", "lethargic": False, "temp_c": None}
+    assert p("") == {"feet": "unknown", "feeding": "unknown", "lethargic": None, "temp_c": None}
 
 
 # ---- Polly / S3 / Transcribe with fakes ---------------------------------------------
@@ -268,3 +278,15 @@ def test_transcribe_times_out_and_fails(aws):
     aws["transcribe"] = FakeTranscribe(["FAILED"])
     with pytest.raises(RuntimeError, match="bad audio"):
         voice.transcribe("uploads/B01/a.webm", sleep=lambda s: None)
+
+
+def test_audio_url_falls_back_to_standard_voice(aws):
+    class FlakyPolly(FakePolly):
+        def synthesize_speech(self, **kw):
+            if kw["Engine"] == "neural":
+                raise RuntimeError("engine not supported")
+            return super().synthesize_speech(**kw)
+
+    aws["polly"] = FlakyPolly()
+    assert "op=get_object" in voice.audio_url("नमस्ते फिर से")
+    assert [(c["VoiceId"], c["Engine"]) for c in aws["polly"].calls] == [("Aditi", "standard")]

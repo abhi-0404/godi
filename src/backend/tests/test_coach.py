@@ -92,3 +92,13 @@ def test_unsafe_or_wrong_model_output_is_rejected(bad):
 def test_red_text_without_108_is_rejected():
     out = coach.coach("RED", client=FakeBedrock("बच्चे को छाती से लगाइए और आशा दीदी का इंतज़ार कीजिए।"))
     assert out["source"] == "template"
+
+
+@pytest.mark.parametrize("phrase", ["कोई ख़तरा नहीं है", "घबराने की ज़रूरत नहीं", "बच्चा ठीक हो जाएगा", "फ़िक्र मत कीजिए"])
+def test_more_reassurance_is_rejected(phrase):
+    text = coach.template("RED") + " " + phrase + "।"
+    assert not coach.acceptable("RED", text)
+
+
+def test_precomposed_nukta_letters_are_normalised():
+    assert not coach.acceptable("RED", coach.template("RED") + " कोई \u0959तरा नहीं।")

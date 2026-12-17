@@ -1,8 +1,10 @@
 """HTTP API router (API Gateway HTTP API, payload v2). One Lambda serves every route."""
 
 import base64
+import hmac
 import json
 import logging
+import os
 import re
 import uuid
 from datetime import date
@@ -156,11 +158,9 @@ def _answers(body: dict) -> dict:
         raise ApiError(400, "feet must be warm, cold or unknown")
     if feeding not in FEEDING:
         raise ApiError(400, "feeding must be good, poor or unknown")
-    lethargic = body.get("lethargic", False)
-    if lethargic is None:
-        lethargic = False
-    if not isinstance(lethargic, bool):
-        raise ApiError(400, "lethargic must be true or false")
+    lethargic = body.get("lethargic")  # None means not answered, which is never treated as "no"
+    if lethargic is not None and not isinstance(lethargic, bool):
+        raise ApiError(400, "lethargic must be true, false or null")
     temp = body.get("temp_c")
     if temp is not None and temp != "":
         if isinstance(temp, bool):
@@ -180,7 +180,10 @@ def _answers(body: dict) -> dict:
             feet = heard["feet"]
         if feeding == "unknown":
             feeding = heard["feeding"]
-        lethargic = lethargic or heard["lethargic"]
+        if heard["lethargic"] is True:  # a heard danger sign always counts
+            lethargic = True
+        elif lethargic is None:
+            lethargic = heard["lethargic"]
         if temp is None:
             temp = heard["temp_c"]
     return {"feet": feet, "feeding": feeding, "lethargic": lethargic, "temp_c": temp, "transcript": transcript}
@@ -365,6 +368,19 @@ ROUTES = [
 _COMPILED = [(m, re.compile(p + "$"), fn) for m, p, fn in ROUTES]
 
 
+ADMIN_PREFIXES = ("/admin/", "/telegram/")
+
+
+def _check_admin(event, path: str) -> None:
+    """Cheap guard for the setup routes: if ADMIN_KEY is set, they need header x-admin-key."""
+    key = os.environ.get("ADMIN_KEY", "")
+    if not key or not path.startswith(ADMIN_PREFIXES):
+        return
+    headers = {str(k).lower(): v for k, v in (event.get("headers") or {}).items()}
+    if not hmac.compare_digest(str(headers.get("x-admin-key", "")).encode(), key.encode()):
+        raise ApiError(403, "admin key required")
+
+
 def handler(event, context=None):
     http = (event.get("requestContext") or {}).get("http") or {}
     method = (http.get("method") or event.get("httpMethod") or "GET").upper()
@@ -372,6 +388,7 @@ def handler(event, context=None):
     if method == "OPTIONS":
         return _response(204)
     try:
+        _check_admin(event, path)
         path_known = False
         for m, rx, fn in _COMPILED:
             match = rx.match(path)
