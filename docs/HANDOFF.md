@@ -4,8 +4,10 @@
 - Final video: `demo/video/out/godi-demo.mp4` (gitignored). 2:50, 1920x1080, 30 fps, H.264 + AAC, -14 LUFS. Shows the real AWS console and CLI evidence (CloudFormation, DynamoDB, Step Functions, X-Ray, CloudWatch).
   Re-render: `cd demo/video/scenes; node render.mjs` (about 10 min). Preview: `--preview`. Audio: `audio/make_audio.py` regenerates music and SFX (wav files are gitignored).
 - Writeup `demo/writeup.md` now covers the trust layer, Trust page, X-Ray, CloudWatch, the language toggle and the 511 tests. VIDEO LINK still to add after upload.
-- Uncommitted frontend fixes (build OK, 32/32 mock checks): per-route tab titles, "Baby not found" on 404, Hindi Trust page text, a tapped answer no longer resends the voice transcript. Not yet on Amplify (manual zip deploy, see below).
-- Left: commit and push, redeploy frontend, upload video to YouTube (unlisted, check signed-out), make repo public, fill the submission form before 23:59 IST.
+- Frontend fixes committed (92c64f7) and live on Amplify (job 7, 20 Dec 21:00, build OK, 32/32 mock checks): per-route tab titles, "Baby not found" on 404, Hindi Trust page text, a tapped answer no longer resends the voice transcript.
+- UI polish pass (2765f07) live on Amplify job 8: ASHA cards half height (reasons behind Details, grouped by risk), Trust cards in plain words with Technical detail toggles, District banner and cost fine print trimmed, Home 3-step row and equal role cards, Mother and Replay instruction lines. Reviewer: no blockers; build OK, 32/32 mock checks, live pages load with no console errors.
+- Amplify redeploy without the AWS CLI: boto3 via `uv run --offline --no-project --with boto3` (create_deployment, PUT the zip, start_deployment).
+- Left: upload video to YouTube (unlisted, check signed-out), make repo public, fill the submission form before 23:59 IST.
 
 ## Status (2026-12-17, evening)
 - Idea **Godi** approved. Docs: docs/idea.md, docs/architecture.md, research/findings.md, docs/aws-setup.md.
