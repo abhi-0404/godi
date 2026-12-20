@@ -260,6 +260,8 @@ main { flex: 1; width: 100%; max-width: 1400px; margin: 0 auto; padding: 16px 14
 .reasons li { background: rgba(255, 255, 255, 0.2); border-radius: 12px; padding: 8px 12px; font-weight: 600; }
 .result.yellow .reasons li { background: rgba(60, 42, 0, 0.1); }
 .coach { background: #fff; color: var(--ink); border-radius: 18px; padding: 14px; width: 100%; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: left; font-size: 1.1rem; }
+.coach-source { align-self: flex-start; font-size: 0.72rem; font-weight: 600; line-height: 1.3; color: #55526a; background: #f1eff8; border: 1px solid #ddd8ee; border-radius: 999px; padding: 2px 10px; }
+.coach-source.bedrock { color: #1d4f7a; background: #e6f1fb; border-color: #bcd6ee; }
 .coach .btn.ghost-light { color: var(--night); border-color: var(--night-3); background: var(--blue-bg); width: 100%; }
 .recheck { font-weight: 700; }
 .red-help { width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: center; margin-top: 4px; }

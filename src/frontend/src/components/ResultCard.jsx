@@ -9,6 +9,12 @@ const STATUS = {
   RED: { cls: "red", hi: "लाल", en: "RED", line: "खतरे के संकेत: मदद बुलाई जा रही है", icon: "alarm" },
 };
 
+// Honest note on who wrote the coaching words (the rules always decide the colour).
+const SOURCE_NOTE = {
+  template: "Hindi template coach (Bedrock access pending on new account)",
+  bedrock: "Coached by Amazon Bedrock (Nova)",
+};
+
 function StatusMark({ kind }) {
   return (
     <svg width="72" height="72" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -98,6 +104,9 @@ export default function ResultCard({ result, babyName, onClose }) {
 
         <div className="coach">
           <p>{result.coaching_hi}</p>
+          {result.status !== "GREEN" && SOURCE_NOTE[result.coaching_source] && (
+            <span className={`coach-source ${result.coaching_source}`}>{SOURCE_NOTE[result.coaching_source]}</span>
+          )}
           <button type="button" className="btn ghost-light" onClick={play} aria-pressed={playing}>
             <SpeakerIcon /> {playing ? "रोकिए" : "सुनिए"} <small>{playing ? "Stop" : "Listen"}</small>
           </button>

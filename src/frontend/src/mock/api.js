@@ -210,6 +210,7 @@ export const mockApi = {
       status: t.status,
       reasons_hi: t.reasons_hi,
       coaching_hi: coaching(t.status, t.reasons),
+      coaching_source: "template",
       audio_url: null,
     };
     s.checkins.push({
