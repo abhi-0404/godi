@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>s08 trust</title>
+<link rel="stylesheet" href="shared.css"><script src="shared.js"></script>
+<style>
+  .cell { position: absolute; width: 780px; height: 270px; border-radius: 22px; background: var(--paper); border: 2px solid var(--line); padding: 34px 44px; box-shadow: 0 24px 50px -28px rgba(27,31,75,0.28); }
+  .cell .v { font-size: 124px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: var(--ink); }
+  .cell .l { margin-top: 18px; font-size: 36px; font-weight: 500; line-height: 1.2; color: var(--muted); }
+  .cell .l b { color: var(--green); font-weight: 700; }
+  .cell .bar { position: absolute; left: 0; top: 34px; width: 8px; height: 90px; background: var(--saffron); border-radius: 0 4px 4px 0; }
+  .badge { position: absolute; left: 0; right: 0; top: 740px; display: flex; justify-content: center; }
+  .badge .pill { font-size: 40px; padding: 14px 40px; gap: 18px; }
+  .badge svg { width: 38px; height: 38px; }
+  .hd { position: absolute; left: 96px; top: 70px; }
+</style></head><body>
+<script>
+G.scene({ id: "s08_trust", dur: 22, theme: "cream", build(stage) {
+  const hl = (k, n, fb) => { const i = G.img(k); return (i && i.hl && i.hl[n]) || fb; };
+  const tA = G.at("eighty-six", 7, 0.1), tB = G.at("a sweep of", 11, 0.1), tC = G.at("five hundred eleven", 15.5, 0.1), tD = G.at("one hundred one of", 18.5, 0.1), tE = G.at("Eight of eight", 21, 0.1);
+  const tExit = Math.min(tA - 0.4, G.at("eighty-six", 7, 0.5) - 0.3);
+  // phase 1: trust page card
+  const DW = 1240, DH = 790;
+  const d = G.desktop(stage, "trust-en-top", (1920 - DW) / 2, 56, DW, DH, "main.d4jg9ttpdlup1.amplifyapp.com", "trust page");
+  G.T(d.root, { o: [0, 1], y: [40, 0] }, 0.2, 0.9, "out"); G.T(d.root, { o: [1, 0], x: [0, -80] }, tExit, 0.5, "inout");
+  G.drift(d.wrap, 0.8, tExit - 0.5, 1.04);
+  G.highlightBox(d.wrap, G.boxPx(hl("trust-en-top", "trust_badge_8_of_8", { x: 1130, y: 111, w: 258, h: 52 }), d.k), 1.8, 0.7, { pad: 8, out: tExit - 0.2 });
+  // phase 2: counters
+  const cells = [["86/86", "triage scenarios pass", 86, 86, tA], ["7,776", "answer combinations, <b>0</b> unsafe GREEN", 0, 7776, tB], ["511", "automated tests", 0, 511, tC], ["101/102", "confident voice answers correct", 0, 101, tD]];
+  const POS = [[96, 100], [1044, 100], [96, 420], [1044, 420]];
+  cells.forEach((c, i) => {
+    const el = G.el("div", "cell", stage, '<i class="bar"></i><div class="v num"></div><div class="l">' + c[1] + "</div>"); G.px(el, { left: POS[i][0], top: POS[i][1] });
+    const v = el.querySelector(".v"); G.pop(el, c[4], 0.6, true);
+    if (i === 0) { G.V("c0", 0, 1, c[4] + 0.1, 1.1, "out", (p) => { v.textContent = Math.round(p * 86) + "/86"; }); for (let j = 0; j < 7; j++) G.cue("tick", c[4] + 0.15 + j * 0.13); }
+    else if (i === 1) G.countUp(v, 0, 7776, c[4] + 0.1, 1.6);
+    else if (i === 2) G.countUp(v, 0, 511, c[4] + 0.1, 1.4);
+    else { G.V("c3", 0, 1, c[4] + 0.1, 1.2, "out", (p) => { v.textContent = Math.round(p * 101) + "/102"; }); for (let j = 0; j < 7; j++) G.cue("tick", c[4] + 0.15 + j * 0.15); }
+  });
+  const b = G.el("div", "badge", stage, '<span class="pill green"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>8/8 evaluations passing</span>');
+  G.T(b, { o: [0, 1], y: [24, 0], s: [0.94, 1] }, tE, 0.6, "out"); G.cue("chime", tE);
+}});
+</script></body></html>

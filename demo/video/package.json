@@ -1,0 +1,9 @@
+{
+  "name": "godi-video",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

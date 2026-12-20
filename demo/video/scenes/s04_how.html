@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>s04 how</title>
+<link rel="stylesheet" href="shared.css"><script src="shared.js"></script>
+<style>
+  .step { position: absolute; top: 330px; width: 528px; text-align: center; }
+  .circ { position: relative; width: 168px; height: 168px; margin: 0 auto; border-radius: 50%; background: var(--paper); border: 3px solid var(--line); display: flex; align-items: center; justify-content: center; }
+  .circ svg { width: 84px; height: 84px; }
+  .circ svg * { fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+  .nlab { font-size: 28px; font-weight: 600; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 22px; text-transform: uppercase; }
+  .ttl { margin-top: 36px; font-size: 48px; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); padding: 0 24px; }
+  .sub { margin-top: 18px; font-size: 30px; font-weight: 500; color: var(--muted); padding: 0 30px; line-height: 1.25; }
+  .rail { position: absolute; top: 478px; height: 4px; border-radius: 2px; }
+  .head { position: absolute; left: 96px; top: 104px; }
+</style></head><body>
+<script>
+const ICONS = {
+  clock: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="23"/><path d="M32 18v15l10 6"/></svg>',
+  mic: '<svg viewBox="0 0 64 64"><rect x="24" y="8" width="16" height="30" rx="8"/><path d="M15 30a17 17 0 0 0 34 0M32 47v10M23 57h18"/></svg>',
+  bell: '<svg viewBox="0 0 64 64"><path d="M16 44V30a16 16 0 0 1 32 0v14l5 5H11z"/><path d="M27 54a5 5 0 0 0 10 0"/></svg>',
+};
+G.scene({ id: "s04_how", dur: 16, theme: "cream", build(stage) {
+  const lab = G.el("div", "head label mut", stage, "How it works"); G.slideUp(lab, 0.3, 0.6, 16);
+  const anchors = [G.at("Every evening", 0.6, 0.0), G.at("Mothers answer", 6, 0.1), G.at("If a baby is in danger", 11, 0.1)];
+  const data = [["6 PM: forecast sweep", "EventBridge Scheduler", "clock"], ["Mother answers by voice, in Hindi", "Amazon Polly speaks, Transcribe listens", "mic"], ["RED goes to the ASHA, then the ANM", "Step Functions waits, then escalates", "bell"]];
+  const X = [96, 696, 1296], CX = X.map((x) => x + 264);
+  // grey rail + saffron progress
+  const rail = G.el("div", "rail", stage); G.px(rail, { left: CX[0], width: CX[2] - CX[0], background: "var(--line)" });
+  G.T(rail, { o: [0, 1] }, 0.6, 0.6);
+  data.forEach((d, i) => {
+    const s = G.el("div", "step", stage); s.style.left = X[i] + "px";
+    s.innerHTML = '<div class="nlab">Step ' + (i + 1) + '</div><div class="circ">' + ICONS[d[2]] + '</div><div class="ttl">' + d[0] + '</div><div class="sub">' + d[1] + "</div>";
+    const circ = s.querySelector(".circ"), ttl = s.querySelector(".ttl"), sub = s.querySelector(".sub"), nl = s.querySelector(".nlab");
+    const a = anchors[i];
+    G.T(nl, { o: [0.5, 0.5] }, 0, 0);
+    // idle: visible but quiet
+    G.T(s, { o: [0, 1], y: [30, 0] }, 0.7 + i * 0.25, 0.7, "out");
+    G.T(ttl, { o: [0.35, 1] }, a, 0.5, "out"); G.T(sub, { o: [0.35, 1] }, a, 0.5, "out");
+    G.T(circ, { bg: ["#FFFFFF", "#F28C28"], bd: ["#E6DFD3", "#F28C28"] }, a, 0.4, "out");
+    G.T(circ, { s: [1, 1.1] }, a, 0.25, "out"); G.T(circ, { s: [1.1, 1] }, a + 0.25, 0.45, "out");
+    G.T(circ.firstChild, { o: [1, 1] }, 0, 0);
+    G.cue("pop", a);
+    if (i > 0) {
+      const prog = G.el("div", "rail", stage); G.px(prog, { left: CX[i - 1], width: CX[i] - CX[i - 1], background: "var(--saffron)" }); prog.style.transformOrigin = "0 50%";
+      G.T(prog, { sx: [0, 1] }, a - 0.6, 0.9, "inout");
+    }
+  });
+  // rail sits behind circles
+  stage.querySelectorAll(".rail").forEach((r) => (r.style.zIndex = 0)); stage.querySelectorAll(".step").forEach((r) => (r.style.zIndex = 1));
+  stage.querySelectorAll(".rail").forEach((r) => (r.style.top = "478px"));
+}});
+</script></body></html>

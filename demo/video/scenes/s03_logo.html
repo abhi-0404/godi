@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>s03 logo</title>
+<link rel="stylesheet" href="shared.css"><script src="shared.js"></script>
+<style>
+  .logo { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font-size: 300px; font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
+  .logo span { display: inline-block; position: relative; }
+  .dot { position: absolute; width: 46px; height: 46px; border-radius: 50%; background: var(--saffron); }
+  .hi { position: absolute; left: 0; right: 0; top: 520px; text-align: center; font-family: var(--deva); font-size: 132px; font-weight: 600; color: rgba(255,248,239,0.78); line-height: 1.2; }
+  .line { position: absolute; left: 0; right: 0; top: 725px; text-align: center; font-size: 46px; font-weight: 500; color: rgba(255,248,239,0.86); }
+  .rule { position: absolute; left: 900px; top: 690px; width: 120px; height: 5px; border-radius: 3px; background: var(--saffron); transform-origin: 50% 50%; }
+</style></head><body>
+<script>
+G.scene({ id: "s03_logo", dur: 7, theme: "night", tag: false, build(stage) {
+  const t0 = G.LEAD + 0.1;
+  const logo = G.el("div", "logo", stage); const word = G.el("span", "", logo, "Godi");
+  const dot = G.el("i", "dot", logo); // placed after the word via measurement
+  const r = word.getBoundingClientRect(), lr = logo.getBoundingClientRect(); G.px(dot, { left: r.right - lr.left + 10, top: 192 });
+  G.maskReveal(word, t0, 1.0, "l", "inout");
+  G.T(dot, { s: [0, 1], o: [0, 1] }, t0 + 0.95, 0.55, "out"); G.cue("pop", t0 + 0.95);
+  const hi = G.el("div", "hi", stage, "\u0917\u094B\u0926\u0940"); G.maskReveal(hi, t0 + 0.7, 0.9, "l", "inout");
+  const rl = G.el("div", "rule", stage); G.T(rl, { sx: [0, 1], o: [0, 1] }, t0 + 1.5, 0.6, "out");
+  const ln = G.el("div", "line", stage, "Which newborn to check first, on the nights that matter.");
+  G.slideUp(ln, G.at("on the nights", 3.4, 1.4), 0.8, 24);
+  G.T(ln, { o: [0, 1] }, G.at("Godi tells", 1.5, -0.6) + 0.6, 0.01);
+}});
+</script></body></html>

@@ -97,3 +97,87 @@ Environmental Hacks Builder Center entries seen but not winners (competitor pool
 5. **Because we are on the last day, prioritise submit-ready over new features.** Expect roughly 1,500+ entries (inference). Place effort on the video (under 3:00, public or unlisted, opens signed out), a working live URL, and one polished flow. Treat Best-UI-style polish as a second route to a prize if the idea is not the deepest. Submit well before the midnight IST cutoff.
 
 Gaps to be aware of: no Winter Hacks entries were visible, no named judges, no coverage from LinkedIn/X/YouTube beyond WeMakeDevs tweets, and winner description depth for CampusEvac, Magpie, FreshTrace and the Environmental runners-up is thin.
+
+---
+
+## Web scan (20 Dec, evening)
+
+Scope: everything outside GitHub search. Timebox 20 min. Tools were a web search engine and a page fetcher that summarises pages, so figures are as reported from the cited URL. YouTube pages return only a title to the fetcher (no duration, no description), so I could not watch or time any video. No em or en dashes used.
+
+### W0. What the scan could and could not reach
+
+| Channel | Result | Confidence |
+|---|---|---|
+| WeMakeDevs event, rules and judges pages | No gallery or showcase. `/aws/winter/projects` is still 404. Only promise: "Top projects get a mention in the official WeMakeDevs wrap-up blog post." https://www.wemakedevs.org/aws/winter , https://www.wemakedevs.org/aws | high |
+| YouTube | Only the organiser's promo, "AWS Winter Hacks 2026, Direct Amazon Interview + Rs 10 Lakh Prize Pool" https://www.youtube.com/watch?v=KTuNkzMZW6U . Search pages do not render for the fetcher, so entries titled "Winter Hacks" can exist and be invisible to me | medium |
+| LinkedIn and X | Not indexed or blocked. Zero participant posts found | medium (gap, not absence) |
+| dev.to, Hashnode, Medium | Zero Winter Hacks posts found | medium |
+| AWS Builder Center | The only public write-up channel. I read the Dec 2026 article sitemap (https://builder.aws.com/sitemaps/articles/2026-12.xml, about 1.5M characters, 14 of 15 chunks scanned for winter, cold, newborn, neonat, asha, mother, baby, hypotherm, fog, frost, kohra, sardi, santa, blanket, festive, hack in the slug). About 10 Winter Hacks write-ups found, listed below. Slug-only filter, so entries with a vague title (for example "civic-snap-ai") are invisible unless named | medium |
+| Newborn, maternal, ASHA, cold-wave health | **Nothing in the competition.** No Builder Center article, YouTube video or post matched. The nearest health item is VialFreeze (vaccine cold chain, below) | medium-high |
+
+New fact: the Winter Hacks judges page names 39 judges, almost all working engineers (for example Amazon SDE II Sanket Dedhia, Netflix, Meta, Uber, Adobe, Microsoft, Qualcomm, Mastercard) plus a few founders and developer advocates. https://www.wemakedevs.org/aws/winter/judges (high). Inference: they skim READMEs and videos for engineering evidence (tests, IaC, honest limits), not for clinical depth.
+
+### W1. Entries found outside GitHub search
+
+"Not in our docs" means the name does not appear in competitors-github.md or JUDGE_SCORE.md. They may still sit inside the 448 repos.
+
+| Entry | Link | Idea | AWS services shown | Video length | Why it could beat us (or not) | Confidence |
+|---|---|---|---|---|---|---|
+| **VialFreeze** (not in our docs) | https://builder.aws.com/content/3NhAaD76wqwZbzZOU0EBZ59w4Nn/vial-freeze-preventing-winter-vaccine-freeze-kill-in-india-using-serverless-thermodynamics-aws-strands-agents , live https://vialfreeze.amplify.app , repo https://github.com/Sreehari013/VialFreeze | Winter vaccine freeze-kill in the UIP cold chain: physics computes safe conditioning time for the 1.7 L carrier, health workers get the answer, a Strands agent only explains it, a Python hook overrides unsafe text, a DynamoDB condition blocks unsafe dispatch | Amplify, Lambda (Python 3.12, Function URL), Bedrock Nova Micro via Strands (8 s deterministic fallback), DynamoDB conditional lock, SNS, Polly Aditi (en-IN, hi-IN). Region ap-southeast-2. 24 pytest tests claimed | None in the article | **Closest health-worker, winter, India overlap.** Same safety stance as ours ("generative AI should explain physics, never override clinical safety"), a named frontline user, live URL. Weaker: no ASHA or newborn, no Step Functions or EventBridge, only Leh uses live weather (Shimla and Gorakhpur simulated), a Sydney region, no video seen | high on content, medium on rank |
+| **Kohra** (Yashveer-dev, not in our docs) | https://builder.aws.com/content/3NjoRPole4E4wYtifE4vifd1XPj/why-minutes-left-strands-you-at-kanpur-central-building-kohra-on-aws-with-strands-cedar-and-dynamo-db , video https://youtu.be/zJ2b1CkQmYs , repo https://github.com/Yashveer-dev/kohra | Kanpur Central 2 AM connection call under fog: fog-slowed trains plus foot-overbridge crossing time, pre-stages the next train. Bilingual | EventBridge (15 min), Lambda arm64, DynamoDB TTL, Polly Kajal, Strands + Bedrock Nova Lite, Step Functions, CDK, 8 fail-closed Cedar policies. ap-south-1. pytest + moto + CDK assertions in CI | **2:53** (author's claim) | A full package: video, writeup, repo, CI, ap-south-1, honest "caught a flawed model" story (false survival optimism 34.5% to 4.7%). Loses on idea: fog and trains is the most crowded theme (10+ repos) and the user is a passenger, not a vulnerable person | high |
+| **Kohra Relay** write-up | https://builder.aws.com/content/3NjrIbthLlPhNcdaFw9HMccjkEF/dont-let-a-stale-ping-cancel-a-fog-rescue-building-kohra-relay-on-serverless-aws-in-ap-south | Same entry as the kohrarelay repo already scored (30). A Builder Center write-up now exists (posted 20 Dec). Video still unknown | 12 services per repo | unknown | Adds the writeup the repo lacked. Still a fog entry | medium |
+| **Sardi Sahayak** write-up | https://builder.aws.com/content/3Nhug59IxSkMSkeRpUJ0wdJWOtY/sardi-sahayak-a-winter-helpline-anyone-can-call-in-any-language , video https://youtu.be/KZB5JLIdRy4 | Winter helpline from any keypad phone, shelters, fog routes, family safety net for elders living alone, report a person sleeping outside | Transcribe, Translate, Comprehend, Polly, Location, Step Functions, SES, Cognito, DynamoDB, EventBridge, Lambda, API Gateway, Amplify. **No Bedrock** (access not granted), chat model is Gemini | not stated | Already row 10 in JUDGE_SCORE (35). Broad AWS list, live URL, video and write-up all present. Confirms Bedrock blocked is common on new accounts, so our disclosed fallback is not unusual | high |
+| **Thermopulse** (not in our docs) | https://github.com/Avasyu-hub/Thermopulse | Nightly "which room goes dangerously cold tonight and what is the cheapest fix" for caregivers of elderly relatives. Refuses to advise on angithi homes (WHO 18 C threshold) | API Gateway, Lambda, DynamoDB x3, EventBridge Scheduler 19:00 IST, SNS, Amplify, SAM, Strands on Bedrock (wording only). ap-south-1 | None in README | **Closest in shape to Godi's nightly sweep** (a scheduled evening alert about cold, rules decide, model only phrases, explicit refusals). Elderly, not newborn. Spec-like README with acceptance tests, no video or URL at scan time | medium |
+| **Frostline** (Shruti) | https://builder.aws.com/content/3NjfvFhnb3Kp6rtx5lmBLteenl0/building-frostline-cloud-powered-intelligence-for-resilient-communities | Winter water-pipe digital twin for high-altitude villages, synthetic network (note: a different repo, soham1105-tech/Frostline, is row 21 in our census) | Lambda, API Gateway, S3, CloudWatch, Amplify "proposed" | none | Not a threat: no video, repo or live URL, AWS only proposed | high |
+| **WarmLink** (AviralNITW) | https://github.com/AviralNITW/WarmLink-Winter_Hack_Project_2026 | Blanket and clothing pickup board, race-safe claims | API Gateway, Lambda, Bedrock Nova Micro with fallback, DynamoDB, SAM. ap-south-1 | none (unchecked) | Blanket Run sample idea. No video, no tests, deploy unchecked | high |
+| **WarmthLink AI**, **Secret Santa, Sorted**, "Two people claimed the last blanket" | https://builder.aws.com/content/3NiWPzZPeNS4oGpbANpHBb8febC/warmth-link-ai-winter-aid-coordination-community-support-platform , https://builder.aws.com/content/3NhA02TGE49VsHmbrAfefoklcKG/building-secret-santa-sorted-serverless-architecture-with-aws-sam-lambda-and-dynamo-db , https://builder.aws.com/content/3N0yB3twEuha1LG8YTOlcB3gYHy/two-people-claimed-the-last-blanket-who-gets-it | Sample-idea clones. WarmthLink hosts on Render and only mirrors to DynamoDB | DynamoDB, Amplify, API Gateway, Lambda, SAM | none | Not threats. Show how thin the average entry is | high |
+
+Not competitors, do not confuse: "WinterHack 2026: Christmas and New Year Edition" (San Francisco Builder Loft, 18 Dec) https://builder.aws.com/content/3HlRySejrZdlarJb4mQqSgZFKo8/winter-hack-christmas-new-year-edition ; "Civic Snap AI" (labelled "AWS Winter League 2026", no video, Amplify only).
+
+### W2. Newborn, maternal, ASHA: prior art a judge may know
+
+None of these are in the competition. They matter because engineer judges may ask "how is this different".
+
+| Item | Link | What it is | Confidence |
+|---|---|---|---|
+| MaatriSahayak | https://builder.aws.com/content/3AG8rSPutiXyXls7XZaC7tLepnP/aideas-finalist-maatrisahayak | AWS AIdeas finalist: an ASHA taps one button in a maternal emergency, the platform dispatches ambulances and alerts hospital and family. 15 serverless services. Different contest, emergencies not cold-night prevention | medium (search snippet) |
+| BEMPU TempWatch | https://solve.mit.edu/solutions/19751 | A bracelet that alarms when a newborn is hypothermic. Hardware, per-baby, not a sweep that ranks which baby to visit first | high |
+| ImTeCHO (Gujarat) | https://www.argusoft.com/documents/Mother-childcasestudy.pdf | ASHA phone app that flagged a hypothermic baby. Proves ASHAs already use phones for newborn danger signs | medium |
+| Shishu Maapan (Wadhwani AI) | https://analyticsindiamag.com/ai-features/edge-ai-for-asha-workers-neonatal-care-in-rural-india-is-getting-a-tech-upgrade | Offline ASHA newborn growth estimate. Not temperature | medium |
+
+Inference: Godi's wedge holds. Existing products measure one baby after danger exists (BEMPU) or handle the emergency after it happens (MaatriSahayak). Godi predicts the cold night and orders the visits before. Only VialFreeze shares the "frontline health worker plus winter" pairing.
+
+### W3. What the strongest demo videos do (limited evidence, stated plainly)
+
+I could not open any video (the fetcher returns only the title), so durations and hooks below come from the authors' own README and write-up claims, plus the rules. Confidence on style claims is low-medium. Treat as hypotheses to match, not facts about the footage.
+
+| Observation | Source | Confidence |
+|---|---|---|
+| Length clusters at 2:53 to 3:00. Kohra 2:53, paala-pehredaar 2:57, shaadi-seating 2:53, Raat 3:00 (all author claims). The limit is "3:00 or less", so anything at exactly 3:00 risks a YouTube-processing or rounding miss | https://youtu.be/zJ2b1CkQmYs , JUDGE_SCORE.md rows 1-3, 11 | medium |
+| Titles carry the event and the AWS claim: "Raat Rescue Ops: a cold-night rescue control room for Delhi, Winter Hacks on AWS" and "Paala Pehredaar | AWS Winter Hacks". Past winners used plain titles ("Suraksha - First Commit Hackathon Submission (Ship It Track Winners)", "JunkSnap Aws Demo"), so a title is not what wins | https://youtu.be/8S9RHk5p8I8 , https://youtu.be/6VoAYXVVOAU , https://www.youtube.com/watch?v=XVr34XeXvlE , https://www.youtube.com/watch?v=cdspylgoFm4 | high on titles |
+| Raat's video was machine-assembled: headless screen recording, synthetic voiceover, ffmpeg. Clean pacing and captions beat a shaky screencast | competitors-github.md F1 | medium |
+| Paala's strength is a zero-login "Judge mode" that triggers a real Step Functions run, so AWS is shown executing, not claimed | competitors-github.md F2 | medium |
+| The rules say the video must SHOW AWS and judges score only submitted material. Naming services in a writeup alone does not count | https://www.wemakedevs.org/aws/winter/rules | high |
+| Disclosed blockers did not stop past winners: WristHeat won Environmental Hacks after saying CloudFront and Bedrock were blocked on a new account and its YouTube link was "to be added" at post time. Three Winter Hacks rivals (Sardi Sahayak, garmahat, our own case) report Bedrock blocked | https://builder.aws.com/content/3KYZIqiseHRSfzaBh86upmYBAU1/we-almost-got-bitten-by-a-snake-yet-the-hard-part-was-streaming-the-heart-rate | high |
+
+### What this means for Godi
+
+1. **The web sweep found no newborn, maternal, ASHA or cold-wave-health entry.** Godi is still the only one we can see. The nearest is VialFreeze (winter vaccine carriers for health workers), which has a live URL and a similar "AI explains, rules decide" claim but no video, no ASHA or newborn angle, and no scheduler or Step Functions. If asked, our answer is: they protect vials, we protect babies, and ours escalates a RED case to a human who must acknowledge it.
+2. **No public gallery exists yet, so we cannot see the other roughly 2,000 entries.** Builder Center write-ups are the only public trail and none of them looks stronger than the GitHub leaders. Our risk is unseen private repos, not these. Rank band stays 2nd to 6th, driven by chaar-minute, Raat and paala-pehredaar, with Kohra (Yashveer-dev) as the one new complete package (video 2:53, CI, Cedar, ap-south-1) but on a crowded fog idea.
+3. **Judges are 39 working engineers.** Lead with evidence they can verify in seconds: the Step Functions execution going from waiting to SUCCEEDED, the X-Ray trace, the CI badge, test counts, and an honest Bedrock-blocked line. Do not rely on clinical vocabulary. Say "newborn too cold on a winter night" in plain words and keep the Hindi lines captioned.
+4. **Bedrock being blocked is common (Sardi Sahayak, garmahat, WristHeat) and survivable.** Keep the on-screen honesty and the "rules decide RED, model only words it" framing. VialFreeze and Thermopulse use the same framing, so it will look familiar to judges. Our difference is that ours is already running on a schedule with a human-acknowledge loop.
+5. **Match the length and the proof, beat the opening.** Land at 2:50 to 2:55, not 3:00. Title it with the event and the one-line claim (for example "Godi: which newborn to visit first on a cold night | Winter Hacks on AWS"). Put the video link and a thumbnail at the top of the README, then run a signed-out check on the repo, the video and the live URL before submitting.
+
+### Top 5 threats (one line each)
+
+1. **chaar-minute**: a 9-idea entry with 22 services and a live Hindi voice coach that becomes a 43 the moment its video lands.
+2. **Raat-Rescue-Ops**: the most complete package (16 services, 144 tests, CI, scripted 3:00 video) on a cold-night people-in-danger theme close to ours.
+3. **Kohra (Yashveer-dev)**: new to us, with a 2:53 video, a Builder Center write-up, CI and 8 Cedar policies, but on the crowded fog theme.
+4. **paala-pehredaar**: a zero-login judge mode that runs a real Step Functions execution, with a 2:57 video.
+5. **VialFreeze**: the only health-worker winter entry, with a live URL and the same "model explains, rules decide" safety stance, but no video seen and no newborn angle.
+
+### 3 most useful lessons for our video
+
+1. **Show AWS executing, not named.** Put the Step Functions graph (waiting to SUCCEEDED), the X-Ray map and the DynamoDB RED item on screen inside the first two minutes, as paala's judge mode and Kohra's Cedar and Step Functions do.
+2. **Open on the human moment and finish at 2:50 to 2:55.** Rivals cluster at 2:53 to 3:00; a 2:54 cut leaves a safe margin and proves discipline. Hook within 15 seconds with the Hindi RED alert, then one stat and the one-line claim.
+3. **Disclose the blocker on camera.** Past winners and three rivals survived "Bedrock blocked", so show the template chip once, say the rules decide RED either way, and move on.

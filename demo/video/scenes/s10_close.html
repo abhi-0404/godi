@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>s10 close</title>
+<link rel="stylesheet" href="shared.css"><script src="shared.js"></script>
+<style>
+  .logo { position: absolute; left: 0; right: 0; top: 130px; text-align: center; font-size: 220px; font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
+  .logo span { display: inline-block; position: relative; }
+  .dot { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: var(--saffron); }
+  .tag1 { position: absolute; left: 0; right: 0; top: 420px; text-align: center; font-size: 80px; font-weight: 600; letter-spacing: -0.03em; }
+  .urls { position: absolute; left: 0; right: 0; top: 600px; display: flex; justify-content: center; gap: 120px; font-size: 32px; font-weight: 500; }
+  .urls b { display: block; font-size: 24px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--saffron); font-weight: 600; margin-bottom: 8px; }
+  .disc { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; font-size: 28px; font-weight: 500; color: rgba(255,248,239,0.7); }
+</style></head><body>
+<script>
+G.scene({ id: "s10_close", dur: 10, theme: "night", tag: false, build(stage) {
+  const logo = G.el("div", "logo", stage); const word = G.el("span", "", logo, "Godi");
+  const dot = G.el("i", "dot", logo); const r = word.getBoundingClientRect(), lr = logo.getBoundingClientRect(); G.px(dot, { left: r.right - lr.left + 8, top: 140 });
+  G.maskReveal(word, 0.2, 0.9, "l", "inout"); G.T(dot, { s: [0, 1], o: [0, 1] }, 1.05, 0.5, "out");
+  const t = G.el("div", "tag1", stage, G.mk("Warmth, on the nights that matter.")); G.rise(t.firstChild, 1.0, 0.9);
+  const u = G.el("div", "urls", stage, '<div><b>Live app</b>main.d4jg9ttpdlup1.amplifyapp.com</div><div><b>Code</b>github.com/abhi-0404/godi</div>');
+  G.slideUp(u, 2.2, 0.8, 24);
+  const d = G.el("div", "disc", stage, "Fictional demo data. Decision support, not a medical device. Built on AWS.");
+  G.fade(d, 3.0, 0.8);
+}});
+</script></body></html>

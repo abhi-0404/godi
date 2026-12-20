@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>s06 asha</title>
+<link rel="stylesheet" href="shared.css"><script src="shared.js"></script>
+<style>
+  .list { position: absolute; left: 1296px; top: 130px; width: 528px; }
+  .it { display: flex; gap: 22px; align-items: flex-start; margin-bottom: 44px; }
+  .it .n { flex: none; width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--line); background: var(--paper); color: var(--muted); font-weight: 700; font-size: 28px; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .it .t { font-size: 44px; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+  .it .s { margin-top: 8px; font-size: 30px; line-height: 1.25; font-weight: 500; color: var(--muted); }
+  .alertflash { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 10px solid var(--red); pointer-events: none; opacity: 0; }
+</style></head><body>
+<script>
+G.scene({ id: "s06_asha", dur: 20, theme: "cream", build(stage) {
+  const DX = 96, DY = 64, DW = 1160, DH = 770;
+  const first = G.desktop(stage, "asha-en-top", DX, DY, DW, DH, "main.d4jg9ttpdlup1.amplifyapp.com", "asha top");
+  const vp = first.vp, VW = DW - 2;
+  G.T(first.root, { o: [0, 1], y: [40, 0] }, 0.2, 0.9, "out");
+  const hl = (key, name, fb) => { const i = G.img(key); return (i && i.hl && i.hl[name]) || fb; };
+  const addL = (key, t, label) => { const L = G.addLayer(vp, key, VW, label); G.T(L.wrap, { o: [0, 1] }, t, 0.45, "out"); return L; };
+  const box = (L, key, name, fb, t, out, pad = 8) => G.highlightBox(L.wrap, G.boxPx(hl(key, name, fb), L.k), t, 0.7, { pad, out });
+  const T2 = G.at("The forecast comes", 5.5, 0.2), T3 = G.at("Each baby", 11.5, 0.2), T4 = G.at("When Sunita", 14.5, 0.2);
+
+  // right list
+  const items = [["Tonight's list, by risk", "High, Medium, Low"], ["Forecast with its own confidence", "122 forecasts, 3 weather models"], ["Each baby shows why it is first", "Reasons, not a black box"], ["The RED alert arrives", "Meena knows where to go first"]];
+  const L = G.el("div", "list", stage); const times = [0.7, T2, T3, T4];
+  items.forEach((it, i) => {
+    const row = G.el("div", "it", L, '<div class="n num">' + (i + 1) + '</div><div><div class="t">' + it[0] + '</div><div class="s">' + it[1] + "</div></div>");
+    const n = row.querySelector(".n"), t = row.querySelector(".t"), s = row.querySelector(".s");
+    G.T(row, { o: [0, 1], x: [30, 0] }, 0.5 + i * 0.12, 0.6, "out");
+    G.T(t, { o: [0.28, 1] }, times[i], 0.45, "out"); G.T(s, { o: [0, 1] }, times[i] + 0.1, 0.45, "out");
+    G.T(n, { bg: ["#FFFFFF", "#F28C28"], bd: ["#E6DFD3", "#F28C28"], col: ["#5A6086", "#1D2140"] }, times[i], 0.4, "out");
+    if (i < 3) { G.T(t, { o: [1, 0.3] }, times[i + 1], 0.45, "out"); G.T(s, { o: [1, 0] }, times[i + 1], 0.3, "out"); G.T(n, { bg: ["#F28C28", "#FFE9CF"], bd: ["#F28C28", "#F28C28"] }, times[i + 1], 0.4, "out"); }
+  });
+  G.cue("pop", T2); G.cue("pop", T3);
+
+  // beat 1: counts
+  box(first, "asha-en-top", "risk_counts", { x: 52, y: 328, w: 410, h: 44 }, 1.6, T2 - 0.2);
+  G.drift(first.wrap, 0.8, T2 - 0.5, 1.03);
+  // beat 2: confidence chip
+  const chip = { x: 52, y: 202, w: 1336, h: 101 };
+  G.zoomTo(first.wrap, { x: 52, y: 202, w: 960, h: 101 }, 1.45, T2 + 0.1, 1.0, { py: 250 });
+  box(first, "asha-en-top", "forecast_confidence_chip", chip, T2 + 0.9, T3 - 0.3, 8);
+  // beat 3: list with why-first
+  const lst = addL("asha-en-list", T3, "asha list");
+  box(lst, "asha-en-list", "why_first", { x: 689, y: 124, w: 701, h: 62 }, T3 + 0.7, T4 - 0.3);
+  G.zoomTo(lst.wrap, { x: 665, y: 24, w: 741, h: 300 }, 1.45, T3 + 0.4, 1.0, { px: 600, py: 130 });
+  // beat 4: alert arrives
+  const al = addL("asha-alert-open-top", T4 + 0.1, "alert");
+  G.cue("alert", T4 + 0.1);
+  const fl = G.el("div", "alertflash", stage); G.T(fl, { o: [0, 0.9] }, T4 + 0.1, 0.15, "out"); G.T(fl, { o: [0.9, 0] }, T4 + 0.25, 0.6, "out");
+  const ac = hl("asha-alert-open-top", "alert_card", { x: 50, y: 465, w: 328, h: 212 });
+  box(al, "asha-alert-open-top", "alert_card", ac, T4 + 0.9, null);
+  G.zoomTo(al.wrap, ac, 1.5, T4 + 1.2, 1.1, { px: 320, py: 330 });
+}});
+</script></body></html>

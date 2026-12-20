@@ -1,0 +1,59 @@
+{
+    "Comment": "RED check-in escalation. ASHA first, ANM if there is no acknowledgement in time.",
+    "StartAt": "NotifyAsha",
+    "States": {
+        "EscalatedToAnm": {
+            "Type": "Succeed"
+        },
+        "NotifyAnm": {
+            "Next": "EscalatedToAnm",
+            "Parameters": {
+                "FunctionName": "arn:aws:lambda:ap-south-1:455186480300:function:godi-NotifyAnmFunction-LgU6xHmFjfyz",
+                "Payload.$": "$"
+            },
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "ResultPath": "$.anm",
+            "Retry": [
+                {
+                    "BackoffRate": 2,
+                    "ErrorEquals": [
+                        "Lambda.ServiceException",
+                        "Lambda.AWSLambdaException",
+                        "Lambda.SdkClientException",
+                        "Lambda.TooManyRequestsException"
+                    ],
+                    "IntervalSeconds": 2,
+                    "MaxAttempts": 3
+                }
+            ],
+            "Type": "Task"
+        },
+        "NotifyAsha": {
+            "Catch": [
+                {
+                    "ErrorEquals": [
+                        "States.ALL"
+                    ],
+                    "Next": "NotifyAnm",
+                    "ResultPath": "$.error"
+                }
+            ],
+            "Next": "Resolved",
+            "Parameters": {
+                "FunctionName": "arn:aws:lambda:ap-south-1:455186480300:function:godi-NotifyAshaFunction-fDcLs3KaoeS9",
+                "Payload": {
+                    "alert_id.$": "$.alert_id",
+                    "baby_id.$": "$.baby_id",
+                    "task_token.$": "$$.Task.Token"
+                }
+            },
+            "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+            "ResultPath": "$.ack",
+            "TimeoutSecondsPath": "$.timeout_s",
+            "Type": "Task"
+        },
+        "Resolved": {
+            "Type": "Succeed"
+        }
+    }
+}

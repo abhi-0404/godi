@@ -1,0 +1,15 @@
+{
+    "Schedules": [
+        {
+            "Arn": "arn:aws:scheduler:ap-south-1:455186480300:schedule/default/SweepFunctionEveningSweep",
+            "CreationDate": 1797765866.92,
+            "GroupName": "default",
+            "LastModificationDate": 1797771060.716,
+            "Name": "SweepFunctionEveningSweep",
+            "State": "ENABLED",
+            "Target": {
+                "Arn": "arn:aws:lambda:ap-south-1:455186480300:function:godi-SweepFunction-n8sXdSuAtQK3"
+            }
+        }
+    ]
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>s09 impact</title>
+<link rel="stylesheet" href="shared.css"><script src="shared.js"></script>
+<style>
+  .rc { position: absolute; left: 1250px; width: 574px; top: 190px; }
+  .rc .big { font-size: 190px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; color: var(--ink); }
+  .rc .t { font-size: 56px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; color: var(--ink); }
+  .rc .s { margin-top: 20px; font-size: 36px; font-weight: 500; line-height: 1.25; color: var(--muted); }
+  .rc .r { margin-top: 26px; width: 160px; height: 8px; border-radius: 4px; background: var(--saffron); transform-origin: 0 50%; }
+  .rc .hi { font-family: var(--deva); font-size: 120px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+</style></head><body>
+<script>
+G.scene({ id: "s09_impact", dur: 16, theme: "cream", build(stage) {
+  const DX = 96, DY = 64, DW = 1100, DH = 724;
+  const hl = (k, n, fb) => { const i = G.img(k); return (i && i.hl && i.hl[n]) || fb; };
+  const t2 = G.at("Replaying", 7.2, 0.2), t3 = G.at("And the whole app", 12.5, 0.2);
+  const first = G.desktop(stage, "district-en-cost", DX, DY, DW, DH, "main.d4jg9ttpdlup1.amplifyapp.com", "district cost");
+  const VW = DW - 2, vp = first.vp;
+  G.T(first.root, { o: [0, 1], y: [40, 0] }, 0.2, 0.9, "out");
+  const addL = (key, t, label) => { const L = G.addLayer(vp, key, VW, label); G.T(L.wrap, { o: [0, 1] }, t, 0.5, "out"); return L; };
+  // right column groups
+  const grp = (html) => { const g = G.el("div", "rc", stage, html); return g; };
+  const g1 = grp('<div class="big num" id="rs">Rs 0</div><div class="t" style="margin-top:14px">per mother, for the whole winter</div><div class="s">An estimate from AWS list prices</div>');
+  const g2 = grp('<div class="t">Replay: 1 to 20 January 2024</div><div class="r"></div><div class="s" style="margin-top:28px">The cold-wave nights Godi would have flagged</div>');
+  const g3 = grp('<div class="hi">\u0939\u093F\u0902\u0926\u0940</div><div class="t" style="margin-top:6px">and English</div><div class="r"></div><div class="s" style="margin-top:28px">The whole app, one tap</div>');
+  G.slideUp(g1, 0.7, 0.7, 30); G.countUp(g1.querySelector("#rs"), 0, 22, 1.0, 1.4, { prefix: "Rs " });
+  G.T(g1, { o: [1, 0], y: [0, -24] }, t2 - 0.1, 0.4, "inout");
+  G.T(g2, { o: [0, 1], y: [30, 0] }, t2 + 0.2, 0.6, "out"); G.T(g2.querySelector(".r"), { sx: [0, 1] }, t2 + 0.8, 0.6, "out"); G.T(g2, { o: [1, 0], y: [0, -24] }, t3 - 0.1, 0.4, "inout");
+  G.T(g3, { o: [0, 1], y: [30, 0] }, t3 + 0.2, 0.6, "out"); G.T(g3.querySelector(".r"), { sx: [0, 1] }, t3 + 0.8, 0.6, "out");
+  G.cue("pop", t2 + 0.2); G.cue("pop", t3 + 0.2);
+
+  // beat 1: cost zoom + box
+  const cp = hl("district-en-cost", "cost_per_mother", { x: 237, y: 412, w: 966, h: 65 }), cb = hl("district-en-cost", "cost_bars", { x: 237, y: 487, w: 966, h: 203 });
+  G.zoomTo(first.wrap, { x: cp.x, y: cp.y, w: cp.w, h: cp.h + cb.h + 20 }, 1.3, 1.6, 1.1, { py: 330 });
+  G.highlightBox(first.wrap, G.boxPx(cp, first.k), 2.4, 0.7, { pad: 8, out: t2 - 0.3 });
+  // beat 2: replay
+  const rp = addL("replay-en-top", t2 + 0.1, "replay");
+  const rh = hl("replay-en-top", "headline", { x: 34, y: 308, w: 1372, h: 101 });
+  G.zoomTo(rp.wrap, { x: 34, y: 300, w: 1372, h: 480 }, 1.0, t2 + 0.2, 0.01);
+  G.highlightBox(rp.wrap, G.boxPx(rh, rp.k), t2 + 1.2, 0.7, { pad: 8, out: t3 - 0.3 });
+  G.drift(rp.wrap, t2 + 0.7, t3 - t2 - 0.8, 1.05);
+  // beat 3: language toggle flips once
+  const a1 = addL("asha-en-top", t3 + 0.1, "asha en");
+  const tg = hl("asha-en-top", "lang_toggle", { x: 1140, y: 9, w: 132, h: 46 });
+  const tgb = G.highlightBox(a1.wrap, G.boxPx(tg, a1.k), t3 + 0.7, 0.6, { pad: 6 });
+  const ox = DX + 1, oy = DY + 37;
+  const cur = G.cursor(stage, ox + 700, oy + 420, t3 + 0.5);
+  const tapAt = G.cursorTo(cur, ox + (tg.x + 24) * a1.k, oy + (tg.y + tg.h / 2) * a1.k, t3 + 0.7, 0.9, { click: true });
+  const a2 = addL("asha-hi-top", tapAt + 0.1, "asha hi");
+  G.T(cur, { o: [1, 0] }, tapAt + 0.6, 0.3, "out");
+  G.T(tgb, { o: [1, 0] }, tapAt + 0.1, 0.3, "out");
+}});
+</script></body></html>

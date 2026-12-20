@@ -92,3 +92,77 @@ Run
   execution alert-9cfb0cbca6ba RUNNING; POST /visit warm -> acked; execution SUCCEEDED.
 - Forced re-seed (force true): 25 babies, fresh ages, Telegram links kept. Acked alert stays in /alerts but the ASHA screen shows only open or escalated alerts.
 - Forecast tonight: p_cold 0.75, 2 of 3 models, 122 members.
+
+## Cycle 3: 2026-12-20 evening, full pre-submission test
+Tester run against the live app (https://main.d4jg9ttpdlup1.amplifyapp.com) and live API (stack godi, ap-south-1), about 20:00 IST. No product code changed.
+
+### Results table
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | Backend unit tests (`uv run --offline pytest -q`) | 511 passed, 0 failed, 0 skipped | 12.77 s |
+| 2 | Live API + property tests (`GODI_LIVE_API=... pytest -q tests_live -rs`) | 147 passed, 0 failed, 0 skipped | 87 s. The 7 earlier failures are gone, see below |
+| 3a | `pnpm check:mock` | 32 of 32 check groups pass | |
+| 3b | `pnpm build` | OK, 51 modules, 472.58 kB JS (144.53 kB gzip) | local bundle index-pLmwpFst.js (deployed one differs only by env) |
+| 4a | Route audit: 6 routes x (EN default, ?lang=hi, hi by toggle, ?lang=en) x (1440x900, 390x844) = 48 page loads, 444 assertions | 444 passed, 0 failed | HTTP 200, 0 console errors or warnings, 0 failed or 4xx/5xx requests, no MOCK badge, no horizontal overflow (mobile scrollWidth 390), html lang correct, no unlabelled buttons or images |
+| 4b | Toggle persists on reload (12 cases) | pass | |
+| 4c | Trust page 8/8 (EN and HI, desktop and mobile) | pass | `.q-total-n` = 8/8 |
+| 4d | Deep links `/mother/B06 /asha /replay /district /quality` | pass, HTTP 200 on direct load (Amplify SPA rewrite works), also an unknown path returns 200 with the home page | |
+| 4e | GREEN check-in B06 through the UI (desktop EN, mobile HI, mobile EN) | pass: API GREEN, template coach, confidence high, 526-1186 ms | docs/img/cycle3/flow_*_GREEN.png |
+| 4f | YELLOW check-in B14 through the UI (desktop EN, mobile HI) | pass: API YELLOW, "feet cold" rule, 488-600 ms | docs/img/cycle3/flow_*_YELLOW.png |
+| 4g | Why panel opens (EN, HI, desktop, mobile) | pass: rules fired, answers and confidence, "Passed 8/8 checks" for YELLOW, 6/6 for GREEN | |
+| 4h | Double click on Send | pass: exactly 1 POST /checkin | |
+| 4i | Tab navigation and browser back | pass, no console errors | |
+| 5a | Page titles | FAIL (minor), see T-3 | |
+| 5b | Button labels | pass: no unlabelled buttons or images on any route | |
+| 5c | Contrast spot check | pass, see note | |
+| 5d | Keyboard focus on the language toggle | pass: reached by Tab, 3 px saffron outline, Enter switches language | docs/img/cycle3/a11y_focus_toggle.png |
+| 6 | RED check-in | not sent (another agent owns tonight's RED run) | |
+
+Item 2 detail: the earlier cycle had 7 live failures (T-1 wrong-typed feet or feeding gave HTTP 500, 4 cases; T-2 baby_id echoed raw, 3 cases) plus 5 skips for the trust contract. All 7 failures were product bugs, not stale tests, and are now fixed in the deployed API; the 5 trust tests run and pass. No stale test was found. T-3 from cycle 1 (anonymous caller can page the ASHA with a RED) is a design risk, not re-tested.
+
+Contrast note: a naive computed-style script reported 1.2:1 on the nav tabs, which is a false alarm (it cannot read the top bar gradient). Hand-computed from styles.css tokens: tab text #dfe3ff on #1b1f4b 12.33:1 (9.33:1 on the lighter gradient end), active tab 6.94:1, muted text #5a6086 on cream 5.77:1, body ink 14.83:1, white on green 5.39:1, white on red 5.62:1, white on dark saffron 4.56:1, yellow ink on yellow 8.44:1. The only measured value under 4.5:1 is the home tagline at 4.33:1, but it is 21.6 px bold-weight large text, which needs 3:1, so it passes. Saffron on cream is 2.33:1 but is only used as a fill and focus ring.
+
+### Failures (ranked by severity; none is a blocker)
+
+#### T-1 (major, data, visible in a demo video): live data is polluted by test runs, so the District page tells the wrong story
+- Steps: open https://main.d4jg9ttpdlup1.amplifyapp.com/district (screenshot docs/img/cycle3/mobile_en_default__district.png).
+- Expected: a believable single-night story (few check-ins, a handful of RED, high-risk coverage that is not alarming).
+- Actual: "Check-ins today GREEN 32, YELLOW 125, RED 4, 161 check-ins in all, 4 babies", "High-risk babies checked 40% (2 of 5)", "Slowest 1.6 min, 3 RED alerts, 3 answered". 161 check-ins from 4 babies is the residue of the live pytest suite (147 tests, many check-ins), this cycle's browser runs (B06 x3 GREEN, B14 x2 YELLOW) and the earlier cycles. The cost card also reads "161 check-ins, 5636 Polly characters, Rs 56.6 in all", and the Trust page live counts are inflated the same way.
+- Why it matters: a judge reading the District page sees 125 yellow check-ins from 4 babies, which looks like a stress test, not a night in one village.
+- Fix (not done by me): after the other agent's RED run is finished and acked, run a forced re-seed (`POST /admin/seed` with force and the admin key) and then record the video without running tests_live again. Do not run tests_live after the re-seed.
+- Visible in video: yes if District or Trust live counts are shown.
+
+#### T-2 (minor, visible on mobile): the ASHA page is 11,469 px tall on a 390 px phone
+- Steps: open /asha at 390x844 (docs/img/cycle3 not saved, it is a full-page 390x11469 capture in the scratch folder).
+- Expected: the RED/open items first, easy to reach the rest.
+- Actual: 25 baby cards, each with two buttons, rendered as one long scroll (about 13 screens). Works, no overflow, no errors.
+- Visible in video: only if a phone view of the ASHA page is scrolled. Use desktop for the ASHA shot.
+
+#### T-3 (minor, a11y and polish): page title is the same on every route and is Hindi even in English mode
+- Steps: open any route, read `document.title`.
+- Expected: a distinct title per page, in the chosen language.
+- Actual: always "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा" on all 6 routes and both languages (html lang does switch correctly).
+- Visible in video: only if the browser tab strip is in frame.
+
+#### T-4 (minor): an unknown baby id shows "Could not load. Please check your internet."
+- Steps: open /mother/ZZ99.
+- Expected: "baby not found", not a connectivity message.
+- Actual: the API correctly returns 404, the page shows the offline message as the heading. Not on the demo path.
+- Visible in video: no.
+
+#### T-5 (minor, known and still open): some text does not follow the language toggle
+- In Hindi mode the Trust page lead paragraph, check descriptions and "Safety check passed: 6/6" (GREEN why panel) stay English; the Hindi mode District page h1 mixes the subtitle and the glossary line into the heading text ("District dashboard (District Health Officer, NHM ...)"). Already listed as open minor in the 18:45 entry.
+- Visible in video: only if Hindi mode is shown on the Trust page.
+
+### Passed with no finding
+- No console error, warning, failed request or HTTP 4xx/5xx on any of the 48 page loads (the only 404 seen was the deliberate /babies/ZZ99 call in T-4).
+- Check-in latency from the UI: 488, 526, 600, 732, 1186 ms (warm, the slowest was the first call from a fresh context).
+- The main flow never returned a 5xx. Coach source on all check-ins was the fixed template, confidence high (Bedrock is still blocked, so the AI-text fallback path is what the user sees, and it is shown as "Safe fixed Hindi template coach").
+
+### Not tested in this cycle (honest gaps)
+- RED check-in (reserved for the other agent), Bedrock throttle path (Bedrock is blocked, the template is always used), cold start timing, slow-network throttling, voice recording (no microphone in headless), refresh in the middle of a check-in, Hindi free-text input, prompt injection (the transcript never reaches an LLM, see cycle 1).
+
+### New tests added
+- `tests/e2e_live/e2e.mjs`: route, language, viewport audit (444 assertions). `tests/e2e_live/flows.mjs`: GREEN and YELLOW check-ins through the UI, Why panel, double click, Trust 8/8, deep links, a11y smoke.
+- `tests/e2e_live/package.json` (playwright 1.65.2 only here, not in src/frontend). Run: `cd tests/e2e_live; pnpm install --offline; node e2e.mjs; node flows.mjs` (flows.mjs sends real GREEN and YELLOW check-ins to B06 and B14, never RED). Last output: `tests/e2e_live/last-run-audit-tail.txt`.
+- Screenshots: `docs/img/cycle3/`.

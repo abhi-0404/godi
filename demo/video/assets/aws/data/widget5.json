@@ -1,0 +1,1 @@
+{"title": "API Lambda duration p95 (ms)", "view": "timeSeries", "region": "ap-south-1", "stat": "p95", "period": 300, "metrics": [["AWS/Lambda", "Duration", "FunctionName", "godi-ApiFunction-lxciUf4OySRx"]], "width": 1400, "height": 640, "start": "-PT5H", "end": "P0D", "theme": "light", "timezone": "+0530"}

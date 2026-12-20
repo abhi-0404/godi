@@ -16,7 +16,9 @@ The mother (a 30-second Hindi check), the ASHA (tonight's ranked list), the ANM 
 
 ## What we built
 
-At 6 PM a scheduled sweep reads the forecast and scores each baby by age, weight, preterm birth, house type and tonight's cold. The mother hears three questions in Hindi, answers by tap or speech, and gets GREEN, YELLOW or RED. A plain rules engine based on IMNCI danger signs decides the colour; the AI never decides. A RED alerts the ASHA on Telegram, and the ANM if she does not acknowledge in time. When the ASHA marks the baby visited and warm, the card turns green. "Replay last winter" re-runs the January 2024 cold wave.
+At 6 PM a scheduled sweep reads the forecast and scores each baby by age, weight, preterm birth, house type and tonight's cold. The mother hears three questions in Hindi, answers by tap or speech, and gets GREEN, YELLOW or RED. A plain rules engine based on IMNCI danger signs decides the colour; the AI never decides. A RED alerts the ASHA on Telegram, and the ANM if she does not acknowledge in time. When the ASHA marks the baby visited and warm, the card turns green. "Replay last winter" re-runs the January 2024 cold wave. The district page shows coverage, response times and the cost per mother. The whole app has an English and Hindi toggle.
+
+Every answer shows how sure it is. The "Why this result" panel lists the rules that fired and which answers were heard by voice, and how confidently. A voice answer heard with low confidence is asked again instead of guessed (answers heard at 0.9 confidence or more were right 101 of 102 times). The ASHA's banner gives the chance of a cold night from 122 forecasts across 3 weather models, and how many models agree. The Trust page (`/quality`) serves 8 re-runnable evaluations live from the API, all passing, with sample sizes and targets.
 
 ## Where AWS fits
 
@@ -32,12 +34,14 @@ At 6 PM a scheduled sweep reads the forecast and scores each baby by age, weight
 | Transcribe (hi-IN) | Turns her spoken answer into text |
 | S3 | Audio storage |
 | Amplify Hosting | Mother app and ASHA dashboard |
+| CloudWatch | JSON logs, the `godi-live` dashboard and alarms (API 5xx, failed escalation, sweep errors) |
+| X-Ray | Active tracing on every Lambda and the escalation state machine |
 
 One SAM template. Open data: Open-Meteo, OpenStreetMap.
 
 ## Accuracy and safety
 
-Evidence is in `docs/evidence.md`. The triage rules pass 86 of 86 hand-written scenarios and all 7,776 answer combinations: 0 unsafe GREEN, 0 missed RED. A missing answer becomes YELLOW, never GREEN, and text that fails the guardrail is replaced by a fixed Hindi template. A cold-night alert at forecast 12C or below caught 96% and 99% of cold nights over two winters and five places. Weak spots, reported plainly: on 20 fresh replies the Hindi voice parser got 75% fully right and caught 7 of 11 danger signs before a second round of fixes (0 unsafe GREEN), and the text guardrail caught 4 of 12 fresh adversarial outputs at first. It is a safety net, not a proof.
+Evidence is in `docs/evidence.md`. 511 backend tests pass in CI. The triage rules pass 86 of 86 hand-written scenarios and all 7,776 answer combinations: 0 unsafe GREEN, 0 missed RED. A missing answer becomes YELLOW, never GREEN, and text that fails the guardrail is replaced by a fixed Hindi template. A cold-night alert at forecast 12C or below caught 96% and 99% of cold nights over two winters and five places. Weak spots, reported plainly: on 20 fresh replies the Hindi voice parser got 75% fully right and caught 7 of 11 danger signs before a second round of fixes (0 unsafe GREEN), and the text guardrail caught 4 of 12 fresh adversarial outputs at first. It is a safety net, not a proof.
 
 ## Business viability
 

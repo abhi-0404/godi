@@ -1,0 +1,42 @@
+[
+  {
+    "scene": "s01_cold_open",
+    "text": "It is nine forty at night, in the middle of a cold wave in Bahraich. Four degrees outside. An ASHA worker's phone buzzes."
+  },
+  {
+    "scene": "s02_problem",
+    "text": "In winter, one in five newborns at home is found cold, against three in a hundred in summer. Every degree lost raises the risk of death by eighty percent. And no one is watching the forecast for the baby."
+  },
+  {
+    "scene": "s03_logo",
+    "text": "Meet Godi. It tells the ASHA which newborn to check first, on the nights that matter."
+  },
+  {
+    "scene": "s04_how",
+    "text": "Every evening at six, Godi checks tonight's forecast against every newborn. Mothers answer three questions by voice, in Hindi. If a baby is in danger, the ASHA is alerted, and if she does not respond, her supervisor, the ANM, is."
+  },
+  {
+    "scene": "s05_mother",
+    "text": "Sunita hears the questions in Hindi and simply says what she sees: the feet are cold, she is not feeding well. Godi applies fixed WHO newborn rules, not a guess from a language model. The result is RED, and Godi shows exactly why, and how sure it is."
+  },
+  {
+    "scene": "s06_asha",
+    "text": "Meena, the ASHA, sees tonight's list, ordered by risk. The forecast comes with its own confidence: one hundred twenty-two forecasts from three weather models. Each baby shows why it is on top. When Sunita's alert arrives, Meena knows where to go first."
+  },
+  {
+    "scene": "s07_aws",
+    "text": "Godi runs entirely on AWS. EventBridge Scheduler starts the six P M sweep. Lambda and DynamoDB score every baby. Step Functions waits for the ASHA's response and escalates if it never comes. Polly speaks Hindi to the mother. Every request is traced in X-Ray and logged in CloudWatch, and the app is served by Amplify. Amazon Bedrock is wired in, but access is still pending on this new account, so the coaching words come from a safety-checked Hindi template. The colour is always decided by the rules."
+  },
+  {
+    "scene": "s08_trust",
+    "text": "Trust is built in. Every number on Godi's trust page comes from a test you can re-run: eighty-six of eighty-six triage scenarios, a sweep of seven thousand seven hundred seventy-six answer combinations with zero unsafe greens, five hundred eleven automated tests, and one hundred one of one hundred two confident voice answers correct. Eight of eight evaluations pass."
+  },
+  {
+    "scene": "s09_impact",
+    "text": "For a district, Godi costs about twenty-two rupees per mother for the whole winter, an estimate from list prices. Replaying the January twenty twenty-four cold wave shows which nights it would have raised the alarm. And the whole app works in English and Hindi."
+  },
+  {
+    "scene": "s10_close",
+    "text": "Godi. Because the coldest nights should never catch a newborn alone."
+  }
+]

@@ -1,5 +1,12 @@
 # Handoff
 
+## Status (2026-12-20, 20:55 IST): video rendered, submission pending
+- Final video: `demo/video/out/godi-demo.mp4` (gitignored). 2:50, 1920x1080, 30 fps, H.264 + AAC, -14 LUFS. Shows the real AWS console and CLI evidence (CloudFormation, DynamoDB, Step Functions, X-Ray, CloudWatch).
+  Re-render: `cd demo/video/scenes; node render.mjs` (about 10 min). Preview: `--preview`. Audio: `audio/make_audio.py` regenerates music and SFX (wav files are gitignored).
+- Writeup `demo/writeup.md` now covers the trust layer, Trust page, X-Ray, CloudWatch, the language toggle and the 511 tests. VIDEO LINK still to add after upload.
+- Uncommitted frontend fixes (build OK, 32/32 mock checks): per-route tab titles, "Baby not found" on 404, Hindi Trust page text, a tapped answer no longer resends the voice transcript. Not yet on Amplify (manual zip deploy, see below).
+- Left: commit and push, redeploy frontend, upload video to YouTube (unlisted, check signed-out), make repo public, fill the submission form before 23:59 IST.
+
 ## Status (2026-12-17, evening)
 - Idea **Godi** approved. Docs: docs/idea.md, docs/architecture.md, research/findings.md, docs/aws-setup.md.
 - Private repo: https://github.com/abhi-0404/godi (flip to public at submission).

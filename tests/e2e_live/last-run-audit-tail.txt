@@ -1,0 +1,150 @@
+PASS no load-error text mobile|hi(param)|/asha
+PASS unlabelled buttons mobile|hi(param)|/asha :: btnNoName 0 imgNoAlt 0
+PASS title mobile|hi(param)|/asha :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|hi(param)|/asha {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"आज रात की सूची / Tonight's list","hasHindi":true}
+PASS status mobile|hi(toggle)|/asha :: HTTP 200
+PASS no console errors mobile|hi(toggle)|/asha
+PASS no failed requests mobile|hi(toggle)|/asha
+PASS no MOCK badge mobile|hi(toggle)|/asha
+PASS no horizontal overflow mobile|hi(toggle)|/asha :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|hi(toggle)|/asha :: hi
+PASS no load-error text mobile|hi(toggle)|/asha
+PASS unlabelled buttons mobile|hi(toggle)|/asha :: btnNoName 0 imgNoAlt 0
+PASS title mobile|hi(toggle)|/asha :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|hi(toggle)|/asha {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"आज रात की सूची / Tonight's list","hasHindi":true}
+PASS toggle persists on reload mobile|hi(toggle)|/asha :: after reload lang=hi
+PASS status mobile|en(param)|/asha :: HTTP 200
+PASS no console errors mobile|en(param)|/asha
+PASS no failed requests mobile|en(param)|/asha
+PASS no MOCK badge mobile|en(param)|/asha
+PASS no horizontal overflow mobile|en(param)|/asha :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|en(param)|/asha :: en
+PASS no load-error text mobile|en(param)|/asha
+PASS unlabelled buttons mobile|en(param)|/asha :: btnNoName 0 imgNoAlt 0
+PASS title mobile|en(param)|/asha :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|en(param)|/asha {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"Tonight's list / आज रात की सूची","hasHindi":true}
+PASS status mobile|en(default)|/replay :: HTTP 200
+PASS no console errors mobile|en(default)|/replay
+PASS no failed requests mobile|en(default)|/replay
+PASS no MOCK badge mobile|en(default)|/replay
+PASS no horizontal overflow mobile|en(default)|/replay :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|en(default)|/replay :: en
+PASS no load-error text mobile|en(default)|/replay
+PASS unlabelled buttons mobile|en(default)|/replay :: btnNoName 0 imgNoAlt 0
+PASS title mobile|en(default)|/replay :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|en(default)|/replay {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"If Godi had been there... / अगर गोदी तब होता...","hasHindi":true}
+PASS status mobile|hi(param)|/replay :: HTTP 200
+PASS no console errors mobile|hi(param)|/replay
+PASS no failed requests mobile|hi(param)|/replay
+PASS no MOCK badge mobile|hi(param)|/replay
+PASS no horizontal overflow mobile|hi(param)|/replay :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|hi(param)|/replay :: hi
+PASS no load-error text mobile|hi(param)|/replay
+PASS unlabelled buttons mobile|hi(param)|/replay :: btnNoName 0 imgNoAlt 0
+PASS title mobile|hi(param)|/replay :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|hi(param)|/replay {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"अगर गोदी तब होता... / If Godi had been there...","hasHindi":true}
+PASS status mobile|hi(toggle)|/replay :: HTTP 200
+PASS no console errors mobile|hi(toggle)|/replay
+PASS no failed requests mobile|hi(toggle)|/replay
+PASS no MOCK badge mobile|hi(toggle)|/replay
+PASS no horizontal overflow mobile|hi(toggle)|/replay :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|hi(toggle)|/replay :: hi
+PASS no load-error text mobile|hi(toggle)|/replay
+PASS unlabelled buttons mobile|hi(toggle)|/replay :: btnNoName 0 imgNoAlt 0
+PASS title mobile|hi(toggle)|/replay :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|hi(toggle)|/replay {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"अगर गोदी तब होता... / If Godi had been there...","hasHindi":true}
+PASS toggle persists on reload mobile|hi(toggle)|/replay :: after reload lang=hi
+PASS status mobile|en(param)|/replay :: HTTP 200
+PASS no console errors mobile|en(param)|/replay
+PASS no failed requests mobile|en(param)|/replay
+PASS no MOCK badge mobile|en(param)|/replay
+PASS no horizontal overflow mobile|en(param)|/replay :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|en(param)|/replay :: en
+PASS no load-error text mobile|en(param)|/replay
+PASS unlabelled buttons mobile|en(param)|/replay :: btnNoName 0 imgNoAlt 0
+PASS title mobile|en(param)|/replay :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|en(param)|/replay {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"If Godi had been there... / अगर गोदी तब होता...","hasHindi":true}
+PASS status mobile|en(default)|/district :: HTTP 200
+PASS no console errors mobile|en(default)|/district
+PASS no failed requests mobile|en(default)|/district
+PASS no MOCK badge mobile|en(default)|/district
+PASS no horizontal overflow mobile|en(default)|/district :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|en(default)|/district :: en
+PASS no load-error text mobile|en(default)|/district
+PASS unlabelled buttons mobile|en(default)|/district :: btnNoName 0 imgNoAlt 0
+PASS title mobile|en(default)|/district :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|en(default)|/district {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"District dashboard / for the District Health Officer, NHM / (NHM: National Health Mission, India's public health programme) /  जिला डैशबोर्ड","hasHindi":true}
+PASS status mobile|hi(param)|/district :: HTTP 200
+PASS no console errors mobile|hi(param)|/district
+PASS no failed requests mobile|hi(param)|/district
+PASS no MOCK badge mobile|hi(param)|/district
+PASS no horizontal overflow mobile|hi(param)|/district :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|hi(param)|/district :: hi
+PASS no load-error text mobile|hi(param)|/district
+PASS unlabelled buttons mobile|hi(param)|/district :: btnNoName 0 imgNoAlt 0
+PASS title mobile|hi(param)|/district :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|hi(param)|/district {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"जिला डैशबोर्ड / District dashboard (District Health Officer, NHM / (NHM: राष्ट्रीय स्वास्थ्य मिशन, भारत का सरकारी स्वास्थ्य कार्यक्रम) / )","hasHindi":true}
+PASS status mobile|hi(toggle)|/district :: HTTP 200
+PASS no console errors mobile|hi(toggle)|/district
+PASS no failed requests mobile|hi(toggle)|/district
+PASS no MOCK badge mobile|hi(toggle)|/district
+PASS no horizontal overflow mobile|hi(toggle)|/district :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|hi(toggle)|/district :: hi
+PASS no load-error text mobile|hi(toggle)|/district
+PASS unlabelled buttons mobile|hi(toggle)|/district :: btnNoName 0 imgNoAlt 0
+PASS title mobile|hi(toggle)|/district :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|hi(toggle)|/district {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"जिला डैशबोर्ड / District dashboard (District Health Officer, NHM / (NHM: राष्ट्रीय स्वास्थ्य मिशन, भारत का सरकारी स्वास्थ्य कार्यक्रम) / )","hasHindi":true}
+PASS toggle persists on reload mobile|hi(toggle)|/district :: after reload lang=hi
+PASS status mobile|en(param)|/district :: HTTP 200
+PASS no console errors mobile|en(param)|/district
+PASS no failed requests mobile|en(param)|/district
+PASS no MOCK badge mobile|en(param)|/district
+PASS no horizontal overflow mobile|en(param)|/district :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|en(param)|/district :: en
+PASS no load-error text mobile|en(param)|/district
+PASS unlabelled buttons mobile|en(param)|/district :: btnNoName 0 imgNoAlt 0
+PASS title mobile|en(param)|/district :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|en(param)|/district {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"District dashboard / for the District Health Officer, NHM / (NHM: National Health Mission, India's public health programme) /  जिला डैशबोर्ड","hasHindi":true}
+PASS status mobile|en(default)|/quality :: HTTP 200
+PASS no console errors mobile|en(default)|/quality
+PASS no failed requests mobile|en(default)|/quality
+PASS no MOCK badge mobile|en(default)|/quality
+PASS no horizontal overflow mobile|en(default)|/quality :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|en(default)|/quality :: en
+PASS no load-error text mobile|en(default)|/quality
+PASS unlabelled buttons mobile|en(default)|/quality :: btnNoName 0 imgNoAlt 0
+PASS title mobile|en(default)|/quality :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|en(default)|/quality {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"Trust / How Godi is tested भरोसा","hasHindi":true}
+PASS status mobile|hi(param)|/quality :: HTTP 200
+PASS no console errors mobile|hi(param)|/quality
+PASS no failed requests mobile|hi(param)|/quality
+PASS no MOCK badge mobile|hi(param)|/quality
+PASS no horizontal overflow mobile|hi(param)|/quality :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|hi(param)|/quality :: hi
+PASS no load-error text mobile|hi(param)|/quality
+PASS unlabelled buttons mobile|hi(param)|/quality :: btnNoName 0 imgNoAlt 0
+PASS title mobile|hi(param)|/quality :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|hi(param)|/quality {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"भरोसा / Trust: how Godi is tested","hasHindi":true}
+PASS status mobile|hi(toggle)|/quality :: HTTP 200
+PASS no console errors mobile|hi(toggle)|/quality
+PASS no failed requests mobile|hi(toggle)|/quality
+PASS no MOCK badge mobile|hi(toggle)|/quality
+PASS no horizontal overflow mobile|hi(toggle)|/quality :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|hi(toggle)|/quality :: hi
+PASS no load-error text mobile|hi(toggle)|/quality
+PASS unlabelled buttons mobile|hi(toggle)|/quality :: btnNoName 0 imgNoAlt 0
+PASS title mobile|hi(toggle)|/quality :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|hi(toggle)|/quality {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"भरोसा / Trust: how Godi is tested","hasHindi":true}
+PASS toggle persists on reload mobile|hi(toggle)|/quality :: after reload lang=hi
+PASS status mobile|en(param)|/quality :: HTTP 200
+PASS no console errors mobile|en(param)|/quality
+PASS no failed requests mobile|en(param)|/quality
+PASS no MOCK badge mobile|en(param)|/quality
+PASS no horizontal overflow mobile|en(param)|/quality :: scrollWidth 390 client 390 body 390
+PASS html lang mobile|en(param)|/quality :: en
+PASS no load-error text mobile|en(param)|/quality
+PASS unlabelled buttons mobile|en(param)|/quality :: btnNoName 0 imgNoAlt 0
+PASS title mobile|en(param)|/quality :: "गोदी (Godi): ठंडी रात में नवजात की सुरक्षा"
+   info mobile|en(param)|/quality {"title":"गोदी (Godi): ठंडी रात में नवजात की सुरक्षा","h1":"Trust / How Godi is tested भरोसा","hasHindi":true}
+
+TOTAL 444 FAIL 0

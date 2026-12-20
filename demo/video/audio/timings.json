@@ -1,0 +1,52 @@
+[
+  {
+    "scene": "s01_cold_open",
+    "file": "vo/s01_cold_open.mp3",
+    "duration_s": 10.032
+  },
+  {
+    "scene": "s02_problem",
+    "file": "vo/s02_problem.mp3",
+    "duration_s": 13.536
+  },
+  {
+    "scene": "s03_logo",
+    "file": "vo/s03_logo.mp3",
+    "duration_s": 6.504
+  },
+  {
+    "scene": "s04_how",
+    "file": "vo/s04_how.mp3",
+    "duration_s": 16.728
+  },
+  {
+    "scene": "s05_mother",
+    "file": "vo/s05_mother.mp3",
+    "duration_s": 17.568
+  },
+  {
+    "scene": "s06_asha",
+    "file": "vo/s06_asha.mp3",
+    "duration_s": 18.36
+  },
+  {
+    "scene": "s07_aws",
+    "file": "vo/s07_aws.mp3",
+    "duration_s": 36.744
+  },
+  {
+    "scene": "s08_trust",
+    "file": "vo/s08_trust.mp3",
+    "duration_s": 22.272
+  },
+  {
+    "scene": "s09_impact",
+    "file": "vo/s09_impact.mp3",
+    "duration_s": 16.032
+  },
+  {
+    "scene": "s10_close",
+    "file": "vo/s10_close.mp3",
+    "duration_s": 5.256
+  }
+]

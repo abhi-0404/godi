@@ -1,0 +1,4 @@
+{
+  "status": 200,
+  "body": "{\"ok\": true, \"state\": \"visited\", \"outcome\": \"warm\", \"acked_alerts\": [\"6a5ce25c359b\"]}"
+}

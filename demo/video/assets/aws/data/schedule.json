@@ -1,0 +1,6 @@
+{
+    "Name": "SweepFunctionEveningSweep",
+    "ScheduleExpression": "cron(0 18 * * ? *)",
+    "Timezone": "Asia/Kolkata",
+    "State": "ENABLED"
+}

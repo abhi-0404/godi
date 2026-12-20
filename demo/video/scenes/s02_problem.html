@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>s02 problem</title>
+<link rel="stylesheet" href="shared.css"><script src="shared.js"></script>
+<style>
+  .col { position: absolute; width: 520px; text-align: center; }
+  .big { font-size: 168px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; color: var(--ink); }
+  .bar { position: absolute; width: 300px; border-radius: 14px 14px 0 0; }
+  .base { position: absolute; left: 470px; width: 980px; height: 3px; background: var(--line); }
+  .lab { font-size: 38px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+  .kick { position: absolute; left: 0; right: 0; text-align: center; }
+  .rule { position: absolute; height: 10px; border-radius: 5px; background: var(--saffron); }
+</style></head><body>
+<script>
+G.scene({ id: "s02_problem", dur: 18, theme: "cream", build(stage) {
+  const aT = G.at("In winter", 0.5, 0.0), bT = G.at("three in a hundred", 4.2, 0.1), exA = G.at("Every degree", 7.6, 0.15) - 0.1, cT = G.at("And no one", 11.5, 0.1);
+  const bT2 = G.at("Every degree", 7.6, 0.0);
+  const A = G.el("div", "abs", stage); G.px(A, { left: 0, top: 0, width: 1920, height: 1080 });
+  const BASE = 730, HMAX = 360;
+  G.el("div", "kick label mut", A).style.top = "104px"; A.lastChild.textContent = "Newborns found cold at home";
+  G.slideUp(A.lastChild, aT, 0.6, 20);
+  const base = G.el("div", "base", A); base.style.top = BASE + "px"; G.T(base, { o: [0, 1] }, aT, 0.5);
+  // winter
+  const wb = G.el("div", "bar", A); G.px(wb, { left: 520, top: BASE - HMAX, height: HMAX, background: "var(--saffron)" }); wb.style.transformOrigin = "50% 100%";
+  G.T(wb, { sy: [0, 1] }, aT + 0.1, 1.4, "out");
+  const wn = G.el("div", "col big num", A); G.px(wn, { left: 410, top: BASE - HMAX - 190 }); wn.style.width = "520px"; wn.textContent = "0%";
+  G.countUp(wn, 0, 19, aT + 0.1, 1.4, { suffix: "%" }); G.T(wn, { o: [0, 1] }, aT + 0.1, 0.3);
+  const wl = G.el("div", "col lab", A, "in winter"); G.px(wl, { left: 410, top: BASE + 28 }); G.slideUp(wl, aT + 0.5, 0.6, 20);
+  const ws = G.el("div", "col src", A, "Lunze et al., 2013 review (Haryana)"); G.px(ws, { left: 410, top: BASE + 84 }); G.slideUp(ws, aT + 0.8, 0.6, 10);
+  // summer
+  const sh = HMAX * 3 / 19;
+  const sb = G.el("div", "bar", A); G.px(sb, { left: 1100, top: BASE - sh, height: sh, background: "#BDB6C9" }); sb.style.transformOrigin = "50% 100%";
+  G.T(sb, { sy: [0, 1] }, bT + 0.1, 1.0, "out");
+  const sn = G.el("div", "col big num", A); G.px(sn, { left: 990, top: BASE - sh - 190 }); sn.style.color = "var(--muted)"; sn.textContent = "0%";
+  G.countUp(sn, 0, 3, bT + 0.1, 0.9, { suffix: "%" }); G.T(sn, { o: [0, 1] }, bT + 0.1, 0.3);
+  const sl = G.el("div", "col lab", A, "in summer"); G.px(sl, { left: 990, top: BASE + 28 }); G.slideUp(sl, bT + 0.4, 0.6, 20);
+  const ss = G.el("div", "col src", A, "Same review"); G.px(ss, { left: 990, top: BASE + 84 }); G.slideUp(ss, bT + 0.7, 0.6, 10);
+  // exit A
+  [A].forEach((e) => G.T(e, { o: [1, 0], y: [0, -30] }, exA, 0.45, "inout"));
+
+  // B: +80%
+  const B = G.el("div", "abs", stage); G.px(B, { left: 0, top: 0, width: 1920, height: 1080 });
+  const bn = G.el("div", "kick h-xxl num", B); bn.style.top = "250px"; bn.style.fontSize = "300px"; bn.style.color = "var(--ink)"; bn.textContent = "+0%";
+  const rl = G.el("div", "rule", B); G.px(rl, { left: 760, top: 600, width: 400 }); rl.style.transformOrigin = "0 50%";
+  const bl = G.el("div", "kick body-l", B, "higher risk of death for every 1\u00B0C drop in body temperature"); bl.style.top = "650px"; bl.style.padding = "0 240px"; bl.style.fontWeight = "600";
+  const bs = G.el("div", "kick src", B, "Nepal cohort, same review"); bs.style.top = "775px";
+  const b0 = exA + 0.6;
+  G.T(B, { o: [0, 0] }, 0, 0); G.T(B, { o: [0, 1] }, b0, 0.01);
+  G.countUp(bn, 0, 80, b0 + 0.1, 1.3, { prefix: "+", suffix: "%" }); G.slideUp(bn, b0, 0.6, 30);
+  G.T(rl, { sx: [0, 1] }, b0 + 0.9, 0.7, "out"); G.slideUp(bl, b0 + 0.9, 0.7, 24); G.slideUp(bs, b0 + 1.2, 0.6, 10);
+  G.T(B, { o: [1, 0], y: [0, -30] }, cT - 0.2, 0.45, "inout");
+
+  // C: statement
+  const C = G.el("div", "abs", stage); G.px(C, { left: 96, top: 250, width: 1728, height: 520 });
+  C.style.textAlign = "center";
+  C.innerHTML = '<div class="h-xl" style="font-size:104px;line-height:1.1">' + G.mk("No one is watching") + "<br>" + G.mk('the <span id="fc" style="position:relative;display:inline-block">forecast<i id="fu" style="position:absolute;left:0;right:0;bottom:-4px;height:10px;border-radius:5px;background:var(--saffron);transform-origin:0 50%;display:block"></i></span>') + "<br>" + G.mk("for the baby.") + "</div>";
+  const mks = C.querySelectorAll(".mk"); mks.forEach((m, i) => G.rise(m, cT + i * 0.18, 0.8));
+  G.T(C, { o: [0, 0] }, 0, 0); G.T(C, { o: [0, 1] }, cT - 0.01, 0.01);
+  G.T(document.getElementById("fu"), { sx: [0, 1] }, cT + 1.1, 0.7, "out");
+}});
+</script></body></html>

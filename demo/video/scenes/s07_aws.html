@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>s07 aws</title>
+<link rel="stylesheet" href="shared.css"><script src="shared.js"></script>
+<style>
+  .node { position: absolute; width: 360px; height: 96px; border-radius: 18px; background: var(--night2); border: 2px solid rgba(255,248,239,0.16); padding: 14px 24px 0; }
+  .node .nm { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .node .sb { font-size: 28px; font-weight: 500; color: rgba(255,248,239,0.72); line-height: 1.2; white-space: nowrap; }
+  .node i { position: absolute; right: 20px; top: 20px; width: 14px; height: 14px; border-radius: 50%; background: rgba(255,248,239,0.25); }
+  .node.dash { border-style: dashed; background: transparent; }
+  .bar { position: absolute; left: 96px; width: 1728px; height: 80px; border-radius: 18px; background: var(--night2); border: 2px solid rgba(255,248,239,0.16); padding: 0 32px; display: flex; align-items: center; gap: 24px; }
+  .bar .nm { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; } .bar .sb { font-size: 28px; color: rgba(255,248,239,0.72); }
+  .bar i { margin-left: auto; width: 14px; height: 14px; border-radius: 50%; background: rgba(255,248,239,0.25); }
+  .plain { position: absolute; font-size: 28px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,248,239,0.62); }
+  svg.edges { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .scrim { position: absolute; inset: 0; background: rgba(14,16,48,0.72); }
+  .evid { position: absolute; left: 240px; top: 36px; width: 1440px; height: 810px; border-radius: 22px; overflow: hidden; background: var(--cream); box-shadow: 0 50px 100px -30px rgba(0,0,0,0.6); }
+  .evid .zw { width: 1440px; }
+  .title { position: absolute; left: 0; right: 0; top: 330px; text-align: center; }
+  .panel { position: absolute; left: 260px; top: 150px; width: 1400px; height: 640px; border-radius: 22px; background: var(--cream); color: var(--ink); box-shadow: 0 50px 100px -30px rgba(0,0,0,0.6); overflow: hidden; }
+  .panel .crop { position: absolute; left: 60px; top: 44px; width: 526px; height: 552px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+  .panel .tx { position: absolute; left: 680px; top: 120px; width: 660px; }
+</style></head><body>
+<script>
+G.scene({ id: "s07_aws", dur: 30, theme: "night", build(stage) {
+  const D = G.D, C = [96, 552, 1008, 1464];
+  const R = { r1: 112, bar: 262, r3: 392, r4: 536, r5: 690 };
+  const svg = G.svg("svg", { class: "edges", viewBox: "0 0 1920 1080" }, stage);
+  const nodes = {}, edges = {};
+  const node = (id, name, sub, x, y, cls) => { const n = G.el("div", "node " + (cls || ""), stage, '<div class="nm">' + name + '</div><div class="sb">' + sub + "</div><i></i>"); G.px(n, { left: x, top: y }); nodes[id] = n; return n; };
+  node("eb", "EventBridge", "Scheduler, 6 PM IST", C[0], R.r1); node("lam", "Lambda", "Scores every baby", C[1], R.r1);
+  node("sf", "Step Functions", "Waits for the ASHA", C[2], R.r1); node("tg", "Telegram", "ASHA, then ANM", C[3], R.r1, "dash");
+  const bar = G.el("div", "bar", stage, '<span class="nm">DynamoDB</span><span class="sb">Babies, check-ins, alerts</span><i></i>'); G.px(bar, { top: R.bar }); nodes.ddb = bar;
+  node("amp", "Amplify", "The web app", C[0], R.r3); node("apigw", "API Gateway", "Every request", C[1], R.r3);
+  node("api", "Lambda", "App API", C[2], R.r3); node("polly", "Polly", "Hindi voice", C[3], R.r3);
+  node("tr", "Transcribe", "Her spoken answers", C[1], R.r4); node("bed", "Bedrock", "Wired, access pending", C[3], R.r4, "dash");
+  node("xr", "X-Ray", "Every request traced", C[1], R.r5); node("cw", "CloudWatch", "Every request logged", C[2], R.r5);
+  const lab = G.el("div", "plain", stage, "Observability"); G.px(lab, { left: 96, top: R.r5 + 32 });
+  const edge = (id, pts, arrow = true) => {
+    const d = "M" + pts.map((p) => p.join(",")).join(" L");
+    const base = G.svg("path", { d, fill: "none", stroke: "rgba(255,248,239,0.22)", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+    const hot = G.svg("path", { d, fill: "none", stroke: "#F28C28", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+    const [a, b] = pts.slice(-2); const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    const head = G.svg("path", { d: "M0,0 L-16,-9 L-16,9 Z", fill: "#F28C28", transform: "translate(" + b[0] + "," + b[1] + ") rotate(" + ang + ")" }, svg);
+    const headb = G.svg("path", { d: "M0,0 L-16,-9 L-16,9 Z", fill: "rgba(255,248,239,0.22)", transform: "translate(" + b[0] + "," + b[1] + ") rotate(" + ang + ")" }, svg);
+    hot.setAttribute('stroke-dasharray','0 1000'); hot.style.opacity = 0; edges[id] = { base, hot, head, headb, d };
+    G.T(base, { o: [0, 1] }, 0, 0); G.T(head, { o: [0, 0] }, 0, 0); G.T(headb, { o: [0, 1] }, 0, 0);
+  };
+  edge("e1", [[456, 160], [548, 160]]); edge("e2", [[912, 160], [1004, 160]]); edge("e3", [[1368, 160], [1460, 160]]);
+  edge("e4", [[732, 208], [732, 258]]); edge("e5", [[1188, 392], [1188, 346]]);
+  edge("e6", [[456, 440], [548, 440]]); edge("e7", [[912, 440], [1004, 440]]); edge("e8", [[1368, 440], [1460, 440]]);
+  edge("e9", [[732, 488], [732, 532]]); edge("e10", [[1250, 488], [1250, 584], [1460, 584]]);
+
+  // static fade-in of the whole dim diagram
+  const everything = [...Object.values(nodes)];
+  everything.forEach((n, i) => G.T(n, { o: [0, 0.55] }, 0.2 + i * 0.05, 0.5, "out"));
+  G.T(lab, { o: [0, 1] }, 0.6, 0.5);
+  Object.values(edges).forEach((e) => { G.T(e.base, { o: [0, 1] }, 0.5, 0.5); G.T(e.headb, { o: [0, 1] }, 0.5, 0.5); });
+
+  const light = (id, t, edgeIds = []) => {
+    const n = nodes[id];
+    G.T(n, { o: [0.55, 1] }, t, 0.4, "out");
+    G.T(n, { bd: ["#4D5389", "#F28C28"] }, t, 0.4, "out");
+    G.T(n.querySelector("i"), { bg: ["#7F83A8", "#F28C28"] }, t, 0.4, "out");
+    G.cue("pop", t);
+    edgeIds.forEach((eid, j) => { const e = edges[eid]; const len = 400; G.V(eid + ":d", 0, 1, t + 0.1 + j * 0.15, 0.55, "inout", (p) => { e.hot.setAttribute("stroke-dasharray", p * 1000 + " 1000"); e.hot.style.opacity = p > 0 ? 1 : 0; }); G.T(e.head, { o: [0, 1] }, t + 0.55 + j * 0.15, 0.2); });
+  };
+  const A = { eb: G.at("EventBridge Scheduler", 3, 0.1), ld: G.at("Lambda and DynamoDB", 6.5, 0.1), sf: G.at("Step Functions waits", 10, 0.1), po: G.at("Polly speaks", 17, 0.1), xr: G.at("traced in X-Ray", 20, 0.1), cw: G.at("logged in CloudWatch", 23, 0.1), am: G.at("served by Amplify", 26, 0.1), bd: G.at("Amazon Bedrock", 29, 0.1) };
+  G.T(svg, { o: [1, 1] }, 0, 0);
+  light("eb", A.eb, ["e1"]); light("lam", A.eb + 0.9); // lam lit by EB arrival
+  light("ddb", A.ld, ["e4"]); light("sf", A.sf, ["e2"]); light("tg", A.sf + 0.9, ["e3"]);
+  light("polly", A.po); light("api", A.po - 0.5, ["e7", "e5"]); light("xr", A.xr); light("cw", A.cw);
+  light("amp", A.am); light("apigw", A.am + 0.3, ["e6"]); light("tr", A.am + 0.6, ["e9"]);
+  // Polly edge
+  const ep = edges.e8; G.V("e8:d", 0, 1, A.po, 0.5, "inout", (p) => { ep.hot.setAttribute("stroke-dasharray", p * 1000 + " 1000"); ep.hot.style.opacity = p > 0 ? 1 : 0; }); G.T(ep.head, { o: [0, 1] }, A.po + 0.45, 0.2);
+  // Bedrock: honest, amber dashed
+  G.T(nodes.bed, { o: [0.55, 1] }, A.bd, 0.5, "out"); G.T(nodes.bed, { bd: ["#4D5389", "#E0A100"] }, A.bd, 0.5, "out");
+  G.T(nodes.bed.querySelector("i"), { bg: ["#7F83A8", "#E0A100"] }, A.bd, 0.5, "out");
+  { const e = edges.e10; G.V('e10:d', 0, 1, A.bd, 0.7, 'inout', (p) => { e.hot.setAttribute('stroke-dasharray', p * 1000 + ' 1000'); e.hot.style.opacity = p > 0 ? 1 : 0; }); G.T(e.head, { o: [0, 1] }, A.bd + 0.65, 0.2); }
+
+  // evidence cards
+  const scrim = G.el("div", "scrim", stage);
+  const show = (key, start, dur, boxes, noScrimIn) => {
+    const info = G.img(key); if (!info) return;
+    const card = G.el("div", "evid", stage); const wrap = G.el("div", "zw", card); const k = 1440 / info.w;
+    G.px(wrap, { width: 1440, height: info.h * k }); wrap.__h = info.h * k; const im = G.el("img", "", wrap); im.src = info.src; im.alt = "";
+    G.zoomable(card, wrap, k); wrap.__h = info.h * k;
+    const fr = (f) => ({ x: f[0] * info.w, y: f[1] * info.h, w: (f[2] - f[0]) * info.w, h: (f[3] - f[1]) * info.h });
+    G.T(card, { o: [0, 1], s: [0.965, 1], y: [24, 0] }, start, 0.5, "out"); G.T(card, { o: [1, 0], s: [1, 0.985] }, start + dur - 0.35, 0.35, "inout");
+    if (!noScrimIn) G.T(scrim, { o: [0, 1] }, start, 0.4, "out"); G.T(scrim, { o: [1, 0] }, start + dur - 0.3, 0.35, "inout");
+    G.cue("pop", start);
+    (boxes || []).forEach((b, i) => G.highlightBox(wrap, G.boxPx(fr(b), k), start + 0.8 + i * 0.6, 0.7, { pad: 10, out: start + dur - 0.4 }));
+    return card;
+  };
+  G.T(scrim, { o: [0, 0] }, 0, 0);
+  const W = 2576, H = 1449; const f = (x1, y1, x2, y2) => [x1 / W, y1 / H, x2 / W, y2 / H];
+  const gap = 0.75;
+  show("aws/card_stack", 0.6, 2.5, [f(169, 353, 598, 410)]);
+  const schCard = show("aws/card_scheduler", A.eb + gap, 3.3, [f(160, 565, 870, 645), f(1320, 565, 1700, 640)]);
+  const sl = G.img("aws/console/scheduler_list");
+  if (sl && schCard) { const w = 600, h = Math.round(600 * sl.h / sl.w), sc = 600 / sl.w; const fr = G.el("div", "", schCard); G.px(fr, { position: "absolute", left: 90, top: 470, width: w, height: h + 44, border: "1px solid #E6DFD3", borderRadius: 14, overflow: "hidden", background: "#000" }); fr.style.boxShadow = "0 20px 40px -20px rgba(27,31,75,0.35)";
+    const im = G.el("img", "", fr); im.src = sl.src; G.px(im, { width: w, height: h, display: "block" }); const cp = G.el("div", "", fr, "Real AWS console, ap-south-1"); G.px(cp, { height: 44, lineHeight: "44px", padding: "0 18px", fontSize: 24, color: "#F2EEF8", background: "#1B1F4B" }); G.T(fr, { o: [0, 1], y: [24, 0] }, A.eb + gap + 1.0, 0.6, "out"); G.highlightBox(fr, { x: 190 * sc, y: 232 * sc, w: 715 * sc, h: 42 * sc }, A.eb + gap + 1.9, 0.6, { pad: 4, out: A.eb + gap + 3.2 }); }
+  show("aws/card_dynamodb", A.ld + gap, 2.5, [f(1775, 515, 1900, 682)]);
+  show("aws/card_stepfunctions", A.sf + gap + 3.4, 2.4, [f(1243, 481, 1484, 543)], true);
+  const sg = G.img("aws/console/sfn_graph");
+  if (sg) { const st0 = A.sf + gap - 0.1, sd = 3.5; const kk = 1.46, VWd = 760, VHd = 797;
+    const holder = G.el("div", "", stage); G.px(holder, { position: "absolute", left: 240, top: 44, width: 1440, height: 790 });
+    const vp = G.el("div", "", holder); G.px(vp, { position: "relative", left: 0, top: 0, width: VWd, height: VHd, borderRadius: 18, overflow: "hidden", background: "#000", boxShadow: "0 50px 100px -30px rgba(0,0,0,0.6)" });
+    const w = G.el("div", "", vp); G.px(w, { position: "absolute", left: -290 * kk, top: -95 * kk, width: sg.w * kk, height: sg.h * kk });
+    const im = G.el("img", "", w); im.src = sg.src; G.px(im, { width: sg.w * kk, height: sg.h * kk, display: "block" });
+    w.style.transformOrigin = ((480 + 150 - 290) * kk) + "px " + ((270 + 120 - 95) * kk) + "px";
+    G.T(w, { s: [1, 1.1] }, st0, sd, "soft");
+    G.highlightBox(w, { x: 480 * kk, y: 268 * kk, w: 300 * kk, h: 240 * kk }, st0 + 0.9, 0.7, { pad: 6, out: st0 + sd - 0.4 });
+    const tx = G.el("div", "", holder, '<div class="label" style="color:rgba(255,248,239,0.7);font-size:26px">Step Functions, real console</div><div class="h-m" style="margin-top:20px;font-size:60px;color:#FFF8EF">ASHA visited, so the alert resolves.</div><div class="body" style="margin-top:26px;color:rgba(255,248,239,0.8)">No reply in time, and it escalates to the ANM.</div>'); G.px(tx, { position: "absolute", left: 830, top: 200, width: 590 });
+    G.T(holder, { o: [0, 1], y: [24, 0] }, st0, 0.5, "out"); G.T(holder, { o: [1, 0] }, st0 + sd - 0.35, 0.35, "inout");
+    G.T(scrim, { o: [0, 1] }, st0, 0.4, "out"); G.cue("pop", st0); }
+  show("aws/card_xray", A.xr + 0.6, 2.7, [f(974, 504, 1193, 723)]);
+  show("aws/card_cloudwatch", A.cw + 0.5, 3.2, [f(250, 760, 610, 802), f(290, 870, 690, 1018)]);
+
+  // Bedrock disclosure panel with the template chip
+  const pn = G.el("div", "panel", stage); const crop = G.el("div", "crop", pn);
+  const ri = G.img("mother-red-result"); const s0 = A.bd + 0.9;
+  if (ri) {
+    const kk = 1.45; const w = G.el("div", "zw", crop); G.px(w, { width: ri.w * kk, height: ri.h * kk, left: -14 * kk, top: -408 * kk });
+    const im = G.el("img", "", w); im.src = ri.src; im.alt = ""; w.style.transform = "none";
+    const hb = G.highlightBox(w, { x: 32 * kk, y: 693 * kk, w: 200 * kk, h: 22 * kk }, s0 + 0.9, 0.7, { pad: 6 });
+  }
+  const tx = G.el("div", "tx", pn, '<div class="label" style="color:#5A6086;font-size:26px">Coaching words today</div><div class="h-m" style="margin-top:18px;font-size:60px">A safety-checked Hindi template</div><div class="body" style="margin-top:28px;color:#5A6086">The colour is always decided by the rules.</div>');
+  G.T(pn, { o: [0, 1], y: [30, 0], s: [0.97, 1] }, s0, 0.6, "out"); G.T(scrim, { o: [0, 1] }, s0 - 0.1, 0.4, "out");
+}});
+</script></body></html>

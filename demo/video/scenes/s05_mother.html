@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>s05 mother</title>
+<link rel="stylesheet" href="shared.css"><script src="shared.js"></script>
+<style>
+  .list { position: absolute; left: 880px; top: 150px; width: 900px; }
+  .it { display: flex; gap: 32px; align-items: flex-start; margin-bottom: 54px; }
+  .it .n { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--line); background: var(--paper); color: var(--muted); font-weight: 700; font-size: 30px; display: flex; align-items: center; justify-content: center; margin-top: 4px; }
+  .it .t { font-size: 54px; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+  .it .s { margin-top: 10px; font-size: 32px; line-height: 1.25; font-weight: 500; color: var(--muted); letter-spacing: -0.005em; }
+  .pad { padding: 4px 0 0; }
+</style></head><body>
+<script>
+G.scene({ id: "s05_mother", dur: 26, theme: "cream", build(stage) {
+  const PX = 300, PY = 56, PW = 392, PH = 800;
+  const first = G.phone(stage, "mother-hi-start", PX, PY, PW, PH, "mother start (Hindi)");
+  const screen = first.screen, SW = PW - 24, k0 = first.k;
+  G.T(first.root, { o: [0, 1], y: [40, 0] }, 0.2, 0.9, "out");
+  const ox = PX + 12, oy = PY + 12;
+  const layers = {}; // key -> {wrap,k}
+  const add = (key, t, label) => { const L = G.addLayer(screen, key, SW, label); layers[key] = L; G.T(L.wrap, { o: [0, 1] }, t, 0.35, "out"); return L; };
+  const hl = (key, name, fb) => { const i = G.img(key); return (i && i.hl && i.hl[name]) || fb; };
+  const pt = (key, L, name, fb) => { const b = hl(key, name, fb); return [ox + (b.x + b.w * 0.5) * L.k, oy + (b.y + b.h * 0.5) * L.k - 6]; };
+  const box = (L, key, name, fb, t, out) => G.highlightBox(L.wrap, G.boxPx(hl(key, name, fb), L.k), t, 0.6, { pad: 6, out });
+
+  const tAt = { s2: G.at("simply says", 5.2, 0.2), s3: G.at("Godi applies", 9.5, 0.1), s4: G.at("The result is RED", 12.5, 0.1) };
+  // right-hand list
+  const items = [["She hears the questions in Hindi", "Voice prompts, big buttons, no typing"], ["She says what she sees", "Feet cold, not feeding well"], ["Fixed WHO newborn rules", "Not a guess from a language model"], ["RED, with the reasons", "And how sure Godi is"]];
+  const L = G.el("div", "list", stage);
+  const times = [0.6, tAt.s2, tAt.s3, tAt.s4];
+  items.forEach((it, i) => {
+    const row = G.el("div", "it", L, '<div class="n num">' + (i + 1) + '</div><div class="pad"><div class="t">' + it[0] + '</div><div class="s">' + it[1] + "</div></div>");
+    const n = row.querySelector(".n"), t = row.querySelector(".t"), s = row.querySelector(".s");
+    G.T(row, { o: [0, 1], x: [30, 0] }, 0.5 + i * 0.12, 0.6, "out");
+    G.T(t, { o: [0.28, 1] }, times[i], 0.45, "out"); G.T(s, { o: [0.0, 1] }, times[i] + 0.1, 0.45, "out");
+    G.T(n, { bg: ["#FFFFFF", "#F28C28"], bd: ["#E6DFD3", "#F28C28"], col: ["#5A6086", "#1D2140"] }, times[i], 0.4, "out");
+    if (i < 3) { G.T(t, { o: [1, 0.3] }, times[i + 1], 0.45, "out"); G.T(s, { o: [1, 0] }, times[i + 1], 0.3, "out"); G.T(n, { bg: ["#F28C28", "#FFE9CF"], bd: ["#F28C28", "#F28C28"] }, times[i + 1], 0.4, "out"); }
+  });
+  G.cue("pop", times[1]); G.cue("pop", times[2]);
+
+  // cursor + taps
+  const cur = G.cursor(stage, ox + 300, oy + 640, 1.2);
+  const fbs = { listen: { x: 14, y: 272, w: 362, h: 78 } };
+  let p = pt("mother-hi-start", first, "listen_button", { x: 14, y: 272, w: 362, h: 78 });
+  const tapListen = G.cursorTo(cur, p[0], p[1], 1.5, 0.8, { click: true });
+  const b0 = box(first, "mother-hi-start", "listen_button", fbs.listen, tapListen - 0.1, tapListen + 0.9);
+  const q1 = add("mother-02-q1", tapListen + 0.5, "question 1");
+  p = pt("mother-02-q1", q1, "option_cold", { x: 199, y: 282, w: 162, h: 140 });
+  const tapCold = G.cursorTo(cur, p[0], p[1], Math.max(tapListen + 1.2, tAt.s2 - 0.9), 0.9, { click: true });
+  const q1c = add("mother-03-q1-cold", tapCold + 0.12, "q1 cold");
+  const q2 = add("mother-04-q2", tapCold + 1.15, "question 2");
+  p = pt("mother-04-q2", q2, "option_poor", { x: 199, y: 257, w: 162, h: 156 });
+  const tapPoor = G.cursorTo(cur, p[0], p[1], tapCold + 1.5, 0.8, { click: true });
+  add("mother-05-q2-poor", tapPoor + 0.12, "q2 poor");
+  const q3 = add("mother-06-q3", tapPoor + 1.1, "question 3");
+  p = pt("mother-06-q3", q3, "option_yes", { x: 199, y: 258, w: 162, h: 140 });
+  const tapYes = G.cursorTo(cur, p[0], p[1], tapPoor + 1.4, 0.8, { click: true });
+  add("mother-07-q3-yes", tapYes + 0.12, "q3 yes");
+  const rdy = add("mother-08-ready-to-send", tapYes + 1.1, "ready to send");
+  p = pt("mother-08-ready-to-send", rdy, "send_button", { x: 14, y: 623, w: 362, h: 74 });
+  const tapSend = G.cursorTo(cur, p[0], p[1], Math.max(tapYes + 1.5, tAt.s4 - 1.2), 0.8, { click: true });
+  const bsend = box(rdy, "mother-08-ready-to-send", "send_button", { x: 14, y: 623, w: 362, h: 74 }, tapSend - 0.9, tapSend + 0.2);
+  G.T(cur, { o: [1, 0] }, tapSend + 0.35, 0.3, "out");
+  const red = add("mother-red-result", Math.max(tapSend + 0.5, tAt.s4 - 0.1), "RED result");
+  G.cue("alert", Math.max(tapSend + 0.5, tAt.s4 - 0.1));
+  // why panel
+  const tw = Math.max(tapSend + 0.5, tAt.s4) + 2.2;
+  const why = add("mother-red-why-1", tw, "why this result");
+  box(why, "mother-red-why-1", "conf", { x: 32, y: 56, w: 232, h: 30 }, tw + 0.6);
+  G.zoomTo(why.wrap, { x: 14, y: 8, w: 362, h: 190 }, 1.5, tw + 0.9, 1.1, { py: 190 });
+}});
+</script></body></html>

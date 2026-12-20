@@ -1,0 +1,42 @@
+[
+  {
+    "scene": "s01_cold_open",
+    "start_s": 0.0
+  },
+  {
+    "scene": "s02_problem",
+    "start_s": 11.232
+  },
+  {
+    "scene": "s03_logo",
+    "start_s": 25.968
+  },
+  {
+    "scene": "s04_how",
+    "start_s": 33.672
+  },
+  {
+    "scene": "s05_mother",
+    "start_s": 51.6
+  },
+  {
+    "scene": "s06_asha",
+    "start_s": 70.368
+  },
+  {
+    "scene": "s07_aws",
+    "start_s": 89.928
+  },
+  {
+    "scene": "s08_trust",
+    "start_s": 127.872
+  },
+  {
+    "scene": "s09_impact",
+    "start_s": 151.344
+  },
+  {
+    "scene": "s10_close",
+    "start_s": 168.576
+  }
+]
