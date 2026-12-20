@@ -47,3 +47,12 @@
 - Left (in order): re-seed (POST /admin/seed) right before recording; record and upload the video (YouTube, unlisted ok, opens signed-out);
   replace VIDEO_LINK_TBD in README and captions end card; commit, push, make repo public, watch CI; fill the form at
   https://www.wemakedevs.org/aws/winter/submit; SheerID verification if not done. All uncommitted until Abhishek asks.
+
+## Status (2026-12-20, 18:35 IST): trust layer + EN/HI live
+- Deployed: backend trust layer (confidence on voice answers, "why" on triage and the ASHA list, coaching safety check,
+  /quality endpoint 8/8 evals) and frontend trust UI + English/Hindi toggle (Amplify).
+- Verified 18:30: backend 511 pytest green, check:mock 32/32, frontend build OK; live /quality shows 8/8,
+  toggle switches the interface both ways, ASHA page loads live forecast (122 forecasts, 3 models).
+- Known gap: Trust page body text stays English in Hindi mode.
+- All of this is still uncommitted (34 modified files plus new docs, tests, evals). Commit and push when Abhishek asks.
+- Reviewer fixes deployed 18:45 (see AUDIT_LOG). Left: re-seed; record and upload video; replace VIDEO_LINK_TBD; make repo public; submit form.

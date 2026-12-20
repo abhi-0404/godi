@@ -188,6 +188,17 @@ Keep secrets (bot token, admin key, AWS keys) in a gitignored `.env` or your loc
 
 Claude Code (Anthropic), used as a coding assistant. At run time, Amazon Bedrock (Nova 2 Lite) is the only model Godi calls, and only to phrase Hindi coaching; it is currently blocked on our account (see above). Decisions about the product, the safety rules and what to claim were made by the author.
 
+## Engineering docs
+
+- [docs/PRFAQ.md](docs/PRFAQ.md): Working Backwards press release, with 6 external and 6 internal FAQs.
+- [docs/COE.md](docs/COE.md): two Correction of Error write-ups (Bedrock "Operation not allowed", Amplify 404 from backslash zip paths).
+- [docs/RUNBOOK.md](docs/RUNBOOK.md): runbooks (seed, deploy, rollback, key rotation) and playbooks for the alarms, Telegram, Bedrock and a stuck Step Functions run.
+- [docs/ORR.md](docs/ORR.md): operational readiness checklist with honest yes, partial and no answers, plus the 8 Responsible AI dimensions.
+- [docs/ADR.md](docs/ADR.md): five architecture decision records (rules decide, Step Functions escalation, single-table DynamoDB, Telegram, the 12C threshold).
+- [docs/WELL_ARCHITECTED.md](docs/WELL_ARCHITECTED.md): review against the six pillars plus the Serverless and Generative AI lenses, with ranked fixes.
+- [docs/AMAZON_BAR.md](docs/AMAZON_BAR.md): what an Amazon or AWS reviewer looks for, and where Godi stands against it.
+- [SECURITY.md](SECURITY.md): how to report a vulnerability, scope, and the fictional-data note.
+
 ## Limitations and not a medical device
 
 - **Not a medical device.** Godi does not diagnose. It follows published IMNCI danger signs, says "no danger sign found" rather than "your baby is fine", always points to the ASHA and 108, and hands every RED to a human. The screen says it is not a doctor's advice. A real pilot would need a regulatory review first.
