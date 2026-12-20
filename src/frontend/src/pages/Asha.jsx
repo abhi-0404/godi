@@ -3,10 +3,27 @@ import { api, MOCK, resetDemo } from "../api.js";
 import { usePolling, useNow } from "../hooks.js";
 import MapView, { MARKER_COLORS } from "../components/MapView.jsx";
 import Confidence from "../components/Confidence.jsx";
+import { B, Gloss, Term, useLang } from "../lang.jsx";
+import { reasonEn } from "../i18n.js";
 
 const BAND_HI = { high: "ज़्यादा जोखिम", medium: "मध्यम", low: "कम" };
 const BAND_EN = { high: "High", medium: "Medium", low: "Low" };
 const STATUS_HI = { GREEN: "हरा", YELLOW: "पीला", RED: "लाल" };
+
+// A reason line: Hindi in hi mode; English with the Hindi small underneath in en mode.
+function Reason({ hi }) {
+  const { en } = useLang();
+  const e = reasonEn(hi);
+  if (en && e) {
+    return (
+      <>
+        {e}
+        <small className="hi-sub" lang="hi">{hi}</small>
+      </>
+    );
+  }
+  return <span lang="hi">{hi}</span>;
+}
 
 function statusOf(row) {
   const ls = row.latest_status;
@@ -14,9 +31,15 @@ function statusOf(row) {
   return typeof ls === "string" ? ls : ls.status || null;
 }
 
-export function ago(iso, now) {
+export function ago(iso, now, en = false) {
   const s = Math.max(0, Math.floor((now - Date.parse(iso)) / 1000));
   if (Number.isNaN(s)) return "";
+  if (en) {
+    if (s < 60) return `${s} s ago`;
+    const mm = Math.floor(s / 60);
+    if (mm < 60) return `${mm} min ${String(s % 60).padStart(2, "0")} s ago`;
+    return `${Math.floor(mm / 60)} h ${mm % 60} min ago`;
+  }
   if (s < 60) return `${s} सेकंड पहले`;
   const m = Math.floor(s / 60);
   if (m < 60) return `${m} मिनट ${String(s % 60).padStart(2, "0")} सेकंड पहले`;
@@ -24,6 +47,7 @@ export function ago(iso, now) {
 }
 
 function AlertCard({ alert, row, now, onVisit, busy }) {
+  const { en, tx } = useLang();
   const escalated = alert.status === "escalated";
   const name = alert.baby_name || (row && row.name) || alert.baby_id;
   const mother = alert.mother_name || (row && row.mother_name);
@@ -33,19 +57,30 @@ function AlertCard({ alert, row, now, onVisit, busy }) {
       <div className="alert-top">
         <span className="pulse-dot" aria-hidden="true" />
         <strong>{name}</strong>
-        {mother && <span className="muted">माँ: {mother}</span>}
-        <span className="alert-time">{ago(alert.started_at, now)}</span>
+        {mother && <span className="muted">{tx("माँ", "Mother")}: {mother}</span>}
+        <span className="alert-time">{ago(alert.started_at, now, en)}</span>
       </div>
       <p className="alert-line">
-        लाल अलर्ट: {reasons.length ? reasons.slice(0, 2).join(", ") : "खतरे के संकेत"}
+        {en ? "RED alert: " : "लाल अलर्ट: "}
+        {reasons.length
+          ? reasons.slice(0, 2).map((r) => (en ? reasonEn(r) || r : r)).join(", ")
+          : tx("खतरे के संकेत", "danger signs")}
       </p>
-      {escalated && <p className="alert-esc">समय पर जवाब नहीं मिला: ANM (कविता) को भेजा गया <small>Escalated to ANM</small></p>}
+      {escalated && (
+        <p className="alert-esc">
+          {en ? (
+            <>No reply in time: sent to the <Term k="anm">ANM</Term> (Kavita) <small lang="hi">समय पर जवाब नहीं मिला: ANM (कविता) को भेजा गया</small></>
+          ) : (
+            <>समय पर जवाब नहीं मिला: <Term k="anm">ANM</Term> (कविता) को भेजा गया <small>Escalated to ANM</small></>
+          )}
+        </p>
+      )}
       <div className="alert-actions">
         <button type="button" className="btn good" disabled={busy} onClick={() => onVisit(alert.baby_id, "warm")}>
-          देखा, बच्चा गर्म है <small>Visited, warm</small>
+          <B hi="देखा, बच्चा गर्म है" en="Visited, baby is warm" />
         </button>
         <button type="button" className="btn outline" disabled={busy} onClick={() => onVisit(alert.baby_id, "referred")}>
-          रेफर किया <small>Referred</small>
+          <B hi="रेफर किया" en="Referred" />
         </button>
       </div>
     </article>
@@ -53,6 +88,7 @@ function AlertCard({ alert, row, now, onVisit, busy }) {
 }
 
 function BabyCard({ row, selected, flash, onSelect, onVisit, busy, hasAlert }) {
+  const { en, tx } = useLang();
   const st = statusOf(row);
   const done = row.state === "visited" || row.state === "referred";
   const cls = ["baby-card", row.band, done ? "done" : "", flash ? "flash" : "", selected ? "selected" : "", hasAlert ? "has-alert" : ""]
@@ -64,30 +100,55 @@ function BabyCard({ row, selected, flash, onSelect, onVisit, busy, hasAlert }) {
         <div>
           <h3>{row.name}</h3>
           <p className="muted">
-            माँ: {row.mother_name} · {row.age_days} दिन · {(row.birth_weight_g / 1000).toFixed(2).replace(/0$/, "")} kg
+            {tx("माँ", "Mother")}: {row.mother_name} · {en ? `${row.age_days} days` : `${row.age_days} दिन`} · {(row.birth_weight_g / 1000).toFixed(2).replace(/0$/, "")} kg
           </p>
         </div>
         <span className={`band-pill ${row.band}`}>
-          {BAND_HI[row.band]} <small>{BAND_EN[row.band]}</small>
+          {en ? <>{BAND_EN[row.band]} risk <small lang="hi">{BAND_HI[row.band]}</small></> : <>{BAND_HI[row.band]} <small>{BAND_EN[row.band]}</small></>}
         </span>
       </div>
 
       <div className="chips">
-        {row.preterm && <span className="chip warn">समय से पहले जन्म</span>}
-        {row.house_type === "kachha" && <span className="chip warn">कच्चा घर</span>}
+        {row.preterm && <span className="chip warn">{tx("समय से पहले जन्म", "Born early (preterm)")}</span>}
+        {row.house_type === "kachha" && (
+          <span className="chip warn">{en ? <><Term k="kachha">Kachha</Term> house</> : "कच्चा घर"}</span>
+        )}
         {st ? (
-          <span className={`chip st-${st.toLowerCase()}`}>आखिरी जांच: {STATUS_HI[st]}</span>
+          <span className={`chip st-${st.toLowerCase()}`}>{en ? `Last check: ${st}` : `आखिरी जांच: ${STATUS_HI[st]}`}</span>
         ) : (
-          <span className="chip">आज जांच नहीं हुई</span>
+          <span className="chip">{tx("आज जांच नहीं हुई", "Not checked today")}</span>
         )}
         {done && (
           <span className="chip st-green">
-            {row.state === "referred" ? "रेफर किया गया" : "देखा, बच्चा गर्म"}
+            {row.state === "referred" ? tx("रेफर किया गया", "Referred") : tx("देखा, बच्चा गर्म", "Visited, baby warm")}
           </span>
         )}
       </div>
 
-      <div className="score" role="img" aria-label={`जोखिम स्कोर ${row.score} में से 100`}>
+      {Array.isArray(row.why) && row.why.length > 0 && (
+        <div className="why-first" aria-label={tx("पहले क्यों (Why first)", "Why first")}>
+          <span className="wf-lead">{en ? "Why first" : <>पहले क्यों <small>Why first</small></>}</span>
+          <ul>
+            {row.why.slice(0, 3).map((w) => (
+              <li key={w.factor} className="wf-chip" title={typeof w.weight === "number" ? `${Math.round(w.weight * 100)}% of the risk score` : undefined}>
+                {en ? (
+                  <>
+                    <span className="wf-hi">{w.label_en || w.label_hi}</span>
+                    {w.label_hi && w.label_en && <small lang="hi">{w.label_hi}</small>}
+                  </>
+                ) : (
+                  <>
+                    <span className="wf-hi">{w.label_hi || w.label_en}</span>
+                    {w.label_hi && w.label_en && <small>{w.label_en}</small>}
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="score" role="img" aria-label={tx(`जोखिम स्कोर ${row.score} में से 100`, `Risk score ${row.score} out of 100`)}>
         <div className="score-bar">
           <span style={{ width: `${row.score}%` }} />
         </div>
@@ -97,7 +158,7 @@ function BabyCard({ row, selected, flash, onSelect, onVisit, busy, hasAlert }) {
       {row.reasons_hi && row.reasons_hi.length > 0 && (
         <ul className="bc-reasons">
           {row.reasons_hi.map((r) => (
-            <li key={r}>{r}</li>
+            <li key={r}><Reason hi={r} /></li>
           ))}
         </ul>
       )}
@@ -112,7 +173,7 @@ function BabyCard({ row, selected, flash, onSelect, onVisit, busy, hasAlert }) {
             onVisit(row.baby_id, "warm");
           }}
         >
-          देखा, बच्चा गर्म है <small>Visited, warm</small>
+          <B hi="देखा, बच्चा गर्म है" en="Visited, baby is warm" />
         </button>
         <button
           type="button"
@@ -123,7 +184,7 @@ function BabyCard({ row, selected, flash, onSelect, onVisit, busy, hasAlert }) {
             onVisit(row.baby_id, "referred");
           }}
         >
-          रेफर किया <small>Referred</small>
+          <B hi="रेफर किया" en="Referred" />
         </button>
       </div>
     </article>
@@ -140,10 +201,11 @@ export default function Asha() {
     []
   );
   const now = useNow(1000);
+  const { en, tx } = useLang();
   const [selected, setSelected] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [sweeping, setSweeping] = useState(false);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState(null); // {hi, en}
   const [flash, setFlash] = useState({});
   const seenAlerts = useRef(null);
 
@@ -167,7 +229,8 @@ export default function Asha() {
       const fresh = openAlerts.filter((a) => !seenAlerts.current.split(",").includes(a.alert_id || a.id));
       if (fresh.length) {
         const b = byId[fresh[0].baby_id];
-        say(`नया लाल अलर्ट: ${(b && b.name) || fresh[0].baby_id}`);
+        const nm = (b && b.name) || fresh[0].baby_id;
+        say({ hi: `नया लाल अलर्ट: ${nm}`, en: `New RED alert: ${nm}` });
       }
     }
     seenAlerts.current = ids;
@@ -176,7 +239,7 @@ export default function Asha() {
 
   function say(msg) {
     setToast(msg);
-    setTimeout(() => setToast(""), 4000);
+    setTimeout(() => setToast(null), 4000);
   }
 
   async function visit(babyId, outcome) {
@@ -194,10 +257,10 @@ export default function Asha() {
       );
       setFlash((f) => ({ ...f, [babyId]: true }));
       setTimeout(() => setFlash((f) => ({ ...f, [babyId]: false })), 1600);
-      say(outcome === "referred" ? "रेफर दर्ज हुआ" : "दर्ज हुआ: बच्चा गर्म है");
+      say(outcome === "referred" ? { hi: "रेफर दर्ज हुआ", en: "Referral recorded" } : { hi: "दर्ज हुआ: बच्चा गर्म है", en: "Recorded: baby is warm" });
       refresh();
     } catch (e) {
-      say("दर्ज नहीं हुआ, दोबारा कोशिश कीजिए");
+      say({ hi: "दर्ज नहीं हुआ, दोबारा कोशिश कीजिए", en: "Could not record it, please try again" });
     } finally {
       setBusyId(null);
     }
@@ -208,9 +271,9 @@ export default function Asha() {
     try {
       const t = await api.sweep();
       setData((d) => ({ tonight: t, alerts: d ? d.alerts : [] }));
-      say("शाम 6 बजे की जांच पूरी हुई: सूची अपडेट हो गई");
+      say({ hi: "शाम 6 बजे की जांच पूरी हुई: सूची अपडेट हो गई", en: "6 PM sweep done: the list is updated" });
     } catch (e) {
-      say("जांच नहीं चल पाई");
+      say({ hi: "जांच नहीं चल पाई", en: "The sweep could not run" });
     } finally {
       setSweeping(false);
     }
@@ -243,27 +306,30 @@ export default function Asha() {
       <section className="banner">
         <div className="banner-main">
           <div>
-            <p className="eyebrow">रामपुर (डेमो), बहराइच</p>
-            <h1>आज रात की सूची <small>Tonight's list</small></h1>
+            <p className="eyebrow">
+              {en ? <><Term k="asha">ASHA</Term> view · Rampur (demo), <Term k="district">Bahraich</Term></> : <>रामपुर (डेमो), <Term k="district">बहराइच</Term></>}
+            </p>
+            <h1><B hi="आज रात की सूची" en="Tonight's list" hiSub /></h1>
+            <Gloss k="asha" />
           </div>
           <div className="banner-temp">
             <span className="deg">{min !== null && min !== undefined ? `${Number(min).toFixed(0)}°C` : "--"}</span>
-            <small>आज रात का<br />न्यूनतम</small>
-            {tonight && tonight.cold_night && <span className="badge cold-wave">ठंडी रात <small>Cold night</small></span>}
+            <small>{en ? "Tonight's low" : <>आज रात का<br />न्यूनतम</>}</small>
+            {tonight && tonight.cold_night && <span className="badge cold-wave">{en ? "Cold night" : <>ठंडी रात <small>Cold night</small></>}</span>}
           </div>
         </div>
         {tonight && tonight.confidence && <Confidence confidence={tonight.confidence} />}
         <div className="banner-row">
-          <div className="counts" role="list" aria-label="जोखिम की गिनती">
-            <span className="count high" role="listitem"><b>{counts.high || 0}</b> ज़्यादा <small>High</small></span>
-            <span className="count medium" role="listitem"><b>{counts.medium || 0}</b> मध्यम <small>Medium</small></span>
-            <span className="count low" role="listitem"><b>{counts.low || 0}</b> कम <small>Low</small></span>
-            <span className="count seen" role="listitem"><b>{visitedCount}</b> देखे गए <small>Visited</small></span>
+          <div className="counts" role="list" aria-label={tx("जोखिम की गिनती", "Risk counts")}>
+            <span className="count high" role="listitem"><b>{counts.high || 0}</b> <B hi="ज़्यादा" en="High" /></span>
+            <span className="count medium" role="listitem"><b>{counts.medium || 0}</b> <B hi="मध्यम" en="Medium" /></span>
+            <span className="count low" role="listitem"><b>{counts.low || 0}</b> <B hi="कम" en="Low" /></span>
+            <span className="count seen" role="listitem"><b>{visitedCount}</b> <B hi="देखे गए" en="Visited" /></span>
           </div>
           <div className="banner-actions">
             <button type="button" className="btn primary" onClick={runSweep} disabled={sweeping}>
-              {sweeping ? "जांच चल रही है..." : "शाम 6 बजे की जांच चलाएँ"}
-              <small>Run 6 PM sweep</small>
+              {en ? (sweeping ? "Running the sweep..." : "Run the 6 PM sweep") : sweeping ? "जांच चल रही है..." : "शाम 6 बजे की जांच चलाएँ"}
+              <small lang={en ? "hi" : undefined}>{en ? "शाम 6 बजे की जांच चलाएँ" : "Run 6 PM sweep"}</small>
             </button>
             {MOCK && (
               <button
@@ -274,22 +340,27 @@ export default function Asha() {
                   refresh();
                 }}
               >
-                डेमो रीसेट <small>Reset demo</small>
+                <B hi="डेमो रीसेट" en="Reset demo" />
               </button>
             )}
           </div>
         </div>
       </section>
 
-      {error && !data && <p className="error" role="alert">सूची नहीं मिली: {String(error.message || error)}</p>}
+      {error && !data && (
+        <p className="error" role="alert">
+          {tx("सूची नहीं मिली", "Could not load the list")}: {String(error.message || error)}{" "}
+          <button type="button" className="btn tiny" onClick={refresh}><B hi="दोबारा कोशिश" en="Try again" /></button>
+        </p>
+      )}
 
-      <section className="alerts" aria-live="polite" aria-label="खुले अलर्ट (Open alerts)">
+      <section className="alerts" aria-live="polite" aria-label={tx("खुले अलर्ट (Open alerts)", "Open alerts")}>
         <h2>
-          खुले अलर्ट <small>Open alerts</small>
-          <span className="live"><span className="live-dot" /> लाइव</span>
+          <B hi="खुले अलर्ट" en="Open alerts" />
+          <span className="live"><span className="live-dot" /> {tx("लाइव", "Live")}</span>
         </h2>
         {openAlerts.length === 0 ? (
-          <p className="empty">अभी कोई लाल अलर्ट नहीं है। नया अलर्ट आते ही यहाँ दिखेगा।</p>
+          <p className="empty">{tx("अभी कोई लाल अलर्ट नहीं है। नया अलर्ट आते ही यहाँ दिखेगा।", "No RED alert right now. A new one will appear here the moment it arrives.")}</p>
         ) : (
           <div className="alert-list">
             {openAlerts.map((a) => (
@@ -311,15 +382,15 @@ export default function Asha() {
           <div className="map-box">
             <MapView markers={markers} selectedId={selected} onSelect={select} />
           </div>
-          <ul className="legend" aria-label="नक्शे के रंग">
-            <li><i style={{ background: MARKER_COLORS.high }} /> ज़्यादा</li>
-            <li><i style={{ background: MARKER_COLORS.medium }} /> मध्यम</li>
-            <li><i style={{ background: MARKER_COLORS.low }} /> कम / देखा गया</li>
-            <li><i className="pulse-legend" /> खुला लाल अलर्ट</li>
+          <ul className="legend" aria-label={tx("नक्शे के रंग", "Map colours")}>
+            <li><i style={{ background: MARKER_COLORS.high }} /> {tx("ज़्यादा", "High risk")}</li>
+            <li><i style={{ background: MARKER_COLORS.medium }} /> {tx("मध्यम", "Medium")}</li>
+            <li><i style={{ background: MARKER_COLORS.low }} /> {tx("कम / देखा गया", "Low / visited")}</li>
+            <li><i className="pulse-legend" /> {tx("खुला लाल अलर्ट", "Open RED alert")}</li>
           </ul>
         </div>
         <div className="list-col">
-          {loading && !data && <p className="empty">सूची आ रही है...</p>}
+          {loading && !data && <p className="empty">{tx("सूची आ रही है...", "Loading the list...")}</p>}
           {rows.map((r) => (
             <BabyCard
               key={r.baby_id}
@@ -335,7 +406,7 @@ export default function Asha() {
         </div>
       </div>
 
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {toast && <div className="toast" role="status">{tx(toast.hi, toast.en)}</div>}
     </div>
   );
 }

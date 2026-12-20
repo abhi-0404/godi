@@ -2,7 +2,7 @@
 // State lives in localStorage so a mother's check-in in one tab shows up live in the ASHA tab.
 
 import {
-  buildBabies, triage, rank, isColdNight, addDays, fabricatedMin, mockEnsemble, buildDistrict, HISTORY_NIGHTS,
+  buildBabies, triage, rank, explainCheckin, coachingCheck, applyVoiceCaution, buildQuality, isColdNight, addDays, fabricatedMin, mockEnsemble, buildDistrict, HISTORY_NIGHTS,
   HIGH, RED, YELLOW, GREEN,
 } from "./logic.js";
 
@@ -205,14 +205,18 @@ export const mockApi = {
     const s = load();
     const baby = s.babies.find((x) => x.id === body.baby_id);
     if (!baby) throw new Error("baby not found");
-    const t = triage({ feet: body.feet, feeding: body.feeding, lethargic: body.lethargic, temp_c: body.temp_c });
+    const voiceConf = body.voice_confidence || {};
+    const used = applyVoiceCaution(body, voiceConf);
+    const t = triage({ feet: used.feet, feeding: used.feeding, lethargic: used.lethargic, temp_c: used.temp_c });
     const out = {
       status: t.status,
       reasons_hi: t.reasons_hi,
       coaching_hi: coaching(t.status, t.reasons),
       coaching_source: "template",
       audio_url: null,
+      explanation: explainCheckin(body, t, voiceConf),
     };
+    out.coaching_check = coachingCheck(t.status, out.coaching_hi, null);
     s.checkins.push({
       baby_id: baby.id,
       ts: new Date().toISOString(),
@@ -271,6 +275,8 @@ export const mockApi = {
       status: "COMPLETED",
       transcript: "बच्चे के पैर ठंडे हैं और वो दूध नहीं पी रहा",
       answers: { feet: "cold", feeding: "poor", lethargic: null, temp_c: null },
+      // Per-field parser confidence (offline demo: feeding is unsure, so the "please confirm" step shows).
+      confidence: { feet: 0.93, feeding: 0.62 },
       simulated: true,
     };
   },
@@ -311,6 +317,13 @@ export const mockApi = {
       localDay
     );
     return { ...out, simulated_history: true };
+  },
+
+  async quality() {
+    await sleep();
+    const s = load();
+    const today = s.checkins.filter((c) => localDay(c.ts) === s.date);
+    return buildQuality({ checkins: today.length, red: today.filter((c) => c.status === RED).length });
   },
 
   async replay({ start, end }) {

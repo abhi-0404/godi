@@ -1,17 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, MOCK } from "../api.js";
 import MapView, { MARKER_COLORS } from "../components/MapView.jsx";
+import { B, useLang } from "../lang.jsx";
 
 const MONTHS = ["जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुला", "अग", "सित", "अक्टू", "नव", "दिस"];
 
-function fmt(iso) {
+const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function fmt(iso, en = false) {
   const [, m, d] = iso.split("-").map(Number);
-  return `${d} ${MONTHS[m - 1]}`;
+  return `${d} ${(en ? MONTHS_EN : MONTHS)[m - 1]}`;
 }
 
 const highCount = (n) => (n.high ? n.high.length : n.red || 0);
 
 export default function Replay() {
+  const { en, tx } = useLang();
   const [start, setStart] = useState("2024-01-01");
   const [end, setEnd] = useState("2024-01-20");
   const [nights, setNights] = useState(null);
@@ -20,12 +24,12 @@ export default function Replay() {
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null); // {hi, en}
   const timer = useRef(null);
 
   async function run() {
     setLoading(true);
-    setError("");
+    setError(null);
     setPlaying(false);
     try {
       const r = await api.replay(start, end);
@@ -33,7 +37,8 @@ export default function Replay() {
       setSimulated(!!r.simulated);
       setIdx(0);
     } catch (e) {
-      setError("रीप्ले नहीं चल पाया: " + String(e.message || e));
+      const why = String(e.message || e);
+      setError({ hi: "रीप्ले नहीं चल पाया: " + why, en: "The replay could not run: " + why });
     } finally {
       setLoading(false);
     }
@@ -99,8 +104,8 @@ export default function Replay() {
       <section className="banner">
         <div className="banner-main">
           <div>
-            <p className="eyebrow">पिछली सर्दी फिर से <small>Replay last winter</small></p>
-            <h1>अगर गोदी तब होता... <small>If Godi had been there</small></h1>
+            <p className="eyebrow"><B hi="पिछली सर्दी फिर से" en="Replay last winter" hiSub /></p>
+            <h1><B hi="अगर गोदी तब होता..." en="If Godi had been there..." hiSub /></h1>
           </div>
         </div>
         <form
@@ -111,53 +116,80 @@ export default function Replay() {
           }}
         >
           <label>
-            शुरू <small>From</small>
+            <B hi="शुरू" en="From" />
             <input type="date" value={start} max={end} onChange={(e) => setStart(e.target.value)} />
           </label>
           <label>
-            अंत <small>To</small>
+            <B hi="अंत" en="To" />
             <input type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
           </label>
           <button type="submit" className="btn primary" disabled={loading}>
-            {loading ? "चल रहा है..." : "रीप्ले चलाइए"}
-            <small>Run replay</small>
+            {en ? (loading ? "Running..." : "Run replay") : loading ? "चल रहा है..." : "रीप्ले चलाइए"}
+            <small lang={en ? "hi" : undefined}>{en ? "रीप्ले चलाइए" : "Run replay"}</small>
           </button>
         </form>
       </section>
 
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {tx(error.hi, error.en)}{" "}
+          <button type="button" className="btn tiny" onClick={run}><B hi="दोबारा कोशिश" en="Try again" /></button>
+        </p>
+      )}
 
       {stats && (
         <section className="headline" aria-live="polite">
-          <p className="big">
-            गोदी इस गाँव में <b>{stats.flagged}</b> रातों को ज़्यादा जोखिम वाले बच्चों की चेतावनी देता
-          </p>
-          <p className="eng">
-            Godi would have flagged <b>{stats.flagged}</b> high-risk night{stats.flagged === 1 ? "" : "s"} for this village
-            ({stats.cold} cold nights, {fmt(nights[0].date)} to {fmt(nights[nights.length - 1].date)})
-          </p>
+          {en ? (
+            <>
+              <p className="big">
+                Godi would have flagged <b>{stats.flagged}</b> high-risk night{stats.flagged === 1 ? "" : "s"} for this village
+              </p>
+              <p className="eng">
+                {stats.cold} cold nights between {fmt(nights[0].date, true)} and {fmt(nights[nights.length - 1].date, true)}
+                <span lang="hi"> · गोदी इस गाँव में {stats.flagged} रातों को चेतावनी देता</span>
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="big">
+                गोदी इस गाँव में <b>{stats.flagged}</b> रातों को ज़्यादा जोखिम वाले बच्चों की चेतावनी देता
+              </p>
+              <p className="eng">
+                Godi would have flagged <b>{stats.flagged}</b> high-risk night{stats.flagged === 1 ? "" : "s"} for this village
+                ({stats.cold} cold nights, {fmt(nights[0].date)} to {fmt(nights[nights.length - 1].date)})
+              </p>
+            </>
+          )}
           {(simulated || MOCK) && (
             <p className="sim">
-              {MOCK ? "MOCK: तापमान बनावटी हैं (demo)।" : "सिम्युलेटेड डेटा।"} <small>Temperatures are fabricated in mock mode.</small>
+              {en ? (
+                <>{MOCK ? "MOCK: temperatures are fabricated (demo)." : "Simulated data."} <small>Temperatures are fabricated in mock mode.</small></>
+              ) : (
+                <>{MOCK ? "MOCK: तापमान बनावटी हैं (demo)।" : "सिम्युलेटेड डेटा।"} <small>Temperatures are fabricated in mock mode.</small></>
+              )}
             </p>
           )}
         </section>
       )}
 
       {nights && nights.length > 0 && (
-        <section className="timeline" aria-label="रात-दर-रात न्यूनतम तापमान (Night by night minimum temperature)">
+        <section className="timeline" aria-label={tx("रात-दर-रात न्यूनतम तापमान (Night by night minimum temperature)", "Night by night minimum temperature")}>
           <div className="timeline-head">
             <button type="button" className={`btn play${playing ? " on" : ""}`} onClick={togglePlay} aria-pressed={playing}>
-              {playing ? "रोकिए" : "चलाइए"}
-              <small>{playing ? "Pause" : "Play nights"}</small>
+              {en ? (playing ? "Pause" : "Play nights") : playing ? "रोकिए" : "चलाइए"}
+              <small lang={en ? "hi" : undefined}>{en ? (playing ? "रोकिए" : "चलाइए") : playing ? "Pause" : "Play nights"}</small>
             </button>
             {night && (
               <div className="night-detail" role="status">
-                <b>{fmt(night.date)}</b>
+                <b>{fmt(night.date, en)}</b>
                 <span className={night.cold_night ? "cold-t" : ""}>{Number(night.min_c).toFixed(1)}°C</span>
-                {night.cold_night && <span className="badge cold-wave">ठंडी रात</span>}
+                {night.cold_night && <span className="badge cold-wave">{tx("ठंडी रात", "Cold night")}</span>}
                 <span className={`hi-count${highCount(night) ? " on" : ""}`}>
-                  {highCount(night)} बच्चे ज़्यादा जोखिम में <small>high-risk</small>
+                  {en ? (
+                    <>{highCount(night)} {highCount(night) === 1 ? "baby" : "babies"} at high risk</>
+                  ) : (
+                    <>{highCount(night)} बच्चे ज़्यादा जोखिम में <small>high-risk</small></>
+                  )}
                 </span>
               </div>
             )}
@@ -175,7 +207,11 @@ export default function Replay() {
                     setPlaying(false);
                     setIdx(i);
                   }}
-                  aria-label={`${fmt(n.date)}: ${Number(n.min_c).toFixed(1)} डिग्री, ${highCount(n)} बच्चे ज़्यादा जोखिम में`}
+                  aria-label={
+                    en
+                      ? `${fmt(n.date, true)}: ${Number(n.min_c).toFixed(1)} degrees, ${highCount(n)} babies at high risk`
+                      : `${fmt(n.date)}: ${Number(n.min_c).toFixed(1)} डिग्री, ${highCount(n)} बच्चे ज़्यादा जोखिम में`
+                  }
                   aria-current={i === idx ? "true" : undefined}
                 >
                   <span className="bar-hi">{highCount(n) > 0 ? highCount(n) : ""}</span>
@@ -187,9 +223,9 @@ export default function Replay() {
             })}
           </div>
           <ul className="legend">
-            <li><i style={{ background: "#2f6fd0" }} /> ठंडी रात (10°C या कम)</li>
-            <li><i style={{ background: "#e8b27a" }} /> सामान्य रात</li>
-            <li><i style={{ background: MARKER_COLORS.high, borderRadius: "50%" }} /> ऊपर की संख्या: ज़्यादा जोखिम वाले बच्चे</li>
+            <li><i style={{ background: "#2f6fd0" }} /> {tx("ठंडी रात (10°C या कम)", "Cold night (10°C or below)")}</li>
+            <li><i style={{ background: "#e8b27a" }} /> {tx("सामान्य रात", "Normal night")}</li>
+            <li><i style={{ background: MARKER_COLORS.high, borderRadius: "50%" }} /> {tx("ऊपर की संख्या: ज़्यादा जोखिम वाले बच्चे", "Number on top: babies at high risk")}</li>
           </ul>
         </section>
       )}
@@ -198,7 +234,7 @@ export default function Replay() {
         <div className="map-box tall">
           <MapView markers={markers} />
         </div>
-        <p className="muted center">लाल निशान: उस रात ज़्यादा जोखिम वाले बच्चे <small>Red = high-risk that night</small></p>
+        <p className="muted center"><B hi="लाल निशान: उस रात ज़्यादा जोखिम वाले बच्चे" en="Red marker: babies at high risk that night" /></p>
       </section>
     </div>
   );

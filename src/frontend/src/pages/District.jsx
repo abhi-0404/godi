@@ -1,23 +1,28 @@
 import { api } from "../api.js";
 import { usePolling } from "../hooks.js";
+import { B, Gloss, Term, useLang } from "../lang.jsx";
 
 const MONTHS = ["जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुला", "अग", "सित", "अक्टू", "नव", "दिस"];
 
-function fmtDay(iso) {
+const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function fmtDay(iso, en = false) {
   const [, m, d] = iso.split("-").map(Number);
-  return `${d} ${MONTHS[m - 1]}`;
+  return `${d} ${(en ? MONTHS_EN : MONTHS)[m - 1]}`;
 }
 
 const dash = "-";
-const minutes = (v) => (v === null || v === undefined ? dash : `${Number(v).toFixed(1).replace(/\.0$/, "")} मिनट`);
+const minutes = (v, en = false) =>
+  v === null || v === undefined ? dash : `${Number(v).toFixed(1).replace(/\.0$/, "")} ${en ? "min" : "मिनट"}`;
 const rupees = (v, digits = 0) => `Rs ${Number(v).toLocaleString("en-IN", { maximumFractionDigits: digits })}`;
 
 function Kpi({ tone = "", label, en, value, unit, sub, children }) {
+  const l = useLang();
   return (
     <article className={`kpi ${tone}`}>
       <h3>
-        {label}
-        <small>{en}</small>
+        {l.en ? en : label}
+        <small lang={l.en ? "hi" : undefined}>{l.en ? label : en}</small>
       </h3>
       <p className="kpi-val">
         {value}
@@ -31,6 +36,7 @@ function Kpi({ tone = "", label, en, value, unit, sub, children }) {
 
 // 7-night chart in plain SVG: bars = high-risk babies (right scale), line = night minimum (left scale).
 function NightsChart({ history }) {
+  const { en, tx } = useLang();
   const W = 640;
   const H = 270;
   const m = { l: 44, r: 40, t: 22, b: 44 };
@@ -61,11 +67,15 @@ function NightsChart({ history }) {
   const ticks = [];
   for (let t = Math.ceil(tLo / 2) * 2; t <= tHi; t += 2) ticks.push(t);
   const summary = history
-    .map((h) => `${fmtDay(h.date)}: ${h.min_c === null ? "तापमान नहीं" : `${h.min_c} डिग्री`}, ${h.high} ज़्यादा जोखिम वाले बच्चे`)
+    .map((h) =>
+      en
+        ? `${fmtDay(h.date, true)}: ${h.min_c === null ? "no temperature" : `${h.min_c} degrees`}, ${h.high} babies at high risk`
+        : `${fmtDay(h.date)}: ${h.min_c === null ? "तापमान नहीं" : `${h.min_c} डिग्री`}, ${h.high} ज़्यादा जोखिम वाले बच्चे`
+    )
     .join("; ");
 
   return (
-    <svg className="nights-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`पिछली 7 रातें। ${summary}`}>
+    <svg className="nights-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tx(`पिछली 7 रातें। ${summary}`, `Last 7 nights. ${summary}`)}>
       {ticks.map((t) => (
         <g key={t}>
           <line x1={m.l} x2={W - m.r} y1={ty(t)} y2={ty(t)} className="nc-grid" />
@@ -73,7 +83,7 @@ function NightsChart({ history }) {
         </g>
       ))}
       <line x1={m.l} x2={W - m.r} y1={ty(10)} y2={ty(10)} className="nc-cold" />
-      <text x={W - m.r - 2} y={ty(10) - 5} textAnchor="end" className="nc-cold-label">10°C ठंडी रात की सीमा</text>
+      <text x={W - m.r - 2} y={ty(10) - 5} textAnchor="end" className="nc-cold-label">{tx("10°C ठंडी रात की सीमा", "10°C cold-night line")}</text>
 
       {history.map((h, i) => (
         <g key={h.date}>
@@ -81,8 +91,8 @@ function NightsChart({ history }) {
           {h.high > 0 && (
             <text x={cx(i)} y={by(h.high) - 4} textAnchor="middle" className="nc-bar-val">{h.high}</text>
           )}
-          <text x={cx(i)} y={H - 22} textAnchor="middle" className="nc-axis">{fmtDay(h.date)}</text>
-          {h.red > 0 && <text x={cx(i)} y={H - 7} textAnchor="middle" className="nc-red">{h.red} लाल</text>}
+          <text x={cx(i)} y={H - 22} textAnchor="middle" className="nc-axis">{fmtDay(h.date, en)}</text>
+          {h.red > 0 && <text x={cx(i)} y={H - 7} textAnchor="middle" className="nc-red">{h.red} {en ? "RED" : "लाल"}</text>}
         </g>
       ))}
       <text x={W - m.r + 6} y={m.t + 4} className="nc-axis">{bMax}</text>
@@ -104,6 +114,7 @@ function NightsChart({ history }) {
 }
 
 function CostBars({ cost }) {
+  const { en: isEn } = useLang();
   const mine = cost.season.per_mother_inr;
   const { call_centre_followup: call, bracelet } = cost.benchmarks_inr;
   const wide = (v) => Math.min(100, Math.max(2, (v / call) * 100));
@@ -117,7 +128,7 @@ function CostBars({ cost }) {
       {rows.map((r) => (
         <div className="cost-row" role="listitem" key={r.key}>
           <div className="cost-label">
-            {r.label} <small>{r.en}</small>
+            {isEn ? <>{r.en} <small lang="hi">{r.label}</small></> : <>{r.label} <small>{r.en}</small></>}
           </div>
           <div className="cost-track">
             <span className={`cost-fill ${r.cls}`} style={{ width: `${r.width}%` }} />
@@ -126,18 +137,32 @@ function CostBars({ cost }) {
         </div>
       ))}
       <p className="cost-foot">
-        पहली दो पट्टियाँ एक ही पैमाने पर हैं; ब्रेसलेट की पट्टी छोटी करके दिखाई गई है (यह {Math.round(bracelet / mine)} गुना ज़्यादा है)
-        <small>The first two bars share one scale; the bracelet bar is cut short ({Math.round(bracelet / mine)}x more).</small>
+        {isEn ? (
+          <>The first two bars share one scale; the bracelet bar is cut short ({Math.round(bracelet / mine)}x more).</>
+        ) : (
+          <>
+            पहली दो पट्टियाँ एक ही पैमाने पर हैं; ब्रेसलेट की पट्टी छोटी करके दिखाई गई है (यह {Math.round(bracelet / mine)} गुना ज़्यादा है)
+            <small>The first two bars share one scale; the bracelet bar is cut short ({Math.round(bracelet / mine)}x more).</small>
+          </>
+        )}
       </p>
     </div>
   );
 }
 
 export default function District() {
-  const { data: d, error, loading } = usePolling(() => api.district(), 8000, []);
+  const { en, tx } = useLang();
+  const { data: d, error, loading, refresh } = usePolling(() => api.district(), 8000, []);
 
-  if (error && !d) return <p className="error" role="alert">डैशबोर्ड नहीं मिला: {String(error.message || error)}</p>;
-  if (!d) return <p className="empty">{loading ? "डैशबोर्ड आ रहा है..." : ""}</p>;
+  if (error && !d) {
+    return (
+      <p className="error" role="alert">
+        {tx("डैशबोर्ड नहीं मिला", "Could not load the dashboard")}: {String(error.message || error)}{" "}
+        <button type="button" className="btn tiny" onClick={refresh}><B hi="दोबारा कोशिश" en="Try again" /></button>
+      </p>
+    );
+  }
+  if (!d) return <p className="empty">{loading ? tx("डैशबोर्ड आ रहा है...", "Loading the dashboard...") : ""}</p>;
 
   const cov = d.high_risk.coverage_pct;
   const cost = d.cost;
@@ -149,28 +174,47 @@ export default function District() {
       <section className="banner">
         <div className="banner-main">
           <div>
-            <p className="eyebrow">{d.village}, {d.district} · {fmtDay(d.date)}</p>
-            <h1>जिला डैशबोर्ड <small>District dashboard (District Health Officer, NHM)</small></h1>
+            <p className="eyebrow">{d.village}, <Term k="district">{d.district}</Term> · {fmtDay(d.date, en)}</p>
+            <h1>
+              {en ? (
+                <>District dashboard <small>for the District Health Officer, <Term k="nhm">NHM</Term> <span lang="hi">जिला डैशबोर्ड</span></small></>
+              ) : (
+                <>जिला डैशबोर्ड <small>District dashboard (District Health Officer, <Term k="nhm">NHM</Term>)</small></>
+              )}
+            </h1>
+            <Gloss k="district" />
           </div>
           <div className="banner-temp">
             <span className="deg">{d.forecast_min_c !== null && d.forecast_min_c !== undefined ? `${Number(d.forecast_min_c).toFixed(0)}°C` : "--"}</span>
-            <small>आज रात का<br />न्यूनतम</small>
-            {d.cold_night && <span className="badge cold-wave">ठंडी रात <small>Cold night</small></span>}
+            <small>{en ? "Tonight's low" : <>आज रात का<br />न्यूनतम</>}</small>
+            {d.cold_night && <span className="badge cold-wave">{en ? "Cold night" : <>ठंडी रात <small>Cold night</small></>}</span>}
           </div>
         </div>
         <p className="district-note">
-          एक गाँव की आज की तस्वीर: कितने बच्चे निगरानी में हैं, कितनों की जांच हुई, और आशा ने कितनी जल्दी जवाब दिया।
-          <small>One village tonight: who is covered, who was checked, and how fast the ASHA responded.</small>
+          {en ? (
+            <>
+              One village tonight: who is covered, who was checked, and how fast the <Term k="asha">ASHA</Term> responded.
+              <small lang="hi">एक गाँव की आज की तस्वीर: कितने बच्चे निगरानी में हैं, कितनों की जांच हुई, और आशा ने कितनी जल्दी जवाब दिया।</small>
+            </>
+          ) : (
+            <>
+              एक गाँव की आज की तस्वीर: कितने बच्चे निगरानी में हैं, कितनों की जांच हुई, और आशा ने कितनी जल्दी जवाब दिया।
+              <small>One village tonight: who is covered, who was checked, and how fast the <Term k="asha">ASHA</Term> responded.</small>
+            </>
+          )}
         </p>
       </section>
 
-      <section className="kpi-grid" aria-label="मुख्य आँकड़े (Key numbers)">
+      <section className="kpi-grid" aria-label={tx("मुख्य आँकड़े (Key numbers)", "Key numbers")}>
         <Kpi
           tone="blue"
           label="आज रात सुरक्षित निगरानी में बच्चे"
           en="Babies protected tonight"
           value={d.tracked}
-          sub={`${d.bands.high} ज़्यादा, ${d.bands.medium} मध्यम, ${d.bands.low} कम जोखिम · ${d.visited_tonight} को आशा ने देखा`}
+          sub={tx(
+            `${d.bands.high} ज़्यादा, ${d.bands.medium} मध्यम, ${d.bands.low} कम जोखिम · ${d.visited_tonight} को आशा ने देखा`,
+            `${d.bands.high} high, ${d.bands.medium} medium, ${d.bands.low} low risk · ${d.visited_tonight} visited by the ASHA`
+          )}
         />
         <Kpi
           tone={cov === null ? "" : cov >= 80 ? "green" : cov >= 50 ? "amber" : "red"}
@@ -178,9 +222,12 @@ export default function District() {
           en="High-risk babies checked"
           value={cov === null ? dash : cov}
           unit={cov === null ? "" : "%"}
-          sub={`${d.high_risk.checked} में से ${d.high_risk.total} ज़्यादा जोखिम वाले बच्चों की आज जांच हुई`}
+          sub={tx(
+            `${d.high_risk.checked} में से ${d.high_risk.total} ज़्यादा जोखिम वाले बच्चों की आज जांच हुई`,
+            `${d.high_risk.checked} of ${d.high_risk.total} high-risk babies were checked today`
+          )}
         >
-          <div className="kpi-meter" role="img" aria-label={cov === null ? "कोई ज़्यादा जोखिम वाला बच्चा नहीं" : `${cov} प्रतिशत`}>
+          <div className="kpi-meter" role="img" aria-label={cov === null ? tx("कोई ज़्यादा जोखिम वाला बच्चा नहीं", "No high-risk babies") : tx(`${cov} प्रतिशत`, `${cov} percent`)}>
             <span style={{ width: `${cov || 0}%` }} />
           </div>
         </Kpi>
@@ -189,56 +236,73 @@ export default function District() {
           label="आशा का औसत जवाब समय"
           en="Median ASHA response time"
           value={d.alerts.median_ack_min === null ? dash : String(d.alerts.median_ack_min).replace(/\.0$/, "")}
-          unit={d.alerts.median_ack_min === null ? "" : "मिनट"}
-          sub={`सबसे देर: ${minutes(d.alerts.max_ack_min)} · ${d.alerts.red} लाल अलर्ट, ${d.alerts.acked} का जवाब मिला`}
+          unit={d.alerts.median_ack_min === null ? "" : tx("मिनट", "min")}
+          sub={tx(
+            `सबसे देर: ${minutes(d.alerts.max_ack_min)} · ${d.alerts.red} लाल अलर्ट, ${d.alerts.acked} का जवाब मिला`,
+            `Slowest: ${minutes(d.alerts.max_ack_min, true)} · ${d.alerts.red} RED alerts, ${d.alerts.acked} answered`
+          )}
         />
         <Kpi
           tone={d.alerts.escalated_to_anm > 0 ? "red" : "green"}
           label="ANM को भेजे गए अलर्ट"
           en="Escalations to ANM"
           value={d.alerts.escalated_to_anm}
-          sub={d.alerts.open > 0 ? `${d.alerts.open} अलर्ट अभी खुले हैं` : "कोई अलर्ट खुला नहीं"}
-        />
+          sub={
+            d.alerts.open > 0
+              ? tx(`${d.alerts.open} अलर्ट अभी खुले हैं`, `${d.alerts.open} alerts still open`)
+              : tx("कोई अलर्ट खुला नहीं", "No alert is open")
+          }
+        >
+          <p className="kpi-sub"><Gloss k="anm" /></p>
+        </Kpi>
       </section>
 
-      <section className="panel" aria-label="आज की जांच (Check-ins today)">
-        <h2>आज की जांच <small>Check-ins today</small></h2>
+      <section className="panel" aria-label={tx("आज की जांच (Check-ins today)", "Check-ins today")}>
+        <h2><B hi="आज की जांच" en="Check-ins today" hiSub /></h2>
         <div className="status-row">
-          <span className="chip st-green">हरा <b>{d.checkins.GREEN}</b></span>
-          <span className="chip st-yellow">पीला <b>{d.checkins.YELLOW}</b></span>
-          <span className="chip st-red">लाल <b>{d.checkins.RED}</b></span>
-          <span className="muted">कुल {d.checkins.total} जांच, {d.checkins.babies_checked} बच्चे</span>
+          <span className="chip st-green">{tx("हरा", "GREEN")} <b>{d.checkins.GREEN}</b></span>
+          <span className="chip st-yellow">{tx("पीला", "YELLOW")} <b>{d.checkins.YELLOW}</b></span>
+          <span className="chip st-red">{tx("लाल", "RED")} <b>{d.checkins.RED}</b></span>
+          <span className="muted">
+            {tx(`कुल ${d.checkins.total} जांच, ${d.checkins.babies_checked} बच्चे`, `${d.checkins.total} check-ins in all, ${d.checkins.babies_checked} babies`)}
+          </span>
         </div>
       </section>
 
-      <section className="panel" aria-label="पिछली 7 रातें (Last 7 nights)">
-        <h2>पिछली 7 रातें <small>Last 7 nights</small></h2>
+      <section className="panel" aria-label={tx("पिछली 7 रातें (Last 7 nights)", "Last 7 nights")}>
+        <h2><B hi="पिछली 7 रातें" en="Last 7 nights" hiSub /></h2>
         <ul className="legend chart-legend" aria-hidden="true">
-          <li><i className="lg-line" /> रात का न्यूनतम तापमान</li>
-          <li><i className="lg-bar" /> ज़्यादा जोखिम वाले बच्चे</li>
+          <li><i className="lg-line" /> {tx("रात का न्यूनतम तापमान", "Night minimum temperature")}</li>
+          <li><i className="lg-bar" /> {tx("ज़्यादा जोखिम वाले बच्चे", "Babies at high risk")}</li>
         </ul>
         <NightsChart history={d.history} />
         {d.simulated_history && (
-          <p className="sim">डेमो (MOCK): पिछली 6 रातें नकली आँकड़ों से बनाई गई हैं <small>Mock mode: the earlier 6 nights are simulated</small></p>
+          <p className="sim">
+            {en ? (
+              <>Demo (MOCK): the earlier 6 nights are simulated <small>पिछली 6 रातें नकली आँकड़ों से बनाई गई हैं</small></>
+            ) : (
+              <>डेमो (MOCK): पिछली 6 रातें नकली आँकड़ों से बनाई गई हैं <small>Mock mode: the earlier 6 nights are simulated</small></>
+            )}
+          </p>
         )}
         <details className="numbers">
-          <summary>आँकड़े तालिका में देखें <small>Show the numbers</small></summary>
+          <summary><B hi="आँकड़े तालिका में देखें" en="Show the numbers" /></summary>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th scope="col">रात <small>Night</small></th>
-                  <th scope="col">न्यूनतम °C <small>Min</small></th>
-                  <th scope="col">ज़्यादा जोखिम <small>High</small></th>
-                  <th scope="col">जांच <small>Check-ins</small></th>
-                  <th scope="col">लाल <small>RED</small></th>
-                  <th scope="col">जवाब (मिनट) <small>Median ack</small></th>
+                  <th scope="col"><B hi="रात" en="Night" /></th>
+                  <th scope="col">{en ? <>Min °C</> : <>न्यूनतम °C <small>Min</small></>}</th>
+                  <th scope="col"><B hi="ज़्यादा जोखिम" en="High risk" /></th>
+                  <th scope="col"><B hi="जांच" en="Check-ins" /></th>
+                  <th scope="col"><B hi="लाल" en="RED" /></th>
+                  <th scope="col">{en ? <>Median reply (min)</> : <>जवाब (मिनट) <small>Median ack</small></>}</th>
                 </tr>
               </thead>
               <tbody>
                 {d.history.map((h) => (
                   <tr key={h.date}>
-                    <th scope="row">{fmtDay(h.date)}</th>
+                    <th scope="row">{fmtDay(h.date, en)}</th>
                     <td>{h.min_c === null || h.min_c === undefined ? dash : Number(h.min_c).toFixed(1)}</td>
                     <td>{h.high}</td>
                     <td>{h.checkins}</td>
@@ -252,23 +316,39 @@ export default function District() {
         </details>
       </section>
 
-      <section className="panel cost" aria-label="सेवा की लागत (Cost to serve)">
-        <h2>प्रति माँ लागत, इस सर्दी <small>Cost to serve per mother, this season (estimate)</small></h2>
+      <section className="panel cost" aria-label={tx("सेवा की लागत (Cost to serve)", "Cost to serve")}>
+        <h2>
+          {en ? (
+            <>Cost to serve per mother, this season <small>estimate <span lang="hi">प्रति माँ लागत, इस सर्दी</span></small></>
+          ) : (
+            <>प्रति माँ लागत, इस सर्दी <small>Cost to serve per mother, this season (estimate)</small></>
+          )}
+        </h2>
         <p className="cost-head">
-          <b>{rupees(cost.season.per_mother_inr)}</b> प्रति माँ <span className="est">अनुमान</span>
+          <b>{rupees(cost.season.per_mother_inr)}</b> {en ? "per mother" : "प्रति माँ"} <span className="est">{tx("अनुमान", "estimate")}</span>
           <small>
             About {ratio}x cheaper than a call-centre follow-up ({rupees(cost.benchmarks_inr.call_centre_followup)}) and far below a bracelet ({rupees(cost.benchmarks_inr.bracelet)}).
           </small>
         </p>
         <CostBars cost={cost} />
         <p className="muted breakdown">
-          {cost.season.checkins} जांच प्रति माँ: आवाज़ (Polly) {rupees(b.polly, 1)} · बोला हुआ जवाब (Transcribe) {rupees(b.transcribe, 1)} · Bedrock {rupees(b.bedrock, 1)} · बाकी AWS {rupees(b.other_aws, 1)} · संदेश भेजना {rupees(b.delivery, 1)}
+          {tx(
+            `${cost.season.checkins} जांच प्रति माँ: आवाज़ (Polly) ${rupees(b.polly, 1)} · बोला हुआ जवाब (Transcribe) ${rupees(b.transcribe, 1)} · Bedrock ${rupees(b.bedrock, 1)} · बाकी AWS ${rupees(b.other_aws, 1)} · संदेश भेजना ${rupees(b.delivery, 1)}`,
+            `${cost.season.checkins} check-ins per mother: voice out (Polly) ${rupees(b.polly, 1)} · voice in (Transcribe) ${rupees(b.transcribe, 1)} · Bedrock ${rupees(b.bedrock, 1)} · other AWS ${rupees(b.other_aws, 1)} · message delivery ${rupees(b.delivery, 1)}`
+          )}
         </p>
         <p className="muted breakdown">
-          अब तक का असली उपयोग: {cost.usage.checkins} जांच, {cost.usage.polly_chars} Polly अक्षर, {cost.usage.transcribe_seconds} Transcribe सेकंड, {cost.usage.bedrock_calls} Bedrock कॉल, लगभग {rupees(cost.observed.inr, 1)} कुल।
+          {tx(
+            `अब तक का असली उपयोग: ${cost.usage.checkins} जांच, ${cost.usage.polly_chars} Polly अक्षर, ${cost.usage.transcribe_seconds} Transcribe सेकंड, ${cost.usage.bedrock_calls} Bedrock कॉल, लगभग ${rupees(cost.observed.inr, 1)} कुल।`,
+            `Real usage so far: ${cost.usage.checkins} check-ins, ${cost.usage.polly_chars} Polly characters, ${cost.usage.transcribe_seconds} Transcribe seconds, ${cost.usage.bedrock_calls} Bedrock calls, about ${rupees(cost.observed.inr, 1)} in all.`
+          )}
         </p>
         <p className="disclaimer-line">
-          यह अनुमान है, बिल नहीं: AWS की सूची कीमतों से निकाला गया। <small>Estimate from list prices (docs/idea.md section 8), not an invoice.</small>
+          {en ? (
+            <>An estimate, not a bill: worked out from AWS list prices. <small>Estimate from list prices (docs/idea.md section 8), not an invoice. <span lang="hi">यह अनुमान है, बिल नहीं।</span></small></>
+          ) : (
+            <>यह अनुमान है, बिल नहीं: AWS की सूची कीमतों से निकाला गया। <small>Estimate from list prices (docs/idea.md section 8), not an invoice.</small></>
+          )}
         </p>
       </section>
     </div>

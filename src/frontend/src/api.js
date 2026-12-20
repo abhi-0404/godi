@@ -50,6 +50,7 @@ export const api = {
     MOCK ? mockApi.visit({ baby_id: babyId, outcome }) : http("POST", "/visit", { baby_id: babyId, outcome }),
   alerts: (ashaId = "A1") => (MOCK ? mockApi.alerts() : http("GET", `/alerts${qs({ asha_id: ashaId })}`)),
   district: (date) => (MOCK ? mockApi.district(date) : http("GET", `/district${qs({ date })}`)),
+  quality: () => (MOCK ? mockApi.quality() : http("GET", "/quality")),
   replay: (start, end) => (MOCK ? mockApi.replay({ start, end }) : http("POST", "/replay", { start, end })),
 };
 
@@ -66,3 +67,5 @@ export function onMockChange(cb) {
 export function resetDemo() {
   if (MOCK) resetMock();
 }
+
+export const getQuality = () => api.quality();

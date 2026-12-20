@@ -2,16 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { speak, stopSpeaking } from "../hooks.js";
 import { SpeakerIcon, PhoneIcon } from "./Icons.jsx";
+import WhyPanel from "./WhyPanel.jsx";
+import { B, Term, useLang } from "../lang.jsx";
+import { COACHING_FALLBACK_EN, coachingEn, reasonEn } from "../i18n.js";
 
 const STATUS = {
-  GREEN: { cls: "green", hi: "हरा", en: "GREEN", line: "अभी खतरे का कोई संकेत नहीं मिला", icon: "check" },
-  YELLOW: { cls: "yellow", hi: "पीला", en: "YELLOW", line: "सावधान: बच्चे को अभी गर्म रखिए", icon: "alert" },
-  RED: { cls: "red", hi: "लाल", en: "RED", line: "खतरे के संकेत: मदद बुलाई जा रही है", icon: "alarm" },
+  GREEN: { cls: "green", hi: "हरा", en: "GREEN", line: "अभी खतरे का कोई संकेत नहीं मिला", lineEn: "No danger sign found right now", icon: "check" },
+  YELLOW: { cls: "yellow", hi: "पीला", en: "YELLOW", line: "सावधान: बच्चे को अभी गर्म रखिए", lineEn: "Be careful: keep the baby warm now", icon: "alert" },
+  RED: { cls: "red", hi: "लाल", en: "RED", line: "खतरे के संकेत: मदद बुलाई जा रही है", lineEn: "Danger signs: help is being called", icon: "alarm" },
 };
 
 // Honest note on who wrote the coaching words (the rules always decide the colour).
 const SOURCE_NOTE = {
-  template: "Hindi template coach (Bedrock access pending on new account)",
+  template: "Safe fixed Hindi template coach",
   bedrock: "Coached by Amazon Bedrock (Nova)",
 };
 
@@ -25,8 +28,9 @@ function StatusMark({ kind }) {
   );
 }
 
-export default function ResultCard({ result, babyName, onClose }) {
+export default function ResultCard({ result, babyName, onClose, onConfirm }) {
   const st = STATUS[result.status] || STATUS.YELLOW;
+  const { en, tx } = useLang();
   const [playing, setPlaying] = useState(false);
   const [acked, setAcked] = useState(false);
   const audioRef = useRef(null);
@@ -82,6 +86,14 @@ export default function ResultCard({ result, babyName, onClose }) {
     if (!speak(result.coaching_hi, () => setPlaying(false))) setPlaying(false);
   }
 
+  // English for each reason: the backend's own label_en when the rule fired, else the small table.
+  const ruleEn = {};
+  const fired = result.explanation && Array.isArray(result.explanation.rules_fired) ? result.explanation.rules_fired : [];
+  fired.forEach((r) => {
+    if (r && r.label_hi && r.label_en) ruleEn[r.label_hi] = r.label_en;
+  });
+  const gloss = coachingEn(result.coaching_hi);
+
   return (
     <div className={`result ${st.cls}`} role="dialog" aria-modal="true" aria-labelledby="result-title">
       <div className="result-inner">
@@ -89,52 +101,108 @@ export default function ResultCard({ result, babyName, onClose }) {
           <StatusMark kind={st.icon} />
         </div>
         <h2 id="result-title">
-          {st.hi} <small>{st.en}</small>
+          {en ? (
+            <>
+              {st.en} <small className="hi-sub" lang="hi">{st.hi}</small>
+            </>
+          ) : (
+            <>
+              {st.hi} <small>{st.en}</small>
+            </>
+          )}
         </h2>
-        <p className="result-line">{st.line}</p>
+        <p className="result-line">{tx(st.line, st.lineEn)}</p>
         {babyName && <p className="result-baby">{babyName}</p>}
 
         {result.reasons_hi && result.reasons_hi.length > 0 && (
-          <ul className="reasons" aria-label="कारण (Reasons)">
-            {result.reasons_hi.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
+          <ul className="reasons" aria-label={tx("कारण (Reasons)", "Reasons")}>
+            {result.reasons_hi.map((r) => {
+              const e = ruleEn[r] || reasonEn(r);
+              return en && e ? (
+                <li key={r}>
+                  {e}
+                  <small className="hi-sub" lang="hi">{r}</small>
+                </li>
+              ) : (
+                <li key={r} lang="hi">{r}</li>
+              );
+            })}
           </ul>
         )}
 
         <div className="coach">
-          <p>{result.coaching_hi}</p>
+          {en ? (
+            gloss ? (
+              <>
+                <p className="coach-en">{gloss}</p>
+                <p className="coach-hi" lang="hi">{result.coaching_hi}</p>
+              </>
+            ) : (
+              <>
+                <p className="coach-hi big" lang="hi">{result.coaching_hi}</p>
+                <p className="coach-en soft">{COACHING_FALLBACK_EN}</p>
+              </>
+            )
+          ) : (
+            <p lang="hi">{result.coaching_hi}</p>
+          )}
           {result.status !== "GREEN" && SOURCE_NOTE[result.coaching_source] && (
             <span className={`coach-source ${result.coaching_source}`}>{SOURCE_NOTE[result.coaching_source]}</span>
           )}
           <button type="button" className="btn ghost-light" onClick={play} aria-pressed={playing}>
-            <SpeakerIcon /> {playing ? "रोकिए" : "सुनिए"} <small>{playing ? "Stop" : "Listen"}</small>
+            <SpeakerIcon />{" "}
+            {en ? (
+              <>
+                {playing ? "Stop" : "Listen"} <small>{playing ? "रोकिए" : "in Hindi, as the mother hears it"}</small>
+              </>
+            ) : (
+              <>
+                {playing ? "रोकिए" : "सुनिए"} <small>{playing ? "Stop" : "Listen"}</small>
+              </>
+            )}
           </button>
         </div>
 
-        {result.status === "YELLOW" && <p className="recheck">एक घंटे बाद दोबारा जांच कीजिए। <small>Check again in 1 hour.</small></p>}
+        <WhyPanel result={result} onConfirm={onConfirm} />
+
+        {result.status === "YELLOW" && <p className="recheck"><B hi="एक घंटे बाद दोबारा जांच कीजिए।" en="Check again in 1 hour." hiSub /></p>}
 
         {result.status === "RED" && (
           <div className="red-help">
             <div className={`calling${acked ? " ok" : ""}`} role="status" aria-live="polite">
               <span className="pulse-dot" aria-hidden="true" />
               {acked ? (
-                <span>आशा दीदी ने देख लिया है, मदद आ रही है <small>ASHA has seen the alert, help is coming</small></span>
+                en ? (
+                  <span><Term k="asha">ASHA</Term> didi has seen the alert, help is coming <small lang="hi">आशा दीदी ने देख लिया है, मदद आ रही है</small></span>
+                ) : (
+                  <span>आशा दीदी ने देख लिया है, मदद आ रही है <small>ASHA has seen the alert, help is coming</small></span>
+                )
+              ) : en ? (
+                <span>Calling your <Term k="asha">ASHA</Term> didi <small lang="hi">आशा दीदी को बुलाया जा रहा है</small></span>
               ) : (
                 <span>आशा दीदी को बुलाया जा रहा है <small>Calling your ASHA didi</small></span>
               )}
             </div>
-            <a className="btn call108" href="tel:108" aria-label="108 एम्बुलेंस को फ़ोन करें">
-              <PhoneIcon size={32} /> 108 पर फ़ोन करें <small>Call ambulance</small>
+            <a className="btn call108" href="tel:108" aria-label={tx("108 एम्बुलेंस को फ़ोन करें", "Call the 108 ambulance")}>
+              <PhoneIcon size={32} />{" "}
+              {en ? (
+                <>
+                  Call 108 <small>ambulance</small>
+                </>
+              ) : (
+                <>
+                  108 पर फ़ोन करें <small>Call ambulance</small>
+                </>
+              )}
             </a>
-            <p className="skin">तब तक बच्चे को अपनी छाती से लगाए रखिए। <small>Keep the baby skin-to-skin until help arrives.</small></p>
+            <p className="skin"><B hi="तब तक बच्चे को अपनी छाती से लगाए रखिए।" en="Keep the baby skin-to-skin until help arrives." hiSub={false} /></p>
           </div>
         )}
 
         <button type="button" className="btn solid-light" onClick={onClose}>
-          वापस जाएँ <small>Back</small>
+          <B hi="वापस जाएँ" en="Back" />
         </button>
-        <p className="disclaimer">यह डॉक्टर की सलाह नहीं है</p>
+        <p className="disclaimer">{tx("यह डॉक्टर की सलाह नहीं है", "Not medical advice")}</p>
       </div>
     </div>
   );

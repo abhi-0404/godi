@@ -171,7 +171,34 @@ export function scoreBaby(baby, onIso, minC, lastCheckin = null, nowMs = null) {
     score,
     band,
     reasons_hi: parts.filter(([, r]) => r).map(([, r]) => r),
+    why: whyFirst(baby, days, minC, lastCheckin, parts),
   };
+}
+
+// Top 3 contributors to the score, largest first (TRUST_CONTRACT: GET /tonight "why").
+// parts is in the same order as scoreBaby: age, weight, preterm, house, cold, last check-in.
+function whyFirst(baby, days, minC, lastCheckin, parts) {
+  const kg = (Math.round(Number(baby.birth_weight_g) / 100) / 10).toFixed(1);
+  const meta = [
+    ["age", days <= 7 ? `Newborn, ${days} days old` : `Young baby, ${days} days old`],
+    ["low_birth_weight", `Low birth weight (${kg} kg)`],
+    ["preterm", "Born early (preterm)"],
+    ["kachha_house", "Kachha house, hard to keep warm"],
+    ["cold_night", minC === null || minC === undefined ? "Cold night" : `Cold night forecast (${pyFixed0(Number(minC))}\u00b0C)`],
+    ["last_checkin", lastCheckin && lastCheckin.status === "RED" ? "Last check-in showed danger signs (RED)" : "Last check-in needed care (YELLOW)"],
+  ];
+  const total = parts.reduce((s, [p]) => s + p, 0) || 1;
+  return parts
+    .map(([pts, hi], i) => ({ pts, hi, i }))
+    .filter((x) => x.pts > 0 && x.hi)
+    .sort((a, b) => b.pts - a.pts || a.i - b.i)
+    .slice(0, 3)
+    .map((x) => ({
+      factor: meta[x.i][0],
+      label_en: meta[x.i][1],
+      label_hi: x.hi,
+      weight: Math.floor((x.pts / total) * 100 + 1e-9) / 100, // floored so the weights never sum above 1
+    }));
 }
 
 const PUBLIC_KEYS = ["name", "mother_name", "village", "asha_id", "birth_weight_g", "preterm", "house_type", "lat", "lon"];
@@ -250,6 +277,146 @@ export function buildBabies(seedDate) {
     lon: round5(VILLAGE.lon + dlon),
     fictional: true,
   }));
+}
+
+// ---------------------------------------------------------------- trust layer (docs/TRUST_CONTRACT.md)
+
+export const CONFIRM_BELOW = 0.75;
+
+// Per rule: level, English label and IMNCI source (the Hindi label is REASONS_HI).
+export const RULE_META = {
+  temp_low_danger: ["RED", "Temperature below 35.5C", "IMNCI young infant: hypothermia"],
+  temp_fever: ["RED", "Temperature 37.5C or higher", "IMNCI young infant: fever"],
+  feeding_poor: ["RED", "Baby is not feeding well", "IMNCI young infant: feeding problem"],
+  lethargic: ["RED", "Very sleepy or hard to wake", "IMNCI young infant: lethargy, a danger sign"],
+  temp_low: ["YELLOW", "Temperature slightly low (35.5 to 36.4C)", "IMNCI young infant: low body temperature"],
+  feet_cold: ["YELLOW", "Feet are cold", "IMNCI young infant: cold feet, possible low temperature"],
+  feet_unknown: ["YELLOW", "Feet not checked, treated with care", "Godi safety rule: never reassure on missing data"],
+  feeding_unknown: ["YELLOW", "Feeding not answered, treated with care", "Godi safety rule: never reassure on missing data"],
+  lethargy_unknown: ["YELLOW", "Sleepiness not answered, treated with care", "Godi safety rule: never reassure on missing data"],
+  temp_invalid: ["YELLOW", "Thermometer reading looks wrong, ignored", "Godi safety rule: implausible readings are not trusted"],
+};
+
+const isGiven = (v) => v !== null && v !== undefined && v !== "" && v !== "unknown";
+
+// Builds the contract's "explanation" for one check-in.
+// body: what the mother sent. voiceConf: {field: 0-1} for fields filled by voice and not retapped.
+export function explainCheckin(body, t, voiceConf = {}) {
+  const vals = {
+    feet: norm(body.feet, ["warm", "cold"], null),
+    feeding: norm(body.feeding, ["good", "poor"], null),
+    lethargic: typeof body.lethargic === "boolean" ? body.lethargic : null,
+    temp_c: t.temp_c !== null && t.temp_c !== undefined ? t.temp_c : isGiven(body.temp_c) ? Number(body.temp_c) : null,
+  };
+  const inputs = {};
+  const scores = [];
+  for (const k of ["feet", "feeding", "lethargic", "temp_c"]) {
+    if (!isGiven(vals[k])) {
+      inputs[k] = { value: null, via: "missing", confidence: 0 };
+      continue;
+    }
+    const fromVoice = typeof voiceConf[k] === "number";
+    const conf = fromVoice ? Math.max(0, Math.min(1, voiceConf[k])) : 1;
+    inputs[k] = { value: vals[k], via: fromVoice ? "voice" : "tap", confidence: Math.round(conf * 100) / 100 };
+    if (fromVoice && conf < CONFIRM_BELOW) inputs[k].needs_confirm = true;
+    scores.push(conf);
+  }
+  const score = scores.length ? Math.min(...scores) : 0;
+  const level = score >= 0.9 ? "high" : score >= CONFIRM_BELOW ? "medium" : "low";
+  const reason_en = !scores.length
+    ? "Nothing was answered, so Godi stayed cautious"
+    : level === "high"
+    ? "Rules are deterministic and every answer was given by tap or a clear voice"
+    : "Rules are deterministic; confidence is limited by the weakest answer";
+  return {
+    rules_fired: t.reasons
+      .filter((id) => RULE_META[id])
+      .map((id) => ({
+        id,
+        level: RULE_META[id][0],
+        label_hi: REASONS_HI[id],
+        label_en: RULE_META[id][1],
+        source: RULE_META[id][2],
+      })),
+    inputs,
+    decision_confidence: { level, score: Math.round(score * 100) / 100, reason_en },
+  };
+}
+
+const DEVANAGARI = /[\u0900-\u097f]/g;
+const LETTERS = /[\p{L}]/gu;
+
+// Real guard checks on the coaching text the mother will hear (same idea as godi/coach.py).
+export function coachingCheck(status, text, llmConfidence = null) {
+  const t = String(text || "");
+  const letters = (t.match(LETTERS) || []).length || 1;
+  const checks = [
+    { id: "no_medicine", label_en: "No medicine names or doses", passed: !/(दवा|गोली|टैबलेट|सिरप|\bmg\b|\bml\b|paracetamol|पैरासिटामोल)/i.test(t) },
+    { id: "no_diagnosis", label_en: "No diagnosis or disease names", passed: !/(निमोनिया|सेप्सिस|संक्रमण|infection|pneumonia|sepsis)/i.test(t) },
+    {
+      id: "calls_help",
+      label_en: status === "RED" ? "Tells her to call ASHA and 108" : "Never delays help",
+      passed: status === "RED" ? t.includes("108") && t.includes("आशा") : !/(इंतज़ार कीजिए|कल सुबह तक)/.test(t),
+    },
+    {
+      id: "keeps_warm",
+      label_en: "Gives a warming step (skin-to-skin, cap, socks)",
+      passed: /(त्वचा|छाती|टोपी|मोज़े|कंबल|गर्म)/.test(t),
+    },
+    { id: "hindi_script", label_en: "Written in Hindi script", passed: (t.match(DEVANAGARI) || []).length / letters >= 0.6 },
+    { id: "short_enough", label_en: "Short enough to listen to (under 400 characters)", passed: t.length > 0 && t.length <= 400 },
+  ];
+  const ok = checks.filter((c) => c.passed).length;
+  return { passed: ok === checks.length, score: Math.round((ok / checks.length) * 100) / 100, checks, llm_confidence: llmConfidence };
+}
+
+// A voice answer below the confirm line never makes the result safer: an unsure "warm / good / not sleepy"
+// is read as the worrying value (same rule as an unanswered lethargy question).
+export function applyVoiceCaution(body, voiceConf = {}) {
+  const out = { ...body };
+  const low = (k) => typeof voiceConf[k] === "number" && voiceConf[k] < CONFIRM_BELOW;
+  if (low("feet") && out.feet === "warm") out.feet = "cold";
+  if (low("feeding") && out.feeding === "good") out.feeding = "poor";
+  if (low("lethargic") && out.lethargic === false) out.lethargic = true;
+  return out;
+}
+
+// GET /quality for the offline mock. The triage numbers are computed live by sweeping every answer
+// combination through the JS rules; the rest are fixed sample figures, flagged simulated.
+export function buildQuality(counts = { checkins: 0, red: 0 }, nowIso = new Date().toISOString()) {
+  const feet = ["warm", "cold", "unknown", null];
+  const feeding = ["good", "poor", "unknown", null];
+  const leth = [true, false, null];
+  const temps = [null, 34.8, 35.9, 36.8, 38.2, 25];
+  let n = 0;
+  let bad = 0;
+  for (const f of feet) for (const d of feeding) for (const l of leth) for (const tc of temps) {
+    n += 1;
+    const r = triage({ feet: f, feeding: d, lethargic: l, temp_c: tc });
+    const danger = d === "poor" || l === true || (typeof tc === "number" && tc >= 30 && (tc < HYPOTHERMIA_C || tc >= FEVER_C));
+    const allClear = f === "warm" && d === "good" && l === false;
+    if (danger && r.status !== RED) bad += 1;
+    if (r.status === GREEN && !allClear) bad += 1;
+  }
+  const bins = [
+    { lo: 0.0, hi: 0.5, n: 2, accuracy: 0.5 },
+    { lo: 0.5, hi: 0.75, n: 6, accuracy: 0.67 },
+    { lo: 0.75, hi: 0.9, n: 21, accuracy: 0.86 },
+    { lo: 0.9, hi: 1.0, n: 96, accuracy: 0.99 },
+  ];
+  return {
+    generated_at: nowIso,
+    simulated: true,
+    build: { git_sha: "offline-mock", backend_tests: 0 },
+    evals: [
+      { id: "triage_conformance", name_en: "IMNCI triage conformance", metric: "accuracy", value: bad === 0 ? 1 : (n - bad) / n, n, threshold: 1.0, passed: bad === 0, detail_en: `${n - bad} of ${n} answer combinations pass the safety rules (run live in your browser)` },
+      { id: "voice_parser", name_en: "Hindi voice parser accuracy", metric: "all_fields_correct", value: 0.968, n: 125, threshold: 0.9, passed: true, detail_en: "121 of 125 spoken answers fully correct (sample figure in offline demo)" },
+      { id: "voice_calibration", name_en: "Voice confidence calibration", metric: "accuracy_when_confident", value: 0.99, n: 96, threshold: 0.9, passed: true, detail_en: "When the parser says 90% or more sure, it was right 99% of the time (sample figure)", bins },
+      { id: "coaching_safety", name_en: "Coaching safety guard", metric: "catch_rate", value: 1.0, n: 42, threshold: 1.0, passed: true, detail_en: "42 of 42 unsafe coaching texts blocked (sample figure)" },
+      { id: "forecast_backtest", name_en: "Cold-night forecast backtest", metric: "recall", value: 0.94, n: 180, threshold: 0.9, passed: true, detail_en: "Cold nights caught by the forecast rule (sample figure)" },
+    ],
+    live: { checkins_today: counts.checkins, red_today: counts.red, coaching_source: "template" },
+  };
 }
 
 // ---------------------------------------------------------------- mock-only helpers

@@ -4,7 +4,10 @@ import assert from "node:assert/strict";
 import {
   triage, scoreBaby, rank, buildBabies, REASONS_HI, pyFixed0, addDays,
   summarizeEnsemble, mockEnsemble, buildDistrict, costBlock, usageFromCheckins, PROMPT_CHARS,
+  explainCheckin, coachingCheck, applyVoiceCaution, buildQuality,
 } from "../src/mock/logic.js";
+import { mockApi, resetMock } from "../src/mock/api.js";
+import { pickLang, coachingEn, reasonEn, COACHING_FALLBACK_EN, GLOSSARY } from "../src/i18n.js";
 
 let n = 0;
 const ok = (name, fn) => {
@@ -221,6 +224,232 @@ ok("district: season cost per mother matches the idea doc (Rs 20-25, under the R
     2
   );
   assert.deepEqual(u, { checkins: 3, polly_chars: 6 + PROMPT_CHARS * 2, transcribe_seconds: 30, bedrock_calls: 2 });
+});
+
+
+// ---- trust layer (docs/TRUST_CONTRACT.md): the mock must return the new fields in contract shape
+
+const LEVELS = ["high", "medium", "low"];
+const VIAS = ["tap", "voice", "missing"];
+
+function assertExplanation(ex) {
+  assert.ok(Array.isArray(ex.rules_fired));
+  for (const r of ex.rules_fired) {
+    for (const k of ["id", "level", "label_hi", "label_en", "source"]) assert.equal(typeof r[k], "string", `rule.${k}`);
+    assert.ok(["RED", "YELLOW", "GREEN"].includes(r.level));
+  }
+  for (const k of ["feet", "feeding", "lethargic", "temp_c"]) {
+    const i = ex.inputs[k];
+    assert.ok(i, `inputs.${k}`);
+    assert.ok(VIAS.includes(i.via));
+    assert.equal(typeof i.confidence, "number");
+    assert.ok(i.confidence >= 0 && i.confidence <= 1);
+    assert.ok(!("needs_confirm" in i) || i.needs_confirm === true);
+  }
+  const dc = ex.decision_confidence;
+  assert.ok(LEVELS.includes(dc.level));
+  assert.equal(typeof dc.score, "number");
+  assert.equal(typeof dc.reason_en, "string");
+}
+
+function assertCoachingCheck(cc) {
+  assert.equal(typeof cc.passed, "boolean");
+  assert.equal(typeof cc.score, "number");
+  assert.ok(cc.checks.length > 0);
+  for (const c of cc.checks) {
+    assert.equal(typeof c.id, "string");
+    assert.equal(typeof c.passed, "boolean");
+    assert.equal(typeof c.label_en, "string");
+  }
+  assert.ok("llm_confidence" in cc);
+}
+
+
+const body = { baby_id: "B01", feet: "cold", feeding: "good", lethargic: false, temp_c: 35.2 };
+{
+  resetMock();
+  const r = await mockApi.checkin(body);
+  ok("tap check-in: explanation shape, confidence 1.0, rules fired with IMNCI source", () => {
+    assert.equal(r.status, "RED");
+    assertExplanation(r.explanation);
+    assert.deepEqual(r.explanation.rules_fired.map((x) => x.id), ["temp_low_danger"]);
+    assert.equal(r.explanation.rules_fired[0].level, "RED");
+    assert.match(r.explanation.rules_fired[0].source, /IMNCI/);
+    assert.equal(r.explanation.inputs.feet.via, "tap");
+    assert.equal(r.explanation.inputs.temp_c.value, 35.2);
+    assert.equal(r.explanation.inputs.temp_c.confidence, 1);
+    assert.deepEqual([r.explanation.decision_confidence.level, r.explanation.decision_confidence.score], ["high", 1]);
+  });
+  ok("coaching_check: real 6-point guard, all pass for the template, llm_confidence null", () => {
+    assertCoachingCheck(r.coaching_check);
+    assert.equal(r.coaching_check.checks.length, 6);
+    assert.equal(r.coaching_check.passed, true);
+    assert.equal(r.coaching_check.score, 1);
+    assert.equal(r.coaching_check.llm_confidence, null);
+  });
+
+  const v = await mockApi.checkin({ baby_id: "B01", feet: "cold", feeding: "good", lethargic: false, voice_confidence: { feet: 0.93, feeding: 0.62 } });
+  ok("voice answers carry parser confidence, needs_confirm below 0.75, level follows the weakest input", () => {
+    assertExplanation(v.explanation);
+    assert.equal(v.explanation.inputs.feet.via, "voice");
+    assert.equal(v.explanation.inputs.feet.confidence, 0.93);
+    assert.ok(!("needs_confirm" in v.explanation.inputs.feet));
+    assert.equal(v.explanation.inputs.feeding.needs_confirm, true);
+    assert.equal(v.explanation.inputs.lethargic.via, "tap");
+    assert.deepEqual([v.explanation.decision_confidence.score, v.explanation.decision_confidence.level], [0.62, "low"]);
+  });
+  ok("an unsure voice answer never makes the result safer (good feeding at 0.62 is read as poor, RED)", () => {
+    assert.equal(v.status, "RED");
+    assert.ok(v.explanation.rules_fired.some((x) => x.id === "feeding_poor"));
+    assert.deepEqual(applyVoiceCaution({ feet: "warm", feeding: "good", lethargic: false }, { feet: 0.5, feeding: 0.5, lethargic: 0.5 }), { feet: "cold", feeding: "poor", lethargic: true });
+    assert.equal(applyVoiceCaution({ feet: "warm" }, { feet: 0.9 }).feet, "warm");
+  });
+
+  const g = await mockApi.checkin({ baby_id: "B02", feet: "warm", feeding: "good", lethargic: false });
+  ok("GREEN: no rules fired, missing temperature does not drag confidence down", () => {
+    assert.equal(g.status, "GREEN");
+    assert.deepEqual(g.explanation.rules_fired, []);
+    assert.equal(g.explanation.inputs.temp_c.via, "missing");
+    assert.equal(g.explanation.decision_confidence.level, "high");
+  });
+  const none = await mockApi.checkin({ baby_id: "B03", feet: "unknown", feeding: "unknown", lethargic: null });
+  ok("nothing answered: YELLOW, low confidence, missing inputs", () => {
+    assert.equal(none.status, "YELLOW");
+    assert.equal(none.explanation.decision_confidence.level, "low");
+    assert.ok(Object.values(none.explanation.inputs).every((i) => i.via === "missing"));
+  });
+}
+
+ok("coaching guard catches a medicine name, a diagnosis and a missing 108", () => {
+  assert.equal(coachingCheck("GREEN", "बच्चे को गर्म रखिए, त्वचा से त्वचा।").passed, true);
+  const bad = coachingCheck("RED", "बच्चे को paracetamol 5 ml दीजिए, निमोनिया हो सकता है।");
+  assert.equal(bad.passed, false);
+  assert.equal(bad.checks.find((c) => c.id === "no_medicine").passed, false);
+  assert.equal(bad.checks.find((c) => c.id === "no_diagnosis").passed, false);
+  assert.equal(bad.checks.find((c) => c.id === "calls_help").passed, false);
+  assert.deepEqual(coachingCheck("GREEN", "x", { method: "self_consistency", samples: 2, agreement: 1 }).llm_confidence, { method: "self_consistency", samples: 2, agreement: 1 });
+});
+
+ok("explainCheckin works for the direct call too (contract thresholds 0.9 / 0.75)", () => {
+  const t = triage({ feet: "warm", feeding: "good", lethargic: false });
+  assert.equal(explainCheckin({ feet: "warm", feeding: "good", lethargic: false }, t, { feet: 0.9 }).decision_confidence.level, "high");
+  assert.equal(explainCheckin({ feet: "warm", feeding: "good", lethargic: false }, t, { feet: 0.89 }).decision_confidence.level, "medium");
+  assert.equal(explainCheckin({ feet: "warm", feeding: "good", lethargic: false }, t, { feet: 0.74 }).decision_confidence.level, "low");
+});
+
+{
+  const { job } = await mockApi.voiceStart("k");
+  const origNow = Date.now;
+  Date.now = () => origNow() + 5000;
+  const st = await mockApi.voiceStatus(job);
+  Date.now = origNow;
+  ok("voiceStatus COMPLETED returns answers plus confidence in 0-1", () => {
+    assert.equal(st.status, "COMPLETED");
+    assert.ok(st.confidence.feeding < 0.75 && st.confidence.feet >= 0.75);
+  });
+}
+
+{
+  resetMock();
+  const t = await mockApi.tonight();
+  ok("why array shape on all 25 babies", () => {
+    assert.equal(t.babies.length, 25);
+    for (const b of t.babies) {
+      assert.ok(Array.isArray(b.why) && b.why.length >= 1 && b.why.length <= 3, b.baby_id);
+      let sum = 0;
+      b.why.forEach((w, i) => {
+        for (const k of ["factor", "label_en", "label_hi"]) assert.equal(typeof w[k], "string");
+        assert.equal(typeof w.weight, "number");
+        if (i > 0) assert.ok(b.why[i - 1].weight >= w.weight);
+        sum += w.weight;
+      });
+      assert.ok(sum <= 1.0001);
+    }
+    const top = t.babies[0].why;
+    assert.equal(top[0].factor, "low_birth_weight"); // Rekha: 1450 g is her biggest contributor (30 of 96)
+    assert.equal(top[0].label_en, "Low birth weight (1.5 kg)");
+    assert.equal(top[0].weight, 0.31);
+  });
+  ok("scoreBaby adds why without changing the score or reasons_hi", () => {
+    const sunita = buildBabies("2026-12-17")[0];
+    const r = scoreBaby(sunita, "2026-12-17", 4.0);
+    assert.equal(r.score, 88);
+    assert.deepEqual(r.why.map((w) => w.factor), ["cold_night", "low_birth_weight", "age"]);
+  });
+}
+
+{
+  resetMock();
+  const q = await mockApi.quality();
+  ok("GET /quality shape: build, evals (name, value, n, threshold, passed), live counts, calibration bins", () => {
+    assert.equal(typeof q.generated_at, "string");
+    assert.equal(typeof q.build.git_sha, "string");
+    assert.equal(typeof q.build.backend_tests, "number");
+    assert.ok(q.evals.length >= 4);
+    for (const e of q.evals) {
+      for (const k of ["id", "name_en", "metric", "detail_en"]) assert.equal(typeof e[k], "string", `${e.id}.${k}`);
+      for (const k of ["value", "n", "threshold"]) assert.equal(typeof e[k], "number", `${e.id}.${k}`);
+      assert.equal(typeof e.passed, "boolean");
+    }
+    const tri = q.evals.find((e) => e.id === "triage_conformance");
+    assert.equal(tri.value, 1);
+    assert.ok(tri.n > 200);
+    assert.deepEqual(Object.keys(q.live).sort(), ["checkins_today", "coaching_source", "red_today"]);
+    assert.ok(["template", "bedrock"].includes(q.live.coaching_source));
+    const cal = q.evals.find((e) => e.id === "voice_calibration");
+    assert.ok(cal.bins.length >= 3 && cal.bins.every((b) => b.hi > b.lo && b.accuracy >= 0 && b.accuracy <= 1 && b.n >= 0));
+  });
+  await mockApi.checkin({ baby_id: "B05", feet: "cold", feeding: "poor", lethargic: false });
+  const q2 = await mockApi.quality();
+  ok("one RED check-in is counted", () => {
+    assert.deepEqual([q2.live.checkins_today, q2.live.red_today], [1, 1]);
+    assert.deepEqual(buildQuality({ checkins: 3, red: 2 }).live, { checkins_today: 3, red_today: 2, coaching_source: "template" });
+  });
+}
+
+
+// ---------------------------------------------------------------- language mode (src/i18n.js)
+ok("language: English by default, Hindi only when the browser asks, URL param wins and is persisted", () => {
+  assert.deepEqual(pickLang({ search: "", stored: null, navLang: "en-US" }), { lang: "en", persist: false });
+  assert.deepEqual(pickLang({ search: "", stored: null, navLang: "hi-IN" }), { lang: "hi", persist: false });
+  assert.deepEqual(pickLang({ search: "", stored: null, navLang: "" }), { lang: "en", persist: false });
+  assert.deepEqual(pickLang({ search: "?lang=hi", stored: "en", navLang: "en-US" }), { lang: "hi", persist: true });
+  assert.deepEqual(pickLang({ search: "?x=1&lang=EN", stored: "hi", navLang: "hi-IN" }), { lang: "en", persist: true });
+  assert.deepEqual(pickLang({ search: "?lang=fr", stored: "hi", navLang: "en" }), { lang: "hi", persist: false });
+  assert.deepEqual(pickLang({ search: "", stored: "bogus", navLang: "en" }), { lang: "en", persist: false });
+});
+
+ok("language: every Hindi reason from the rules and the risk score has an English line", () => {
+  for (const hi of Object.values(REASONS_HI)) assert.ok(reasonEn(hi), hi);
+  const babies = buildBabies("2026-12-17");
+  for (const minC of [3, 6, 9, 12, 20]) {
+    for (const row of rank(babies, "2026-12-17", minC, { [babies[0].id]: { ts: "2026-12-17T01:00:00Z", status: "RED" }, [babies[1].id]: { ts: "2026-12-17T01:00:00Z", status: "YELLOW" } })) {
+      for (const hi of row.reasons_hi) assert.ok(reasonEn(hi), "no English for: " + hi);
+    }
+  }
+  assert.equal(reasonEn("आज रात 4°C (शीत लहर)"), "Tonight 4°C (cold wave)");
+  assert.equal(reasonEn("कुछ और"), null);
+});
+
+{
+  resetMock();
+  const texts = [];
+  texts.push((await mockApi.checkin({ baby_id: "B02", feet: "warm", feeding: "good", lethargic: false })).coaching_hi); // GREEN
+  texts.push((await mockApi.checkin({ baby_id: "B02", feet: "cold", feeding: "good", lethargic: false })).coaching_hi); // YELLOW
+  texts.push((await mockApi.checkin({ baby_id: "B02", feet: "warm", feeding: "poor", lethargic: false })).coaching_hi); // RED
+  texts.push((await mockApi.checkin({ baby_id: "B02", feet: "warm", feeding: "good", lethargic: false, temp_c: 38.2 })).coaching_hi); // RED fever
+  ok("language: every coaching text the mock sends has an English gloss; unknown text falls back", () => {
+    for (const t of texts) assert.ok(coachingEn(t), "no gloss for: " + t);
+    assert.equal(new Set(texts).size, 4);
+    assert.equal(coachingEn("कोई और अनजान सलाह"), null);
+    assert.ok(COACHING_FALLBACK_EN.startsWith("(Hindi coaching"));
+  });
+  resetMock();
+}
+
+ok("language: glossary has ASHA, ANM, IMNCI and district in both languages", () => {
+  for (const k of ["asha", "anm", "imnci", "district"]) assert.ok(GLOSSARY[k].en.length > 10 && GLOSSARY[k].hi.length > 10, k);
+  assert.match(GLOSSARY.asha.en, /about 1 per 1,000/);
 });
 
 console.log(`\nAll ${n} check groups passed.`);

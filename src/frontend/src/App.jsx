@@ -7,6 +7,8 @@ import Mother from "./pages/Mother.jsx";
 import Asha from "./pages/Asha.jsx";
 import Replay from "./pages/Replay.jsx";
 import District from "./pages/District.jsx";
+import Quality from "./pages/Quality.jsx";
+import { LangToggle, Term, useLang } from "./lang.jsx";
 
 function route(path) {
   const clean = path.replace(/\/+$/, "") || "/";
@@ -15,36 +17,43 @@ function route(path) {
   if (clean === "/asha") return { name: "asha" };
   if (clean === "/replay") return { name: "replay" };
   if (clean === "/district") return { name: "district" };
+  if (clean === "/quality") return { name: "quality" };
   return { name: "home" };
 }
 
 export default function App() {
   const r = route(usePath());
-  const tab = (to, label, sub, active) => (
+  const { en, tx } = useLang();
+  // English mode: English label with the Hindi word small underneath; Hindi mode: today's look.
+  const tab = (to, hi, enLabel, active) => (
     <Link to={to} className={`tab${active ? " active" : ""}`} aria-current={active ? "page" : undefined}>
-      <span>{label}</span>
-      <small>{sub}</small>
+      <span>{tx(hi, enLabel)}</span>
+      <small lang={en ? "hi" : undefined}>{en ? hi : enLabel}</small>
     </Link>
   );
   return (
     <div className={`app page-${r.name}`}>
-      <a className="skip" href="#main">मुख्य भाग पर जाएँ</a>
+      <a className="skip" href="#main">{tx("मुख्य भाग पर जाएँ", "Skip to main content")}</a>
       <header className="topbar">
-        <Link to="/" className="brand" aria-label="गोदी होम (Godi home)">
+        <Link to="/" className="brand" aria-label={tx("गोदी होम (Godi home)", "Godi home")}>
           <Logo size={40} />
           <span className="brand-text">
-            <strong>गोदी</strong>
-            <small>Godi</small>
+            <strong>{en ? "Godi" : "गोदी"}</strong>
+            <small lang={en ? "hi" : undefined}>{en ? "गोदी" : "Godi"}</small>
           </span>
         </Link>
-        <nav className="tabs" aria-label="मुख्य मेनू">
+        <nav className="tabs" aria-label={tx("मुख्य मेनू", "Main menu")}>
           {tab("/mother/B01", "माँ", "Mother", r.name === "mother")}
           {tab("/asha", "आशा दीदी", "ASHA", r.name === "asha")}
           {tab("/replay", "पिछली सर्दी", "Replay", r.name === "replay")}
           {tab("/district", "जिला", "District", r.name === "district")}
+          {tab("/quality", "भरोसा", "Trust", r.name === "quality")}
         </nav>
         <div className="badges">
-          <span className="badge demo" title="All people and data in this app are fictional">डेमो डेटा, काल्पनिक <small>Demo data, fictional</small></span>
+          <LangToggle />
+          <span className="badge demo" title="All people and data in this app are fictional">
+            {en ? <>Demo data, fictional <small lang="hi">डेमो डेटा, काल्पनिक</small></> : <>डेमो डेटा, काल्पनिक <small>Demo data, fictional</small></>}
+          </span>
           {MOCK && <span className="badge mock" title="No VITE_API_URL set: running on the built-in offline mock">MOCK</span>}
         </div>
       </header>
@@ -54,10 +63,20 @@ export default function App() {
         {r.name === "asha" && <Asha />}
         {r.name === "replay" && <Replay />}
         {r.name === "district" && <District />}
+        {r.name === "quality" && <Quality />}
       </main>
       <footer className="foot">
-        <span>यह डॉक्टर की सलाह नहीं है। कोई भी चिंता हो तो आशा दीदी या 108 को बुलाइए।</span>
-        <small>Not medical advice. Follows IMNCI danger signs; a person always decides.</small>
+        {en ? (
+          <>
+            <span>Not medical advice. If you are worried, call your ASHA didi or <Term k="108">108</Term>.</span>
+            <small>Follows <Term k="imnci">IMNCI</Term> danger signs; a person always decides. <span lang="hi">यह डॉक्टर की सलाह नहीं है।</span></small>
+          </>
+        ) : (
+          <>
+            <span>यह डॉक्टर की सलाह नहीं है। कोई भी चिंता हो तो आशा दीदी या 108 को बुलाइए।</span>
+            <small>Not medical advice. Follows <Term k="imnci">IMNCI</Term> danger signs; a person always decides.</small>
+          </>
+        )}
       </footer>
     </div>
   );
