@@ -24,7 +24,7 @@ from datetime import date, timedelta
 
 from godi.forecast import night_mins_from_history
 
-from ._common import CACHE, ensure_utf8, write_result
+from ._common import CACHE, ensure_utf8, summary, write_result
 
 # first and last NIGHT of each period; the day after the last night is fetched too
 PERIODS = {
@@ -215,6 +215,25 @@ def strip_pairs(obj, keep=False):
     return obj
 
 
+COLD_NIGHT_RECALL_THRESHOLD = 0.75  # at least 3 of 4 truly cold nights are flagged by the day-ahead forecast
+
+
+def summarize(periods: dict) -> dict:
+    """The /quality row: cold-night recall of the forecast Godi uses, pooled over every winter tested."""
+    tp = fn = nights = 0
+    detail = []
+    for name, per in periods.items():
+        hf = per["pooled"]["godi_night_min"]["historical_forecast"]
+        d = hf["cold_night_detection"]["alert_if_forecast_le_10"]
+        tp, fn, nights = tp + d["tp"], fn + d["fn"], nights + hf["n"]
+        base = per["pooled"]["godi_night_min"]["persistence_baseline"]["cold_night_detection"]["alert_if_forecast_le_10"]
+        detail.append(f"{name}: MAE {hf['mae_c']} C, recall {d['recall']} (persistence baseline {base['recall']})")
+    recall = round(tp / (tp + fn), 3) if tp + fn else 0.0
+    return summary("forecast_backtest", "Cold-night forecast backtest", "cold_night_recall", recall, nights,
+                   COLD_NIGHT_RECALL_THRESHOLD, recall >= COLD_NIGHT_RECALL_THRESHOLD,
+                   f"{tp} of {tp + fn} cold nights flagged in {nights} backtested nights; " + "; ".join(detail))
+
+
 def main(argv):
     ensure_utf8()
     refresh = "--refresh" in argv
@@ -255,6 +274,7 @@ def main(argv):
                     "persistence_baseline": "no forecast: godi_night_min uses last night's actual, next_morning_min uses today's actual morning minimum"},
         "periods": out_periods,
     }
+    payload["summary"] = summarize(out_periods)
     path = write_result("forecast_backtest", payload)
     print("wrote", path)
     return 0

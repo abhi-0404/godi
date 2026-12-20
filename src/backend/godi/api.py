@@ -10,7 +10,7 @@ import uuid
 from datetime import date, timedelta
 from decimal import Decimal
 
-from . import coach, district, escalation, notify, risk, rules, store, sweep, timeutil, voice
+from . import coach, district, escalation, metrics, notify, quality, risk, rules, store, sweep, timeutil, voice
 
 log = logging.getLogger(__name__)
 
@@ -23,6 +23,8 @@ CORS = {
 FEET = {"warm", "cold", "unknown"}
 FEEDING = {"good", "poor", "unknown"}
 DEFAULT_ASHA = "A1"
+SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,16}$")
+MAX_WORDS = 500  # per-word Transcribe confidences accepted with a transcript
 
 
 class ApiError(Exception):
@@ -85,7 +87,8 @@ def _date(value, key="date", default=None) -> date:
 def _baby(baby_id: str) -> dict:
     baby = store.get_baby(baby_id)
     if not baby:
-        raise ApiError(404, "baby not found", baby_id=baby_id)
+        extra = {"baby_id": baby_id} if SAFE_ID.match(baby_id) else {}  # never echo arbitrary input back
+        raise ApiError(404, "baby not found", **extra)
     return baby
 
 
@@ -128,6 +131,12 @@ def get_tonight(req):
         c = latest.get(r["baby_id"])
         r["latest_status"] = c["status"] if c else None
         r["latest_checkin_at"] = c["ts"] if c else None
+        if not r.get("why"):  # rows stored before the why-first list existed
+            try:  # the stored score did not use today's check-in, so explain it without one
+                r["why"] = risk.why_for_row(r, sweep._now_for(day), None)
+            except Exception as e:  # one odd row must never take the whole list down
+                log.warning("why_for_row failed for %s: %s", r.get("baby_id"), type(e).__name__)
+                r["why"] = []
     rows.sort(key=lambda r: (-r["score"], r["age_days"]))
     min_c = rows[0].get("forecast_min_c") if rows else _tonight_min(day.isoformat())
     confidence = store.get_night_meta(day.isoformat()).get("confidence")
@@ -164,9 +173,9 @@ def _answers(body: dict) -> dict:
         feet = "unknown"
     if feeding is None:
         feeding = "unknown"
-    if feet not in FEET:
+    if not isinstance(feet, str) or feet not in FEET:
         raise ApiError(400, "feet must be warm, cold or unknown")
-    if feeding not in FEEDING:
+    if not isinstance(feeding, str) or feeding not in FEEDING:
         raise ApiError(400, "feeding must be good, poor or unknown")
     lethargic = body.get("lethargic")  # None means not answered, which is never treated as "no"
     if lethargic is not None and not isinstance(lethargic, bool):
@@ -184,19 +193,58 @@ def _answers(body: dict) -> dict:
     else:
         temp = None
     transcript = _str(body, "transcript", required=False)
+    inputs = {  # where each answer came from: tap (sure), voice (parser confidence) or missing
+        "feet": _input(feet, "unknown"), "feeding": _input(feeding, "unknown"),
+        "lethargic": _input(lethargic, None), "temp_c": _input(temp, None),
+    }
+    _voice_confidence(body.get("voice_confidence"), inputs)
     if transcript:  # spoken answers only fill what the taps left unknown, never override a tap
-        heard = voice.parse_answers(transcript)
+        words = body.get("transcript_words")
+        if words is not None and (not isinstance(words, list) or len(words) > MAX_WORDS):
+            raise ApiError(400, "transcript_words must be a list of {text, confidence}")
+        heard = voice.parse_detailed(transcript, words)
         if feet == "unknown":
-            feet = heard["feet"]
+            feet = _heard(inputs, "feet", heard["feet"], "unknown")
         if feeding == "unknown":
-            feeding = heard["feeding"]
-        if heard["lethargic"] is True:  # a heard danger sign always counts
-            lethargic = True
+            feeding = _heard(inputs, "feeding", heard["feeding"], "unknown")
+        if heard["lethargic"]["value"] is True:  # a heard danger sign always counts
+            lethargic = _heard(inputs, "lethargic", heard["lethargic"], None)
         elif lethargic is None:
-            lethargic = heard["lethargic"]
+            lethargic = _heard(inputs, "lethargic", heard["lethargic"], None)
         if temp is None:
-            temp = heard["temp_c"]
-    return {"feet": feet, "feeding": feeding, "lethargic": lethargic, "temp_c": temp, "transcript": transcript}
+            temp = _heard(inputs, "temp_c", heard["temp_c"], None)
+    return {"feet": feet, "feeding": feeding, "lethargic": lethargic, "temp_c": temp, "transcript": transcript,
+            "inputs": inputs}
+
+
+def _voice_confidence(given, inputs: dict) -> None:
+    """Fields the browser says were spoken (already parsed via GET /voice/parse): {field: confidence 0-1}."""
+    if given is None:
+        return
+    if not isinstance(given, dict):
+        raise ApiError(400, "voice_confidence must be an object like {feeding: 0.62}")
+    for field, c in given.items():
+        if field not in inputs:
+            raise ApiError(400, f"voice_confidence has an unknown field: {field[:20]}")
+        if isinstance(c, bool) or not isinstance(c, (int, float)) or not 0 <= c <= 1:
+            raise ApiError(400, "voice_confidence values must be numbers from 0 to 1")
+        if inputs[field]["via"] != "missing":  # a field with no answer has nothing to be unsure about
+            inputs[field].update(via="voice", confidence=round(float(c), 2))
+            if c < rules.CONFIRM_BELOW:
+                inputs[field]["needs_confirm"] = True
+
+
+def _input(value, missing) -> dict:
+    return {"value": value, "via": "missing" if value == missing else "tap", "confidence": 1.0}
+
+
+def _heard(inputs: dict, field: str, h: dict, missing):
+    """Record a spoken answer (with the parser's confidence) in the explanation inputs and return its value."""
+    if h["value"] != missing:
+        inputs[field] = {"value": h["value"], "via": "voice", "confidence": h["confidence"]}
+        if h["needs_confirm"]:
+            inputs[field]["needs_confirm"] = True
+    return h["value"]
 
 
 def post_checkin(req):
@@ -206,7 +254,14 @@ def post_checkin(req):
     _ensure_night(timeutil.today())
     today = timeutil.today().isoformat()
 
-    t = rules.triage(answers["feet"], answers["feeding"], answers["lethargic"], answers["temp_c"])
+    # A doubtful spoken answer can raise the status, never lower it (rules.apply_confidence).
+    inputs = answers["inputs"]
+    safe, treated = rules.apply_confidence(
+        {k: answers[k] for k in ("feet", "feeding", "lethargic", "temp_c")},
+        {k: v["confidence"] for k, v in inputs.items()})
+    for field, read_as in treated.items():
+        inputs[field]["treated_as"] = read_as
+    t = rules.triage(safe["feet"], safe["feeding"], safe["lethargic"], safe["temp_c"])
     advice = coach.coach(
         t.status, t.reasons_hi, age_days=risk.age_days(baby, timeutil.today()),
         weight_g=baby.get("birth_weight_g"), min_c=_tonight_min(today), mother_name=baby.get("mother_name"))
@@ -219,7 +274,7 @@ def post_checkin(req):
     ts = timeutil.now_iso()
     store.put_checkin(baby["id"], {
         "ts": ts, "status": t.status, "reasons": t.reasons, "reasons_hi": t.reasons_hi,
-        "answers": {k: answers[k] for k in ("feet", "feeding", "lethargic", "temp_c")},
+        "answers": safe,
         "transcript": answers["transcript"], "coaching_hi": advice["text"],
         "coaching_source": advice["source"],
     })
@@ -229,11 +284,13 @@ def post_checkin(req):
                          "reasons": t.reasons, "coaching_source": advice["source"]}))
 
     resp = {"status": t.status, "reasons_hi": t.reasons_hi, "coaching_hi": advice["text"],
-            "coaching_source": advice["source"]}
+            "coaching_source": advice["source"], "coaching_check": advice["coaching_check"],
+            "explanation": rules.explain(t, inputs)}
     if audio:
         resp["audio_url"] = audio
     if t.status == rules.RED:
         resp["alert_id"] = _raise_alert(baby, t.reasons_hi, ts)
+    metrics.record_checkin(resp)
     return resp
 
 
@@ -287,6 +344,9 @@ def get_voice_parse(req):
         raise ApiError(502, "could not read the transcription, please tap the answers instead")
     if result["status"] == "COMPLETED":
         result["answers"] = voice.parse_answers(result["transcript"])
+        detail = voice.parse_detailed(result["transcript"], result.get("words"))
+        result["confidence"] = {f: d["confidence"] for f, d in detail.items()}
+        result["needs_confirm"] = [f for f, d in detail.items() if d["needs_confirm"]]
     return result
 
 
@@ -393,6 +453,11 @@ def get_telegram_updates(req):
     return notify.get_updates()
 
 
+def get_quality(req):
+    """Public, read-only: eval results, build id and live counts. No personal data."""
+    return quality.report()
+
+
 ROUTES = [
     ("GET", r"/", health),
     ("GET", r"/health", health),
@@ -413,6 +478,7 @@ ROUTES = [
     ("POST", r"/admin/backfill", post_admin_backfill),
     ("POST", r"/telegram/register", post_telegram_register),
     ("GET", r"/telegram/updates", get_telegram_updates),
+    ("GET", r"/quality", get_quality),
 ]
 _COMPILED = [(m, re.compile(p + "$"), fn) for m, p, fn in ROUTES]
 

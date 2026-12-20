@@ -29,3 +29,10 @@ def write_result(name: str, payload: dict) -> Path:
 
 def pct(n, d):
     return round(100.0 * n / d, 1) if d else None
+
+
+def summary(eval_id: str, name_en: str, metric: str, value, n: int, threshold, passed: bool, detail_en: str) -> dict:
+    """One row of GET /quality (see docs/TRUST_CONTRACT.md). Every eval puts its rows under "summary" in
+    its results file: a dict, or a list of dicts when one run reports several numbers."""
+    return {"id": eval_id, "name_en": name_en, "metric": metric, "value": value, "n": n,
+            "threshold": threshold, "passed": bool(passed), "detail_en": detail_en}

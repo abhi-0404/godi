@@ -26,6 +26,10 @@ Parameters:
     Type: String
     Default: '*'
     Description: Frontend URL (for links in Telegram messages), for example https://main.xxxx.amplifyapp.com
+  GitSha:
+    Type: String
+    Default: dev
+    Description: Commit the build was made from. Shown by GET /quality (env var GIT_SHA).
 
 Globals:
   Function:
@@ -37,6 +41,8 @@ Globals:
       SystemLogLevel: WARN
     Timeout: 30
     MemorySize: 512
+    # X-Ray: one trace segment per invocation. SAM adds xray:PutTraceSegments to every function role.
+    Tracing: Active
     # CodeUri is the backend folder. `sam build` copies the source (not .venv, a few hundred KB in
     # total) into .aws-sam/build. There are no pip dependencies: boto3 comes with the Lambda runtime.
     CodeUri: .
@@ -50,12 +56,17 @@ Globals:
         ESCALATION_TIMEOUT_S: !Ref EscalationTimeoutSeconds
         MODEL_ID: global.amazon.nova-2-lite-v1:0
         BEDROCK_REGION: ap-south-1
+        GIT_SHA: !Ref GitSha
+        # CloudWatch Embedded Metric Format lines (godi/metrics.py). Set to off to silence them.
+        GODI_METRICS: 'on'
 
 Resources:
   GodiTable:
     Type: AWS::DynamoDB::Table
     Properties:
       BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
       AttributeDefinitions:
         - {AttributeName: PK, AttributeType: S}
         - {AttributeName: SK, AttributeType: S}
@@ -85,6 +96,11 @@ Resources:
             ExposedHeaders: [ETag]
             MaxAge: 3000
 
+  ApiAccessLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
   HttpApi:
     Type: AWS::Serverless::HttpApi
     Properties:
@@ -92,11 +108,19 @@ Resources:
         AllowOrigins: [!Ref FrontendOrigin]
         AllowMethods: ['*']
         AllowHeaders: ['*']
+      # Stage-wide throttle: protects the cost and the Lambda from a request flood.
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 40
+        ThrottlingRateLimit: 20
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiAccessLogs.Arn
+        Format: '{"requestId":"$context.requestId","route":"$context.routeKey","status":"$context.status","latencyMs":"$context.responseLatency","ip":"$context.identity.sourceIp"}'
 
   ApiFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: godi.api.handler
+      # metrics.api_handler stamps the start time (for CheckinLatencyMs) and calls godi.api.handler.
+      Handler: godi.metrics.api_handler
       Description: Godi HTTP API router
       Environment:
         Variables:
@@ -120,12 +144,15 @@ Resources:
               Action:
                 - bedrock:InvokeModel
                 - bedrock:Converse
-              # A global inference profile routes to the region-less foundation model ARN
-              # (arn:aws:bedrock:::foundation-model/...), so it is listed explicitly.
+              # Only Nova 2 Lite. coach.py calls one model id (MODEL_ID, default
+              # global.amazon.nova-2-lite-v1:0) in one region (BEDROCK_REGION, default ap-south-1),
+              # with no other fallback. A global inference profile routes to the foundation model in
+              # any region and to the region-less ARN, so both are listed. The inference-profile
+              # pattern also covers the apac. and us. profiles of the same model, should MODEL_ID change.
               Resource:
-                - arn:aws:bedrock:*::foundation-model/*
-                - arn:aws:bedrock:::foundation-model/*
-                - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/*
+                - arn:aws:bedrock:*::foundation-model/amazon.nova-2-lite-v1:0
+                - arn:aws:bedrock:::foundation-model/amazon.nova-2-lite-v1:0
+                - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/*amazon.nova-2-lite-v1:0
             - Effect: Allow
               # First use of a serverless foundation model auto-enables it through the Marketplace.
               Action:
@@ -159,6 +186,7 @@ Resources:
     Properties:
       Handler: godi.sweep.handler
       Description: Evening cold sweep (18:00 IST)
+      Timeout: 120
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref GodiTable
@@ -169,6 +197,11 @@ Resources:
             ScheduleExpression: cron(0 18 * * ? *)
             ScheduleExpressionTimezone: Asia/Kolkata
             Description: Daily 6 PM IST cold-night sweep
+            RetryPolicy:
+              MaximumRetryAttempts: 2
+              MaximumEventAgeInSeconds: 3600
+            DeadLetterConfig:
+              Type: SQS
 
   NotifyAshaFunction:
     Type: AWS::Serverless::Function
@@ -197,6 +230,8 @@ Resources:
     Type: AWS::Serverless::StateMachine
     Properties:
       Type: STANDARD
+      Tracing:
+        Enabled: true
       Policies:
         - LambdaInvokePolicy:
             FunctionName: !Ref NotifyAshaFunction
@@ -233,12 +268,129 @@ Resources:
             Parameters:
               FunctionName: ${NotifyAnmArn}
               Payload.$: $
+            # Transient Lambda service errors only. Not added to NotifyAsha: a retried waitForTaskToken
+            # invoke could send the ASHA a second Telegram alert, and its Catch already escalates to the ANM.
+            Retry:
+              - ErrorEquals: [Lambda.ServiceException, Lambda.AWSLambdaException, Lambda.SdkClientException, Lambda.TooManyRequestsException]
+                IntervalSeconds: 2
+                MaxAttempts: 3
+                BackoffRate: 2
             ResultPath: $.anm
             Next: EscalatedToAnm
           Resolved:
             Type: Succeed
           EscalatedToAnm:
             Type: Succeed
+
+  GodiDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: godi-live
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {"type": "text", "x": 0, "y": 0, "width": 24, "height": 2,
+             "properties": {"markdown": "# Godi live\nCheck-ins, RED alerts and escalations, straight from the running stack (ap-south-1). All data is fictional."}},
+            {"type": "metric", "x": 0, "y": 2, "width": 8, "height": 6,
+             "properties": {"title": "Check-ins by status", "view": "timeSeries", "stacked": true, "region": "${AWS::Region}",
+               "stat": "Sum", "period": 300,
+               "metrics": [
+                 ["Godi", "CheckIns", "Status", "GREEN", {"color": "#2ca02c"}],
+                 ["Godi", "CheckIns", "Status", "YELLOW", {"color": "#ff7f0e"}],
+                 ["Godi", "CheckIns", "Status", "RED", {"color": "#d62728"}]
+               ]}},
+            {"type": "metric", "x": 8, "y": 2, "width": 8, "height": 6,
+             "properties": {"title": "RED alerts raised", "view": "timeSeries", "region": "${AWS::Region}",
+               "stat": "Sum", "period": 300,
+               "metrics": [["Godi", "RedAlerts", {"color": "#d62728"}]]}},
+            {"type": "metric", "x": 16, "y": 2, "width": 8, "height": 6,
+             "properties": {"title": "Check-in latency (ms) p50 and p95", "view": "timeSeries", "region": "${AWS::Region}",
+               "period": 300,
+               "metrics": [
+                 ["Godi", "CheckinLatencyMs", {"stat": "p50", "label": "p50"}],
+                 ["Godi", "CheckinLatencyMs", {"stat": "p95", "label": "p95"}]
+               ]}},
+            {"type": "metric", "x": 0, "y": 8, "width": 8, "height": 6,
+             "properties": {"title": "API Lambda errors", "view": "timeSeries", "region": "${AWS::Region}",
+               "stat": "Sum", "period": 300,
+               "metrics": [["AWS/Lambda", "Errors", "FunctionName", "${ApiFunction}", {"color": "#d62728"}]]}},
+            {"type": "metric", "x": 8, "y": 8, "width": 8, "height": 6,
+             "properties": {"title": "API Lambda duration p95 (ms)", "view": "timeSeries", "region": "${AWS::Region}",
+               "stat": "p95", "period": 300,
+               "metrics": [["AWS/Lambda", "Duration", "FunctionName", "${ApiFunction}"]]}},
+            {"type": "metric", "x": 16, "y": 8, "width": 8, "height": 6,
+             "properties": {"title": "Coaching source and low-confidence inputs", "view": "timeSeries", "region": "${AWS::Region}",
+               "stat": "Sum", "period": 300,
+               "metrics": [
+                 ["Godi", "CoachingSource", "Source", "template"],
+                 ["Godi", "CoachingSource", "Source", "bedrock"],
+                 ["Godi", "LowConfidenceInputs"]
+               ]}},
+            {"type": "metric", "x": 0, "y": 14, "width": 12, "height": 6,
+             "properties": {"title": "RED escalation (Step Functions)", "view": "timeSeries", "region": "${AWS::Region}",
+               "stat": "Sum", "period": 300,
+               "metrics": [
+                 ["AWS/States", "ExecutionsStarted", "StateMachineArn", "${EscalationStateMachine}"],
+                 ["AWS/States", "ExecutionsSucceeded", "StateMachineArn", "${EscalationStateMachine}", {"color": "#2ca02c"}],
+                 ["AWS/States", "ExecutionsFailed", "StateMachineArn", "${EscalationStateMachine}", {"color": "#d62728"}]
+               ]}},
+            {"type": "metric", "x": 12, "y": 14, "width": 12, "height": 6,
+             "properties": {"title": "API Gateway 4xx and 5xx", "view": "timeSeries", "region": "${AWS::Region}",
+               "stat": "Sum", "period": 300,
+               "metrics": [
+                 ["AWS/ApiGateway", "4xx", "ApiId", "${HttpApi}", {"color": "#ff7f0e"}],
+                 ["AWS/ApiGateway", "5xx", "ApiId", "${HttpApi}", {"color": "#d62728"}]
+               ]}}
+          ]
+        }
+
+  Api5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: godi-api-5xx
+      AlarmDescription: The HTTP API returned a 5xx in the last 5 minutes.
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - {Name: ApiId, Value: !Ref HttpApi}
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  EscalationFailedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: godi-escalation-failed
+      AlarmDescription: A RED escalation state machine execution failed.
+      Namespace: AWS/States
+      MetricName: ExecutionsFailed
+      Dimensions:
+        - {Name: StateMachineArn, Value: !Ref EscalationStateMachine}
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  SweepErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: godi-sweep-errors
+      AlarmDescription: The 18:00 IST sweep function errored in the last 5 minutes.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - {Name: FunctionName, Value: !Ref SweepFunction}
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
 
 Outputs:
   ApiUrl:
@@ -250,3 +402,5 @@ Outputs:
     Value: !Ref AudioBucket
   StateMachineArn:
     Value: !Ref EscalationStateMachine
+  DashboardName:
+    Value: godi-live

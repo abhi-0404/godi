@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T11:08:04Z",
+  "generated_at": "2026-12-20T12:40:19Z",
   "eval": "forecast_backtest",
   "alert_rule": "forecast night minimum <= 10 C (godi.risk.COLD_NIGHT_C)",
   "truth": "Open-Meteo archive (ERA5 reanalysis), not weather-station readings",
@@ -8199,5 +8199,15 @@
         ]
       }
     }
+  },
+  "summary": {
+    "id": "forecast_backtest",
+    "name_en": "Cold-night forecast backtest",
+    "metric": "cold_night_recall",
+    "value": 0.794,
+    "n": 640,
+    "threshold": 0.75,
+    "passed": true,
+    "detail_en": "304 of 383 cold nights flagged in 640 backtested nights; winter_2024_25: MAE 0.81 C, recall 0.854 (persistence baseline 0.865); winter_2023_24: MAE 1.4 C, recall 0.745 (persistence baseline 0.966)"
   }
 }

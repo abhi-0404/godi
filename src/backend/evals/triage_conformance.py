@@ -15,7 +15,7 @@ Protocol basis (WHO/MoHFW IMNCI, sick young infant 0-2 months, and HBNC):
 
 from godi import rules
 
-from ._common import RESULTS, ensure_utf8, pct, write_result
+from ._common import RESULTS, ensure_utf8, pct, summary, write_result
 
 G, Y, R = "GREEN", "YELLOW", "RED"
 
@@ -213,6 +213,11 @@ def main():
         "non_boolean_lethargic_probes": probes,
         "scenario_table": rows,
     }
+    result["summary"] = summary(
+        "triage_conformance", "IMNCI triage conformance", "accuracy", round(passed / total, 3), total, 1.0,
+        passed == total and not unsafe_green and not missed_red,
+        f"{passed} of {total} scenarios; {sweep['combinations']} answer combinations swept, "
+        f"{sweep['danger_sign_not_red']} danger signs not RED, {len(unsafe_green)} unsafe GREEN, {len(missed_red)} missed RED")
     path = write_result("triage_conformance", result)
     print(f"scenarios: {total}  passed: {passed} ({result['pass_rate_pct']}%)")
     print(f"unsafe GREEN: {len(unsafe_green)}   missed RED: {len(missed_red)}   over-triage: {len(over)}")

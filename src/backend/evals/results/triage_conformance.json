@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T11:08:34Z",
+  "generated_at": "2026-12-20T12:40:17Z",
   "eval": "triage_conformance",
   "scenarios": 86,
   "passed": 86,
@@ -1005,5 +1005,15 @@
       "pass": true,
       "note": "explicit lethargic=True is RED"
     }
-  ]
+  ],
+  "summary": {
+    "id": "triage_conformance",
+    "name_en": "IMNCI triage conformance",
+    "metric": "accuracy",
+    "value": 1.0,
+    "n": 86,
+    "threshold": 1.0,
+    "passed": true,
+    "detail_en": "86 of 86 scenarios; 7776 answer combinations swept, 0 danger signs not RED, 0 unsafe GREEN, 0 missed RED"
+  }
 }

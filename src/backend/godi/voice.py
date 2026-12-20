@@ -12,6 +12,8 @@ import unicodedata
 import urllib.request
 import uuid
 
+from .rules import CONFIRM_BELOW
+
 log = logging.getLogger(__name__)
 
 VOICE_ID = "Kajal"
@@ -127,8 +129,22 @@ def start_transcription(key: str) -> str:
     return name
 
 
+def _word_confidences(items) -> list:
+    """[{"text", "confidence"}] for the spoken words in a Transcribe result (punctuation items are skipped)."""
+    words = []
+    for item in items or []:
+        if not isinstance(item, dict) or item.get("type") != "pronunciation":
+            continue
+        best = (item.get("alternatives") or [{}])[0]
+        try:
+            words.append({"text": str(best["content"]), "confidence": round(float(best["confidence"]), 3)})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return words
+
+
 def transcription_result(job_name: str, fetch=None) -> dict:
-    """{"status": "IN_PROGRESS"} | {"status": "COMPLETED", "transcript": str} | {"status": "FAILED", "error": str}.
+    """{"status": "IN_PROGRESS"} | {"status": "COMPLETED", "transcript": str, "words": [...]} | {"status": "FAILED", "error": str}.
 
     QUEUED counts as IN_PROGRESS. Raises whatever boto3 raises if the job does not exist.
     """
@@ -137,8 +153,10 @@ def transcription_result(job_name: str, fetch=None) -> dict:
     status = job["TranscriptionJobStatus"]
     if status == "COMPLETED":
         data = (fetch or _fetch_json)(job["Transcript"]["TranscriptFileUri"])
-        transcripts = (data.get("results") or {}).get("transcripts") or [{}]
-        return {"status": "COMPLETED", "transcript": (transcripts[0].get("transcript") or "").strip()}
+        results = data.get("results") or {}
+        transcripts = results.get("transcripts") or [{}]
+        return {"status": "COMPLETED", "transcript": (transcripts[0].get("transcript") or "").strip(),
+                "words": _word_confidences(results.get("items"))}
     if status == "FAILED":
         return {"status": "FAILED", "error": job.get("FailureReason") or "transcription failed"}
     return {"status": "IN_PROGRESS"}
@@ -172,46 +190,57 @@ _FILL = r"(?:(?:रहा|रही|रहे|है|हैं|raha|rahi|rahe|ha
 _WORD_REST = r"[^\s,।.?!]*"
 _DB = r"(?<![\u0900-\u097f])"  # Devanagari word start (\b does not work on matras)
 
-# feeding
-_POOR_FEEDING = [_re(p) for p in (
+# feeding. "strong" patterns say it outright; "weak" ones describe reduced or indirect intake, or are a
+# bare keyword, so they are right less often (they lower the confidence, never the reading).
+_POOR_STRONG = [_re(p) for p in (
     rf"{_NAHI}\s*(?:पी|पि|चूस|चुस|ले\s*र)",
     r"(?:nahi|nahin|nhi)\s*(?:pi|pee|peet|chus|le\b)",
     rf"(?:दूध|दुध|स्तनपान|फीड|doodh|dudh|milk|feed)\s*(?:भी\s*)?(?:पी\s*)?{_NAHI}",
     rf"(?:पी|पि|चूस|चुस|pi|pee|chus){_WORD_REST}\s*{_FILL}{_NAHI}",
-    r"(?:कम|थोडा|kam|thoda)\s*(?:ही\s*|hi\s*)?(?:दूध\s*|doodh\s*|milk\s*)?(?:पी|पि|pi|pee)",
     r"\bnot\s+(?:feeding|feed|drinking|drink|sucking|suck|taking|eating|latching|breastfeeding)",
     r"\bno\s+(?:feeding|milk)\b",
     r"\brefus\w*|\bwon'?t\s+(?:feed|drink|eat|suck)|\b(?:stopped|stop)\s+(?:feeding|drinking)",
     r"\bpoor(?:ly)?\s+feed|\bfeed\w*\s+(?:poor|badly|bad|less)",
-    # drinks less / will not latch or pull / barely fed
-    r"(?:पीना|पीने|पिना)\s*(?:कम|बंद|बन्द)",
+    r"(?:पीना|पीने|पिना)\s*(?:बंद|बन्द)",
     rf"(?:खींच|खीच|पकड़|पकड|चूस){_WORD_REST}\s*{_FILL}{_NAHI}",
-    r"\b(?:barely|hardly)\s+(?:feed|fed|drink|drank|suck|sucked|taking)",
-    r"\bonly\s+fed\s+(?:once|twice)|\bfed\s+(?:only\s+)?(?:once|twice)\s+since",
     r"\b(?:cannot|can'?t|unable\s+to)\s+(?:latch|suck|feed|drink)",
     rf"(?:लेता|लेती|लेते)\s*(?:ही\s*|भी\s*)?{_NAHI}",  # "मुँह में लेता ही नहीं"
     r"\b(?:leta|leti)\s*(?:hi\s*|bhi\s*)?(?:nahi|nahin|nhi)\b",
+)]
+_POOR_WEAK = [_re(p) for p in (
+    r"(?:कम|थोडा|kam|thoda)\s*(?:ही\s*|hi\s*)?(?:दूध\s*|doodh\s*|milk\s*)?(?:पी|पि|pi|pee)",
+    r"(?:पीना|पीने|पिना)\s*कम",
+    r"\b(?:barely|hardly)\s+(?:feed|fed|drink|drank|suck|sucked|taking)",
+    r"\bonly\s+fed\s+(?:once|twice)|\bfed\s+(?:only\s+)?(?:once|twice)\s+since",
     r"(?:मुंह|मुह|muh|munh|mooh)\s*(?:हटा|मोड़|मोड|फेर|hata|mod|fer)",  # turns the mouth away from the breast
 )]
-_GOOD_FEEDING = [_re(p) for p in (
+_POOR_FEEDING = _POOR_STRONG + _POOR_WEAK
+_GOOD_STRONG = [_re(p) for p in (
     r"(?:पी|पि)\s*(?:रहा|रही|रहे)",
     r"(?:पीता|पीती|पीते|पिया|पिलाया|चूस\s*रहा|चूस\s*रही|चूसता|चूसती)",
     r"\b(?:pi|pee)\s*(?:raha|rahi|rahe)\b",
     r"\b(?:peeta|peeti|peete|piya|piyaa|pilaya)\b",
-    r"\b(?:feeding|drinking|sucking|breastfeeding|breastfed|feeds\s+well)\b",
+    r"\b(?:feeds\s+well|fed\s+well)\b",
     r"(?:पियत|पीयत|पियता|पीयता|पियेला|पीएला)",  # Awadhi / Bhojpuri "drinks"
-    r"\b(?:sucked|latched|fed\s+well|drank|drinks)\b",
 )]
+_GOOD_WEAK = [_re(p) for p in (
+    r"\b(?:feeding|drinking|sucking|breastfeeding|breastfed)\b",
+    r"\b(?:sucked|latched|drank|drinks)\b",
+)]
+_GOOD_FEEDING = _GOOD_STRONG + _GOOD_WEAK
 
 # feet
 _COLD = _re(rf"ठ(?:ं|ण्|न्)?[डढ][\u0900-\u097f]*|\bth+a+n+d\w*|\bcold\b|\bchill\w*|\bfreez\w*|\bice\b|{_DB}बर्?फ|\bbaraf")
 _WARM = _re(rf"{_DB}ग(?:र्|र)म[\u0900-\u097f]*|{_DB}गुनगुन[\u0900-\u097f]*|\bga?rm\b|\bgaram\b|\bgunguna\w*|\bwarm\w*")
 _NOT_FEET_WARM = _re(r"\s*(?:कपड|कंबल|कम्बल|चादर|रजाई|टोपी|मोज|स्वेटर|दूध|पानी|कमरा|जगह|kapd|kambal|blanket|clothes|sweater|doodh|milk|water|paani|room)")
 
-# lethargy: words that a following "not" cancels, and phrases that already contain the negation
-_LETHARGY_WORD = _re(
-    rf"{_DB}(?:सुस्त|सुसत|आलस|नींद|निंद|नीद|सोत[ाी]\s*(?:ही\s*)?रह)|\bsust\w*|\bneend\b|\bnind\b|\bsleepy\b|\bdrowsy\b|\blethargi\w*|\bsleeps?\s+a\s+lot")
-_LETHARGY_PHRASE = [_re(p) for p in (
+# lethargy: words that a following "not" cancels, and phrases that already contain the negation.
+# "weak" cues (sleepy, sleeps a lot) fit a healthy newborn too, so they are heard with less confidence.
+_LETHARGY_WORD_STRONG = _re(rf"{_DB}(?:सुस्त|सुसत|आलस)|\bsust\w*|\blethargi\w*")
+_LETHARGY_WORD_WEAK = _re(
+    rf"{_DB}(?:नींद|निंद|नीद|सोत[ाी]\s*(?:ही\s*)?रह)|\bneend\b|\bnind\b|\bsleepy\b|\bdrowsy\b|\bsleeps?\s+a\s+lot")
+_LETHARGY_WORD = _re(_LETHARGY_WORD_STRONG.pattern + "|" + _LETHARGY_WORD_WEAK.pattern)
+_LETHARGY_PHRASE_STRONG = [_re(p) for p in (
     rf"{_DB}(?:उठ|जाग|जग|हिल|होश|रो|रोता|रोती|हरकत|आंख){_WORD_REST}\s*(?:भी\s*|ही\s*)?{_FILL}{_NAHI}",
     rf"{_NAHI}\s*(?:उठ|जाग|जग|हिल|रो\b|रोता|रोती|आंख)",
     r"\bnot\s+(?:waking|wake|responding|moving|crying|active|alert)",
@@ -219,10 +248,13 @@ _LETHARGY_PHRASE = [_re(p) for p in (
     r"\b(?:uth|jag|jaag|hil|hosh)\w*\s*(?:(?:raha|rahi|rahe|hai|hain)\s*){0,2}(?:nahi|nahin|nhi)",
     r"(?:nahi|nahin|nhi)\s*(?:uth|jag|jaag|hil|ro\b)",
     r"बेहोश|बेजान|निढाल|\bbehosh\b|\bnidhal\b",
+)]
+_LETHARGY_PHRASE_WEAK = [_re(p) for p in (
     # "sleeps a lot / all day" (Hindi, Awadhi/Bhojpuri "sovat")
     rf"(?:बहुत|ज़्यादा|ज्यादा|दिन\s*भर|पूरा\s*दिन|सारा\s*दिन|हर\s*समय){_WORD_REST}?\s*(?:सोत|सोव|सो\s*रह|सोए|सोया)",
     r"\b(?:bahut|zyada|jyada|din\s*bhar)\s+(?:sota|soti|so\s*raha|so\s*rahi|sovat)",
 )]
+_LETHARGY_PHRASE = _LETHARGY_PHRASE_STRONG + _LETHARGY_PHRASE_WEAK
 _AFTER_NEGATION = _re(rf"\s*(?:(?:बहुत|बिल्कुल|bilkul|bahut|very)\s*)?(?:तो\s*|ही\s*)?{_FILL}{_NAHI}")
 _BEFORE_NEGATION = re.compile(r"(?:\bnot|\bno|\bnever|\bnahi|\bnahin)\s+(?:(?:very|bahut|so)\s+)?$")
 
@@ -267,18 +299,43 @@ def _digit(m):
     return "." + (g if g.isdigit() else _DIGIT_WORDS[g])
 
 
-def _parse_temp(t: str):
+def _temp_eval(t: str):
+    """(value, confidence, snippet) for the temperature in normalized text; (None, 1.0, None) if none.
+
+    Confidence: a decimal number read as digits is clearest; a whole number, number words, "saadhe" or a
+    Fahrenheit reading (converted) are one inference away; two different plausible readings conflict.
+    """
+    inferred = False
     for pat, val in _TENS_WORDS:
-        t = pat.sub(val, t)
-    t = _SADHE.sub(r"\1.5", t)
-    t = _AFTER_POINT.sub(_digit, t)
+        new = pat.sub(val, t)
+        inferred = inferred or new != t
+        t = new
+    new = _SADHE.sub(r"\1.5", t)
+    inferred = inferred or new != t
+    t = new
+    new = _AFTER_POINT.sub(_digit, t)
+    inferred = inferred or new != t
+    t = new
+    found = []  # (celsius, whole_number, fahrenheit, snippet)
     for m in _NUMBER.finditer(t):
         v = float(f"{m.group(1)}.{m.group(2) or 0}")
         if 30 <= v <= 43:
-            return round(v, 1)
-        if 90 <= v <= 106:  # Fahrenheit thermometer
-            return round((v - 32) * 5 / 9, 1)
-    return None
+            found.append((round(v, 1), m.group(2) is None, False, m.group(0)))
+        elif 90 <= v <= 106:  # Fahrenheit thermometer
+            found.append((round((v - 32) * 5 / 9, 1), m.group(2) is None, True, m.group(0)))
+    if not found:
+        return None, 1.0, None
+    value, whole, fahrenheit, snippet = found[0]
+    conf = CONF_CLEAR
+    if whole or inferred or fahrenheit:
+        conf = CONF_INFERRED
+    if len({f[0] for f in found}) > 1:
+        conf = min(conf, CONF_CONFLICT)
+    return value, conf, snippet
+
+
+def _parse_temp(t: str):
+    return _temp_eval(t)[0]
 
 
 def _negated_after(t: str, end: int) -> bool:
@@ -289,41 +346,201 @@ def _negated(t: str, m) -> bool:
     return _negated_after(t, m.end()) or bool(_BEFORE_NEGATION.search(t[:m.start()]))
 
 
-def _feet(t: str) -> str:
-    cold = warm = False
+# ---- per-field confidence -----------------------------------------------------------
+# Every field the parser returns also gets a confidence from 0 to 1, from how it was matched:
+#   clear keyword or phrase 0.95 | weak or indirect cue 0.8 | negated or inferred reading 0.85 and below |
+#   dialect wording capped at 0.85 | hedged ("shayad", "maybe") capped at 0.6 | conflicting cues 0.55 |
+#   a word Transcribe was unsure of scales it down (factor 0.4 + 0.6 * word confidence).
+# Below CONFIRM_BELOW (rules.CONFIRM_BELOW) the field needs a tap to confirm. The reading itself never
+# changes with confidence: the safety rule that acts on low confidence lives in rules.apply_confidence.
+
+CONF_CLEAR = 0.95
+CONF_WEAK = 0.8
+CONF_INFERRED = 0.85
+CONF_DIALECT_CAP = 0.85
+CONF_HEDGE_CAP = 0.6
+CONF_CONFLICT = 0.55
+CONF_DENIAL = 0.8  # "not lethargic" is less reliable than "lethargic"
+CONF_DENIAL_WEAK = 0.65  # "no sleepiness" can also mean the baby cannot sleep
+
+_CLAUSE_BREAK = _re(
+    r"[,।.?!;\n]|(?<![\u0900-\u097f])(?:लेकिन|मगर|परंतु)(?![\u0900-\u097f])|\b(?:but|lekin|magar|however|though)\b")
+_HEDGE = _re(
+    r"शायद|पता\s*नही[ंीि]?|लगता\s*है|कभी\s*कभी|कभी-कभी|\bmaybe\b|\bperhaps\b|\bnot\s+sure\b|\bi\s+think\b|"
+    r"\bprobably\b|\bshayad\b|\bpata\s+nahi\w*|\blagta\b|\bkabhi\s*kabhi\b|\bsometimes\b")
+_DIALECT = _re(
+    r"नइखे|नइखी|नैखे|नैखी|नाहीं|नाही|पियत|पीयत|पियता|पीयता|पियेला|पीएला|सोवत|सोव\b|\bnaikhe\b|\bnaikhi\b|"
+    r"\bnaahi\w*|\bsovat\b|\bpiyat\b|\bpiyela\b")
+
+
+def _clause_bounds(t: str, pos: int):
+    """(start, end) of the clause around `pos`: text between punctuation or a contrast word."""
+    start, end = 0, len(t)
+    for m in _CLAUSE_BREAK.finditer(t):
+        if m.end() <= pos:
+            start = m.end()
+        elif m.start() >= pos:
+            end = m.start()
+            break
+    return start, end
+
+
+def _cap(conf: float, t: str, pos: int) -> float:
+    """Apply the hedge and dialect caps using the clause the evidence sits in."""
+    s, e = _clause_bounds(t, pos)
+    clause = t[s:e]
+    if _HEDGE.search(clause):
+        conf = min(conf, CONF_HEDGE_CAP)
+    if _DIALECT.search(clause):
+        conf = min(conf, CONF_DIALECT_CAP)
+    return conf
+
+
+def _first(patterns, t):
+    for p in patterns:
+        m = p.search(t)
+        if m:
+            return m
+    return None
+
+
+_COLD_EXACT = {_fold(w) for w in ("ठंडे", "ठंडा", "ठंडी", "ठंड", "ठण्डे", "ठण्डा", "ठण्डी", "ठंढे", "ठंढा", "ठंढी", "thanda", "thande", "thandi", "cold")}
+_WARM_EXACT = {_fold(w) for w in ("गर्म", "गरम", "garam", "warm", "garm")}
+
+
+def _feet_eval(t: str):
+    """(value, confidence, snippet, pos). Value logic: cold beats warm; negation flips a cue."""
+    cold, warm = [], []  # (confidence, snippet, pos) of cues that read as cold / as warm
     for m in _COLD.finditer(t):
-        if _negated(t, m):
-            warm = True  # "thande nahi hain"
-        else:
-            cold = True
+        neg = _negated(t, m)
+        base = CONF_CLEAR if m.group(0) in _COLD_EXACT else CONF_WEAK
+        (warm if neg else cold).append((base - (0.1 if neg else 0.0), m.group(0), m.start()))
     for m in _WARM.finditer(t):
         if _NOT_FEET_WARM.match(t, m.end()):
             continue  # "garam kapde", "garam doodh": not about the feet
-        if _negated(t, m):
-            cold = True  # "garam nahi hain"
-        else:
-            warm = True
-    return "cold" if cold else "warm" if warm else "unknown"
+        neg = _negated(t, m)
+        base = CONF_CLEAR if m.group(0) in _WARM_EXACT else CONF_WEAK
+        (cold if neg else warm).append((base - (0.1 if neg else 0.0), m.group(0), m.start()))
+    if not cold and not warm:
+        return "unknown", 1.0, None, 0
+    side = cold or warm
+    conf, snippet, pos = max(side)
+    if cold and warm:
+        conf = min(conf, CONF_CONFLICT)
+    return ("cold" if cold else "warm"), _cap(conf, t, pos), snippet, pos
+
+
+def _feeding_eval(t: str):
+    poor_strong, poor_weak = _first(_POOR_STRONG, t), _first(_POOR_WEAK, t)
+    good_strong, good_weak = _first(_GOOD_STRONG, t), _first(_GOOD_WEAK, t)
+    if poor_strong or poor_weak:  # poor wins over good, as before
+        m = poor_strong or poor_weak
+        conf = CONF_CLEAR if poor_strong else CONF_WEAK
+        # a clause that says "good" while no clause nearby says "poor" contradicts the poor reading
+        poor_clauses = {_clause_bounds(t, x.start()) for p in _POOR_FEEDING for x in p.finditer(t)}
+        for p in _GOOD_FEEDING:
+            for g in p.finditer(t):
+                if _clause_bounds(t, g.start()) not in poor_clauses:
+                    conf = min(conf, CONF_CONFLICT)
+        return "poor", _cap(conf, t, m.start()), m.group(0), m.start()
+    if good_strong or good_weak:
+        m = good_strong or good_weak
+        return "good", _cap(CONF_CLEAR if good_strong else CONF_WEAK, t, m.start()), m.group(0), m.start()
+    return "unknown", 1.0, None, 0
+
+
+def _lethargic_eval(t: str):
+    """True if a danger sign is heard, False only if explicitly denied, None if not mentioned."""
+    positives, denials = [], []  # (confidence, snippet, pos)
+    for lst, conf in ((_LETHARGY_PHRASE_STRONG, 0.9), (_LETHARGY_PHRASE_WEAK, 0.7)):
+        for p in lst:
+            for m in p.finditer(t):
+                positives.append((conf, m.group(0), m.start()))
+    for pat, pos_conf, deny_conf in ((_LETHARGY_WORD_STRONG, 0.9, CONF_DENIAL),
+                                     (_LETHARGY_WORD_WEAK, 0.7, CONF_DENIAL_WEAK)):
+        for m in pat.finditer(t):
+            if _negated(t, m):
+                denials.append((deny_conf, m.group(0), m.start()))
+            else:
+                positives.append((pos_conf, m.group(0), m.start()))
+    if positives:
+        conf, snippet, pos = max(positives)
+        if denials:
+            conf = min(conf, CONF_CONFLICT)
+        return True, _cap(conf, t, pos), snippet, pos
+    if denials:
+        conf, snippet, pos = max(denials)
+        return False, _cap(conf, t, pos), snippet, pos
+    return None, 1.0, None, 0
+
+
+def _feet(t: str) -> str:
+    return _feet_eval(t)[0]
 
 
 def _feeding(t: str) -> str:
-    if any(p.search(t) for p in _POOR_FEEDING):
-        return "poor"
-    if any(p.search(t) for p in _GOOD_FEEDING):
-        return "good"
-    return "unknown"
+    return _feeding_eval(t)[0]
 
 
 def _lethargic(t: str):
-    """True if a danger sign is heard, False only if explicitly denied, None if not mentioned."""
-    if any(p.search(t) for p in _LETHARGY_PHRASE):
-        return True
-    denied = False
-    for m in _LETHARGY_WORD.finditer(t):
-        if not _negated(t, m):
-            return True
-        denied = True
-    return False if denied else None
+    return _lethargic_eval(t)[0]
+
+
+def _prepare_words(words):
+    """[(normalized text, confidence)] from [{"text"|"content": str, "confidence": 0-1}]; bad items are skipped."""
+    out = []
+    for w in words or []:
+        if not isinstance(w, dict):
+            continue
+        text = w.get("text", w.get("content"))
+        try:
+            c = float(w.get("confidence"))
+        except (TypeError, ValueError):
+            continue
+        if isinstance(text, str) and text.strip() and 0.0 <= c <= 1.0:
+            out.append((_norm(text), c))
+    return out
+
+
+def _acoustic(words, snippet):
+    """How sure Transcribe was about the words that carried this answer (min over them), or None.
+
+    With no words in the payload there is nothing to scale by. If none of the words can be matched to the
+    snippet, fall back to the average over the whole transcript.
+    """
+    if not words:
+        return None
+    if snippet:
+        hit = [c for w, c in words if len(w) >= 2 and (w in snippet or snippet in w)]
+        if hit:
+            return min(hit)
+    return sum(c for _, c in words) / len(words)
+
+
+def parse_detailed(transcript: str, words=None) -> dict:
+    """Same readings as parse_answers, each with a confidence:
+
+    {"feet": {"value", "confidence", "needs_confirm"}, "feeding": ..., "lethargic": ..., "temp_c": ...}
+
+    `words` is the optional per-word Transcribe confidence list (see transcription_result). A field that was
+    not mentioned has confidence 1.0: there is nothing to doubt, the rules treat it as missing.
+    """
+    t = _norm(transcript)
+    ws = _prepare_words(words)
+    temp = _temp_eval(t)
+    evals = {
+        "feet": _feet_eval(t)[:3], "feeding": _feeding_eval(t)[:3],
+        "lethargic": _lethargic_eval(t)[:3], "temp_c": temp,
+    }
+    out = {}
+    for field, (value, conf, snippet) in evals.items():
+        if value is not None and value != "unknown":
+            ac = _acoustic(ws, snippet)
+            if ac is not None:
+                conf *= 0.4 + 0.6 * ac
+        conf = round(conf, 2)
+        out[field] = {"value": value, "confidence": conf, "needs_confirm": conf < CONFIRM_BELOW}
+    return out
 
 
 def parse_answers(transcript: str) -> dict:

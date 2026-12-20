@@ -45,7 +45,8 @@ def test_unknown_status_is_never_treated_as_green():
 def test_bedrock_text_used_when_it_passes_checks(status):
     client = FakeBedrock(GOOD[status])
     out = coach.coach(status, ["x"], age_days=9, weight_g=1800, min_c=4.2, mother_name="सुनीता", client=client)
-    assert out == {"text": GOOD[status], "source": "bedrock"}
+    assert (out["text"], out["source"]) == (GOOD[status], "bedrock")
+    assert out["coaching_check"]["passed"] and out["coaching_check"]["fallback_reason"] is None
 
 
 def test_converse_request_shape(monkeypatch):
@@ -69,7 +70,9 @@ def test_default_model_id():
 @pytest.mark.parametrize("error", [TimeoutError("slow"), RuntimeError("AccessDenied"), KeyError("output")])
 def test_any_error_falls_back_to_template(error):
     out = coach.coach("RED", client=FakeBedrock(error=error))
-    assert out == {"text": coach.TEMPLATES["RED"], "source": "template"}
+    assert (out["text"], out["source"]) == (coach.TEMPLATES["RED"], "template")
+    assert out["coaching_check"]["fallback_reason"] == "bedrock_unavailable"
+    assert out["coaching_check"]["llm_confidence"] is None
 
 
 def test_missing_boto3_or_credentials_falls_back(monkeypatch):

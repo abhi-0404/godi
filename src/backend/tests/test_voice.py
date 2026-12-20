@@ -285,7 +285,7 @@ def test_transcription_result_in_progress_completed_failed(aws):
     aws["transcribe"] = FakeTranscribe(["COMPLETED"])
     out = voice.transcription_result(
         "godi-x", fetch=lambda url: {"results": {"transcripts": [{"transcript": " पैर ठंडे हैं "}]}})
-    assert out == {"status": "COMPLETED", "transcript": "पैर ठंडे हैं"}
+    assert out == {"status": "COMPLETED", "transcript": "पैर ठंडे हैं", "words": []}
     aws["transcribe"] = FakeTranscribe(["FAILED"])
     assert voice.transcription_result("godi-x") == {"status": "FAILED", "error": "bad audio"}
 

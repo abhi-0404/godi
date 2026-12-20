@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-12-20T12:44:44Z",
+  "id": "voice_calibration",
+  "name_en": "Voice confidence calibration",
+  "metric": "accuracy_when_confident",
+  "value": 0.99,
+  "n": 102,
+  "threshold": 0.9,
+  "passed": true,
+  "detail_en": "Fields heard with confidence >= 0.9 were right 101 of 102 times (held-out set alone: 16 of 16). Fields below 0.75 (asked to confirm) were right 6 of 7 times.",
+  "bins": [
+    {
+      "lo": 0.9,
+      "hi": 1.0,
+      "bin": "0.9-1.0",
+      "n": 102,
+      "correct": 101,
+      "accuracy": 0.99,
+      "mean_confidence": 0.939
+    },
+    {
+      "lo": 0.75,
+      "hi": 0.9,
+      "bin": "0.75-0.9",
+      "n": 63,
+      "correct": 63,
+      "accuracy": 1.0,
+      "mean_confidence": 0.837
+    },
+    {
+      "lo": 0.0,
+      "hi": 0.75,
+      "bin": "0-0.75",
+      "n": 7,
+      "correct": 6,
+      "accuracy": 0.857,
+      "mean_confidence": 0.65
+    }
+  ],
+  "bins_by_set": {
+    "main": [
+      {
+        "lo": 0.9,
+        "hi": 1.0,
+        "bin": "0.9-1.0",
+        "n": 86,
+        "correct": 85,
+        "accuracy": 0.988,
+        "mean_confidence": 0.94
+      },
+      {
+        "lo": 0.75,
+        "hi": 0.9,
+        "bin": "0.75-0.9",
+        "n": 51,
+        "correct": 51,
+        "accuracy": 1.0,
+        "mean_confidence": 0.837
+      },
+      {
+        "lo": 0.0,
+        "hi": 0.75,
+        "bin": "0-0.75",
+        "n": 7,
+        "correct": 6,
+        "accuracy": 0.857,
+        "mean_confidence": 0.65
+      }
+    ],
+    "holdout": [
+      {
+        "lo": 0.9,
+        "hi": 1.0,
+        "bin": "0.9-1.0",
+        "n": 16,
+        "correct": 16,
+        "accuracy": 1.0,
+        "mean_confidence": 0.938
+      },
+      {
+        "lo": 0.75,
+        "hi": 0.9,
+        "bin": "0.75-0.9",
+        "n": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "mean_confidence": 0.833
+      },
+      {
+        "lo": 0.0,
+        "hi": 0.75,
+        "bin": "0-0.75",
+        "n": 0,
+        "correct": 0,
+        "accuracy": null,
+        "mean_confidence": null
+      }
+    ]
+  }
+}
