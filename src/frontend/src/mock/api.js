@@ -191,7 +191,7 @@ export const mockApi = {
     await sleep();
     const s = load();
     const b = s.babies.find((x) => x.id === id);
-    if (!b) throw new Error("baby not found");
+    if (!b) throw Object.assign(new Error("baby not found"), { status: 404 });
     return { baby: b, checkins: s.checkins.filter((c) => c.baby_id === id).reverse() };
   },
 

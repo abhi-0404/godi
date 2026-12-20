@@ -234,7 +234,7 @@ function Body({ explanation, coachingCheck, source }) {
               </>
             ) : (
               <>
-                सलाह की सुरक्षा जांच <small>Safety check {coachingCheck.passed ? "passed" : "needs review"}: {okCount}/{checks.length}</small>
+                सलाह की सुरक्षा जांच <small>{coachingCheck.passed ? "सुरक्षा जांच पास" : "दोबारा देखना ज़रूरी"}: {okCount}/{checks.length} <span lang="en">Safety check {coachingCheck.passed ? "passed" : "needs review"}</span></small>
               </>
             )}
           </h4>

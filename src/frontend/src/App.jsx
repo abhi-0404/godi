@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { MOCK } from "./api.js";
 import { usePath } from "./hooks.js";
 import Link from "./components/Link.jsx";
@@ -21,9 +22,23 @@ function route(path) {
   return { name: "home" };
 }
 
+// Browser tab title per route: [Hindi, English].
+const TITLES = {
+  home: ["गोदी | ठंडी रात में नवजात की सुरक्षा", "Godi | Newborn safety on cold nights"],
+  mother: ["गोदी | माँ की आज रात की जांच", "Godi | Mother's check tonight"],
+  asha: ["गोदी | आशा दीदी, आज रात", "Godi | ASHA tonight"],
+  replay: ["गोदी | पिछली सर्दी का रिप्ले", "Godi | Last winter replay"],
+  district: ["गोदी | जिला डैशबोर्ड", "Godi | District dashboard"],
+  quality: ["गोदी | भरोसा", "Godi | Trust"],
+};
+
 export default function App() {
   const r = route(usePath());
   const { en, tx } = useLang();
+  useEffect(() => {
+    const [hi, enTitle] = TITLES[r.name];
+    document.title = en ? enTitle : hi;
+  }, [r.name, en]);
   // English mode: English label with the Hindi word small underneath; Hindi mode: today's look.
   const tab = (to, hi, enLabel, active) => (
     <Link to={to} className={`tab${active ? " active" : ""}`} aria-current={active ? "page" : undefined}>

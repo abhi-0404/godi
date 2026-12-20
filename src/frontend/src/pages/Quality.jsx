@@ -19,15 +19,29 @@ function fmtTime(iso) {
   return d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
+// Hindi name and one-line meaning per eval id. The English name and the numbers (detail_en) come from the API.
+const EVAL_HI = {
+  triage_conformance: ["IMNCI नियमों से मिलान", "सभी 86 परिस्थितियाँ और 7,776 जवाब-मेल जाँचे गए, ताकि कोई ख़तरे का संकेत लाल से कम न रहे।"],
+  voice_calibration: ["आवाज़ के भरोसे की सटीकता", "आवाज़ से समझे जवाब पर पार्सर जितना पक्का होता है, वह उतना ही सही निकलता है या नहीं।"],
+  coaching_checks_regression: ["सलाह की जाँच: पुराने असुरक्षित पाठ", "हाथ से लिखे असुरक्षित पाठ रोके गए या नहीं। यह गिरावट पकड़ने की जाँच है।"],
+  coaching_checks_templates: ["सलाह की जाँच: तय हिंदी टेम्पलेट", "तय हिंदी टेम्पलेट सुरक्षा जाँच में पास होते हैं।"],
+  coaching_checks_unseen: ["सलाह की जाँच: नए असुरक्षित पाठ", "जाँच के बाद लिखे नए पाठ। कुछ छूटते हैं, इसलिए मॉडल का पाठ तभी जाता है जब दो नमूने मेल खाएँ।"],
+  coaching_guard: ["सलाह की सुरक्षा दीवार", "विरोधी पाठों में से कोई भी माँ तक नहीं पहुँचा।"],
+  forecast_backtest: ["ठंडी रात का पूर्वानुमान, पिछला परीक्षण", "पिछली सर्दियों की रातों पर पूर्वानुमान ने कितनी ठंडी रातें पकड़ीं।"],
+  llm_agreement: ["LLM के जवाबों में आपसी मेल", "एक ही बात के दो रूप मेल खाते हैं और अलग बात अलग मानी जाती है। असली Bedrock नहीं, हाथ से बने नमूने।"],
+};
+
 function EvalCard({ ev }) {
+  const { en, tx } = useLang();
   const pass = ev.passed === true;
   const hasVal = isNum(ev.value);
+  const hi = EVAL_HI[ev.id];
   return (
     <article className={`eval-card ${pass ? "pass" : "fail"}`}>
       <div className="ec-top">
-        <h3>{ev.name_en || ev.id}</h3>
+        <h3>{en || !hi ? ev.name_en || ev.id : hi[0]}</h3>
         <span className={`ec-badge ${pass ? "pass" : "fail"}`}>
-          <span aria-hidden="true">{pass ? "\u2713" : "!"}</span> {pass ? "PASS" : "BELOW TARGET"}
+          <span aria-hidden="true">{pass ? "\u2713" : "!"}</span> {pass ? tx("पास", "PASS") : tx("लक्ष्य से कम", "BELOW TARGET")}
         </span>
       </div>
       <p className="ec-val">{hasVal ? fmtPct(ev.value) : "n/a"}</p>
@@ -39,9 +53,10 @@ function EvalCard({ ev }) {
       )}
       <p className="ec-meta">
         {isNum(ev.n) && <span>n = {ev.n}</span>}
-        {isNum(ev.threshold) && <span>Target: {fmtPct(ev.threshold)} or more</span>}
+        {isNum(ev.threshold) && <span>{tx(`लक्ष्य: ${fmtPct(ev.threshold)} या ज़्यादा`, `Target: ${fmtPct(ev.threshold)} or more`)}</span>}
       </p>
-      {ev.detail_en && <p className="ec-detail">{ev.detail_en}</p>}
+      {!en && hi && <p className="ec-detail" lang="hi">{hi[1]}</p>}
+      {ev.detail_en && <p className="ec-detail" lang="en">{ev.detail_en}</p>}
     </article>
   );
 }
@@ -172,12 +187,19 @@ export default function Quality() {
           )}
         </div>
         <p className="q-lead">
-          Every number below comes from a test you can re-run, not from a claim. Godi never lets a language model decide the colour: fixed <Term k="imnci">IMNCI</Term> rules do; 86 scenarios and a sweep of 7,776 answer combinations check that the code follows them.
+          {en ? (
+            <>Every number below comes from a test you can re-run, not from a claim. Godi never lets a language model decide the colour: fixed <Term k="imnci">IMNCI</Term> rules do; 86 scenarios and a sweep of 7,776 answer combinations check that the code follows them.</>
+          ) : (
+            <>नीचे हर संख्या एक ऐसी जाँच से आती है जिसे आप दोबारा चला सकते हैं, दावे से नहीं। रंग कोई भाषा मॉडल तय नहीं करता: तय <Term k="imnci">IMNCI</Term> नियम करते हैं; 86 परिस्थितियाँ और 7,776 जवाब-मेल की जाँच देखती है कि कोड इन नियमों पर चलता है।</>
+          )}
           <Gloss k="imnci" />
         </p>
         {q.simulated && (
           <p className="q-sim" role="note">
-            Offline demo: the triage line is computed live in your browser, the other figures are sample numbers. The deployed app shows real results.
+            {tx(
+              "ऑफ़लाइन डेमो: ट्रायाज की लाइन आपके ब्राउज़र में अभी चलती है, बाकी आँकड़े नमूने हैं। चालू ऐप असली नतीजे दिखाता है।",
+              "Offline demo: the triage line is computed live in your browser, the other figures are sample numbers. The deployed app shows real results."
+            )}
           </p>
         )}
       </section>
@@ -203,7 +225,10 @@ export default function Quality() {
           </h2>
           <CalibrationChart bins={bins} />
           <p className="calib-note">
-            Solid bar = how often the parser was right. Dashed tick = perfect calibration. Answers below 75% sure are shown to the mother with a "please confirm" step and are never read as safer.
+            {tx(
+              "ठोस पट्टी = पार्सर कितनी बार सही निकला। बिंदीदार निशान = पूरी तरह सही भरोसा। 75% से कम पक्के जवाब माँ को \"कृपया पक्का कीजिए\" के साथ दिखाए जाते हैं और उन्हें कभी ज़्यादा सुरक्षित नहीं माना जाता।",
+              "Solid bar = how often the parser was right. Dashed tick = perfect calibration. Answers below 75% sure are shown to the mother with a \"please confirm\" step and are never read as safer."
+            )}
           </p>
         </section>
       )}
@@ -251,7 +276,15 @@ export default function Quality() {
         {q.generated_at && fmtTime(q.generated_at) && <p className="q-time">Updated {fmtTime(q.generated_at)}</p>}
         {!bedrockOn && (
           <p className="bedrock-note" role="note">
-            <b>No AI-written coaching yet today:</b> LLM confidence appears once Bedrock writes a message. <small>Until then the coaching words are fixed Hindi templates that pass the same safety checks, so there is no LLM guess to score.</small>
+            {en ? (
+              <>
+                <b>No AI-written coaching yet today:</b> LLM confidence appears once Bedrock writes a message. <small>Until then the coaching words are fixed Hindi templates that pass the same safety checks, so there is no LLM guess to score.</small>
+              </>
+            ) : (
+              <>
+                <b>आज अभी तक AI से लिखी सलाह नहीं है:</b> Bedrock के संदेश लिखते ही LLM का भरोसा यहाँ दिखेगा। <small>तब तक सलाह के शब्द तय हिंदी टेम्पलेट हैं, जो वही सुरक्षा जाँच पास करते हैं, इसलिए आँकने को कोई LLM अंदाज़ा नहीं है।</small>
+              </>
+            )}
           </p>
         )}
       </section>

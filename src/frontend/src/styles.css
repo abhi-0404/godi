@@ -279,6 +279,7 @@ main { flex: 1; width: 100%; max-width: 1400px; margin: 0 auto; padding: 16px 14
 .banner { background: linear-gradient(135deg, var(--night), var(--night-2)); color: #fff; border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
 .banner h1 { font-size: 1.7rem; line-height: 1.2; }
 .banner h1 small { font-size: 0.55em; color: #dfe3ff; }
+.banner-sub { font-size: 0.95rem; color: #dfe3ff; }
 .banner-main { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
 .banner-temp { display: flex; align-items: center; gap: 10px; }
 .banner-temp small { color: #dfe3ff; }

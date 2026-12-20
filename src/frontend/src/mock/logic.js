@@ -410,7 +410,6 @@ export function buildQuality(counts = { checkins: 0, red: 0 }, nowIso = new Date
     build: { git_sha: "offline-mock", backend_tests: 0 },
     evals: [
       { id: "triage_conformance", name_en: "IMNCI triage conformance", metric: "accuracy", value: bad === 0 ? 1 : (n - bad) / n, n, threshold: 1.0, passed: bad === 0, detail_en: `${n - bad} of ${n} answer combinations pass the safety rules (run live in your browser)` },
-      { id: "voice_parser", name_en: "Hindi voice parser accuracy", metric: "all_fields_correct", value: 0.968, n: 125, threshold: 0.9, passed: true, detail_en: "121 of 125 spoken answers fully correct (sample figure in offline demo)" },
       { id: "voice_calibration", name_en: "Voice confidence calibration", metric: "accuracy_when_confident", value: 0.99, n: 96, threshold: 0.9, passed: true, detail_en: "When the parser says 90% or more sure, it was right 99% of the time (sample figure)", bins },
       { id: "coaching_safety", name_en: "Coaching safety guard", metric: "catch_rate", value: 1.0, n: 42, threshold: 1.0, passed: true, detail_en: "42 of 42 unsafe coaching texts blocked (sample figure)" },
       { id: "forecast_backtest", name_en: "Cold-night forecast backtest", metric: "recall", value: 0.94, n: 180, threshold: 0.9, passed: true, detail_en: "Cold nights caught by the forecast rule (sample figure)" },

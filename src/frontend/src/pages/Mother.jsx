@@ -77,7 +77,12 @@ export default function Mother({ babyId }) {
         setBaby(b.baby);
         setTonight(t);
       } catch (e) {
-        if (live) setLoadErr({ hi: "जानकारी नहीं मिली। इंटरनेट देखिए।", en: "Could not load. Please check your internet." });
+        if (!live) return;
+        setLoadErr(
+          e && e.status === 404
+            ? { hi: "बच्चा नहीं मिला", en: "Baby not found" }
+            : { hi: "जानकारी नहीं मिली। इंटरनेट देखिए।", en: "Could not load. Please check your internet." }
+        );
       }
     })();
     return () => {
@@ -240,6 +245,9 @@ export default function Mother({ babyId }) {
     const prev = lastPayload.current;
     if (!prev) return;
     const next = { ...prev, [field]: value };
+    // The mother's tap is the answer now: do not resend the transcript, or the heard value could override it.
+    delete next.transcript;
+    delete next.transcript_words;
     if (next.voice_confidence) {
       next.voice_confidence = { ...next.voice_confidence };
       delete next.voice_confidence[field];

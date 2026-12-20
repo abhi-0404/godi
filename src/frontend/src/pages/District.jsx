@@ -175,13 +175,14 @@ export default function District() {
         <div className="banner-main">
           <div>
             <p className="eyebrow">{d.village}, <Term k="district">{d.district}</Term> · {fmtDay(d.date, en)}</p>
-            <h1>
+            <h1>{en ? "District dashboard" : "जिला डैशबोर्ड"}</h1>
+            <p className="banner-sub">
               {en ? (
-                <>District dashboard <small>for the District Health Officer, <Term k="nhm">NHM</Term> <span lang="hi">जिला डैशबोर्ड</span></small></>
+                <>for the District Health Officer, <Term k="nhm">NHM</Term> <span lang="hi">जिला डैशबोर्ड</span></>
               ) : (
-                <>जिला डैशबोर्ड <small>District dashboard (District Health Officer, <Term k="nhm">NHM</Term>)</small></>
+                <>District dashboard (District Health Officer, <Term k="nhm">NHM</Term>)</>
               )}
-            </h1>
+            </p>
             <Gloss k="district" />
           </div>
           <div className="banner-temp">

@@ -18,7 +18,9 @@ async function http(method, path, body) {
     } catch (e) {
       /* ignore */
     }
-    throw new Error(msg || `HTTP ${res.status}`);
+    const err = new Error(msg || `HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
   }
   return res.json();
 }
