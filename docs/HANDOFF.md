@@ -54,5 +54,5 @@
 - Verified 18:30: backend 511 pytest green, check:mock 32/32, frontend build OK; live /quality shows 8/8,
   toggle switches the interface both ways, ASHA page loads live forecast (122 forecasts, 3 models).
 - Known gap: Trust page body text stays English in Hindi mode.
-- All of this is still uncommitted (34 modified files plus new docs, tests, evals). Commit and push when Abhishek asks.
+- Committed and pushed 18:55 (f5bbe48, 6d248cc, f4d2f17); CI green on GitHub (backend + frontend). Repo still private.
 - Reviewer fixes deployed 18:45 (see AUDIT_LOG). Left: re-seed; record and upload video; replace VIDEO_LINK_TBD; make repo public; submit form.
