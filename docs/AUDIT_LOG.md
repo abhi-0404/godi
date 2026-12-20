@@ -83,3 +83,12 @@ Run
   calibration chart sorted low to high; forecast chip uses the real model count; temp confirm hint no longer a dead end.
 - Open (minor): confirm of lethargy resends transcript; voice parser summary card only in mock; Trust page mostly English in Hindi mode.
 - Checks: check:mock 32/32, build OK, live /quality text verified in browser.
+
+## 2026-12-20 18:55 IST: pre-recording rehearsal, X-Ray and Bedrock check
+- X-Ray: already on (Globals Tracing: Active on every Lambda, Tracing Enabled on EscalationStateMachine). 39 traces in the last 6 h. Nothing to deploy.
+- Bedrock: Converse still "Operation not allowed" for nova-micro, nova-lite and nova-2-lite, direct and us./apac. profiles, us-east-1 and ap-south-1. Support case status not readable by API on the Basic plan.
+- Warm-up: /health, /tonight, /district, /quality, /alerts all 200 in 0.30-0.56 s.
+- Live RED: POST /checkin B03 (cold, poor, lethargic, 35.2C) -> RED, template, decision confidence high 1.0, alert 9cfb0cbca6ba;
+  execution alert-9cfb0cbca6ba RUNNING; POST /visit warm -> acked; execution SUCCEEDED.
+- Forced re-seed (force true): 25 babies, fresh ages, Telegram links kept. Acked alert stays in /alerts but the ASHA screen shows only open or escalated alerts.
+- Forecast tonight: p_cold 0.75, 2 of 3 models, 122 members.
