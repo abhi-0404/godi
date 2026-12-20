@@ -15,7 +15,8 @@ from . import coach, district, escalation, notify, risk, rules, store, sweep, ti
 log = logging.getLogger(__name__)
 
 CORS = {
-    "Access-Control-Allow-Origin": "*",
+    # Deployed stacks pin this to the Amplify URL (template parameter FrontendOrigin); "*" for local dev.
+    "Access-Control-Allow-Origin": os.environ.get("FRONTEND_ORIGIN") or "*",
     "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
     "Access-Control-Allow-Headers": "*",
 }

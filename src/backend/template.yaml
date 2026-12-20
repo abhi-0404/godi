@@ -89,7 +89,7 @@ Resources:
     Type: AWS::Serverless::HttpApi
     Properties:
       CorsConfiguration:
-        AllowOrigins: ['*']
+        AllowOrigins: [!Ref FrontendOrigin]
         AllowMethods: ['*']
         AllowHeaders: ['*']
 
