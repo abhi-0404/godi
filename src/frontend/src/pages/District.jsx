@@ -23,7 +23,6 @@ function Kpi({ tone = "", label, en, value, unit, sub, children }) {
     <article className={`kpi ${tone}`}>
       <h3>
         {l.en ? en : label}
-        <small lang={l.en ? "hi" : undefined}>{l.en ? label : en}</small>
       </h3>
       <p className="kpi-val">
         {value}
@@ -121,15 +120,15 @@ function CostBars({ cost }) {
   const wide = (v) => Math.min(100, Math.max(2, (v / call) * 100));
   const rows = [
     { key: "godi", label: "गोदी", en: "Godi (estimate)", value: mine, width: wide(mine), cls: "godi" },
-    { key: "call", label: "कॉल सेंटर फॉलो-अप", en: "Call-centre follow-up, per case", value: call, width: 100, cls: "bench" },
-    { key: "band", label: "ब्रेसलेट (पट्टी छोटी)", en: "Temperature bracelet, per baby (bar shortened)", value: bracelet, width: 100, cls: "bench cut" },
+    { key: "call", label: "कॉल सेंटर फॉलो-अप", en: "Call-centre follow-up", value: call, width: 100, cls: "bench" },
+    { key: "band", label: "ब्रेसलेट (पट्टी छोटी)", en: "Bracelet, per baby (bar cut)", value: bracelet, width: 100, cls: "bench cut" },
   ];
   return (
     <div className="cost-bars" role="list">
       {rows.map((r) => (
         <div className="cost-row" role="listitem" key={r.key}>
           <div className="cost-label">
-            {isEn ? <>{r.en} <small lang="hi">{r.label}</small></> : <>{r.label} <small>{r.en}</small></>}
+            {isEn ? r.en : r.label}
           </div>
           <div className="cost-track">
             <span className={`cost-fill ${r.cls}`} style={{ width: `${r.width}%` }} />
@@ -174,9 +173,9 @@ export default function District() {
             <h1>{en ? "District dashboard" : "जिला डैशबोर्ड"}</h1>
             <p className="banner-sub">
               {en ? (
-                <>For the District Health Officer: one village tonight, who is covered, who was checked and how fast the <Term k="asha">ASHA</Term> replied.</>
+                <>One village tonight, at a glance.</>
               ) : (
-                <>जिला स्वास्थ्य अधिकारी के लिए: एक गाँव की आज रात, कौन निगरानी में है, किसकी जांच हुई और <Term k="asha">आशा</Term> ने कितनी जल्दी जवाब दिया।</>
+                <>एक गाँव की आज रात, एक नज़र में।</>
               )}
             </p>
           </div>
@@ -195,8 +194,8 @@ export default function District() {
           en="Babies protected tonight"
           value={d.tracked}
           sub={tx(
-            `${d.bands.high} ज़्यादा, ${d.bands.medium} मध्यम, ${d.bands.low} कम जोखिम · ${d.visited_tonight} को आशा ने देखा`,
-            `${d.bands.high} high, ${d.bands.medium} medium, ${d.bands.low} low risk · ${d.visited_tonight} visited by ASHA`
+            `${d.bands.high} ज़्यादा जोखिम, ${d.visited_tonight} को आशा ने देखा`,
+            `${d.bands.high} high risk, ${d.visited_tonight} visited`
           )}
         />
         <Kpi
@@ -206,8 +205,8 @@ export default function District() {
           value={cov === null ? dash : cov}
           unit={cov === null ? "" : "%"}
           sub={tx(
-            `${d.high_risk.total} ज़्यादा जोखिम वाले बच्चों में से ${d.high_risk.checked} की आज जांच हुई`,
-            `${d.high_risk.checked} of ${d.high_risk.total} high-risk babies were checked today`
+            `${d.high_risk.total} में से ${d.high_risk.checked}`,
+            `${d.high_risk.checked} of ${d.high_risk.total} checked`
           )}
         >
           <div className="kpi-meter" role="img" aria-label={cov === null ? tx("कोई ज़्यादा जोखिम वाला बच्चा नहीं", "No high-risk babies") : tx(`${cov} प्रतिशत`, `${cov} percent`)}>
@@ -221,8 +220,8 @@ export default function District() {
           value={d.alerts.median_ack_min === null ? dash : String(d.alerts.median_ack_min).replace(/\.0$/, "")}
           unit={d.alerts.median_ack_min === null ? "" : tx("मिनट", "min")}
           sub={tx(
-            `${d.alerts.red} लाल अलर्ट में से ${d.alerts.acked} का जवाब मिला · सबसे देर: ${minutes(d.alerts.max_ack_min)}`,
-            `${d.alerts.acked} of ${d.alerts.red} RED alerts answered · slowest ${minutes(d.alerts.max_ack_min, true)}`
+            `${d.alerts.red} लाल अलर्ट में से ${d.alerts.acked} का जवाब मिला`,
+            `${d.alerts.acked} of ${d.alerts.red} RED alerts answered`
           )}
         />
         <Kpi
@@ -231,16 +230,15 @@ export default function District() {
           en="Escalations to ANM"
           value={d.alerts.escalated_to_anm}
           sub={
-            (d.alerts.open > 0
+            d.alerts.open > 0
               ? tx(`${d.alerts.open} अलर्ट अभी खुले हैं`, `${d.alerts.open} alerts still open`)
-              : tx("कोई अलर्ट खुला नहीं", "No alert is open")) +
-            tx(" · ANM आशा की सुपरवाइज़र हैं", " · the ANM supervises the ASHA")
+              : tx("कोई अलर्ट खुला नहीं", "No alert is open")
           }
         />
       </section>
 
       <section className="panel" aria-label={tx("आज की जांच (Check-ins today)", "Check-ins today")}>
-        <h2><B hi="आज की जांच" en="Check-ins today" hiSub /></h2>
+        <h2>{tx("आज की जांच", "Check-ins today")}</h2>
         <div className="status-row">
           <span className="chip st-green">{tx("हरा", "GREEN")} <b>{d.checkins.GREEN}</b></span>
           <span className="chip st-yellow">{tx("पीला", "YELLOW")} <b>{d.checkins.YELLOW}</b></span>
@@ -252,7 +250,7 @@ export default function District() {
       </section>
 
       <section className="panel" aria-label={tx("पिछली 7 रातें (Last 7 nights)", "Last 7 nights")}>
-        <h2><B hi="पिछली 7 रातें" en="Last 7 nights" hiSub /></h2>
+        <h2>{tx("पिछली 7 रातें", "Last 7 nights")}</h2>
         <ul className="legend chart-legend" aria-hidden="true">
           <li><i className="lg-line" /> {tx("रात का न्यूनतम तापमान", "Night minimum temperature")}</li>
           <li><i className="lg-bar" /> {tx("ज़्यादा जोखिम वाले बच्चे", "Babies at high risk")}</li>
@@ -301,19 +299,14 @@ export default function District() {
       <section className="panel cost" aria-label={tx("सेवा की लागत (Cost to serve)", "Cost to serve")}>
         <h2>
           {en ? (
-            <>Cost to serve per mother, this season <small>estimate <span lang="hi">प्रति माँ लागत, इस सर्दी</span></small></>
+            <>Cost per mother, this winter</>
           ) : (
-            <>प्रति माँ लागत, इस सर्दी <small>Cost to serve per mother, this season (estimate)</small></>
+            <>प्रति माँ लागत, इस सर्दी</>
           )}
         </h2>
         <p className="cost-head">
           <b>{rupees(cost.season.per_mother_inr)}</b> {en ? "per mother" : "प्रति माँ"} <span className="est">{tx("अनुमान", "estimate")}</span>
-          <small>
-            {tx(
-              `कॉल सेंटर फॉलो-अप (${rupees(cost.benchmarks_inr.call_centre_followup)}) से लगभग ${ratio} गुना सस्ता, और ब्रेसलेट (${rupees(cost.benchmarks_inr.bracelet)}) से बहुत कम।`,
-              `About ${ratio}x cheaper than a call-centre follow-up (${rupees(cost.benchmarks_inr.call_centre_followup)}) and far below a bracelet (${rupees(cost.benchmarks_inr.bracelet)}).`
-            )}
-          </small>
+          <small>{tx(`कॉल सेंटर फॉलो-अप से लगभग ${ratio} गुना सस्ता`, `About ${ratio}x cheaper than call-centre follow-up`)}</small>
         </p>
         <CostBars cost={cost} />
         <p className="disclaimer-line">

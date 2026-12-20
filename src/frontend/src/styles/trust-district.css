@@ -21,3 +21,17 @@
 .page-district .cost .disclaimer-line { margin-top: 10px; font-weight: 600; }
 .page-district .cost .maths { margin-top: 2px; }
 .page-district .cost .maths .breakdown { margin: 4px 0 8px; font-size: 0.9rem; line-height: 1.45; }
+
+/* Trust: extra checks and the calibration chart folded away. */
+.page-quality .q-more { margin: 4px 0 14px; }
+.page-quality .q-more > summary,
+.page-quality .q-fold > summary {
+  cursor: pointer; list-style-position: inside;
+  min-height: 44px; display: flex; align-items: center; gap: 6px;
+  font-weight: 700; color: var(--night-3);
+}
+.page-quality .q-more[open] > summary { margin-bottom: 8px; }
+.page-quality .q-fold { margin-bottom: 14px; }
+.page-quality .q-fold[open] > summary { margin-bottom: 8px; }
+.page-quality .ec-tech .ec-meta { display: flex; gap: 12px; flex-wrap: wrap; font-weight: 700; color: var(--ink); }
+.page-district .nights-chart { max-height: 360px; }

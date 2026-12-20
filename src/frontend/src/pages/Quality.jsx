@@ -1,6 +1,6 @@
 import { api } from "../api.js";
 import { usePolling } from "../hooks.js";
-import { B, Gloss, Term, useLang } from "../lang.jsx";
+import { B, Term, useLang } from "../lang.jsx";
 import "../styles/trust-district.css";
 
 // "भरोसा" (Trust): every score shown here comes from a test that can be re-run. Public, read-only,
@@ -74,16 +74,16 @@ function EvalCard({ ev }) {
           {isNum(ev.threshold) && <b style={{ left: `${Math.min(100, asPct(ev.threshold))}%` }} />}
         </span>
       )}
-      <p className="ec-meta">
-        {isNum(ev.n) && <span>n = {ev.n}</span>}
-        {isNum(ev.threshold) && <span>{tx(`लक्ष्य: ${fmtPct(ev.threshold)} या ज़्यादा`, `Target: ${fmtPct(ev.threshold)} or more`)}</span>}
-      </p>
       {en && plain && <p className="ec-detail" lang="en">{plain[1]}</p>}
       {!en && hi && <p className="ec-detail" lang="hi">{hi[1]}</p>}
-      {ev.detail_en && (
+      {(ev.detail_en || isNum(ev.n)) && (
         <details className="ec-tech">
           <summary>{tx("तकनीकी ब्योरा", "Technical detail")}</summary>
-          <p lang="en">{ev.detail_en}</p>
+          <p className="ec-meta">
+            {isNum(ev.n) && <span>n = {ev.n}</span>}
+            {isNum(ev.threshold) && <span>{tx(`लक्ष्य: ${fmtPct(ev.threshold)} या ज़्यादा`, `Target: ${fmtPct(ev.threshold)} or more`)}</span>}
+          </p>
+          {ev.detail_en && <p lang="en">{ev.detail_en}</p>}
         </details>
       )}
     </article>
@@ -223,7 +223,6 @@ export default function Quality() {
           ) : (
             <>यहाँ हर संख्या एक ऐसी जाँच से आती है जिसे आप दोबारा चला सकते हैं। रंग कोई AI मॉडल नहीं, तय <Term k="imnci">IMNCI</Term> नियम तय करते हैं, और जाँचें देखती हैं कि कोड इन नियमों पर चलता है।</>
           )}
-          <Gloss k="imnci" />
         </p>
         {q.simulated && (
           <p className="q-sim" role="note">
@@ -238,22 +237,30 @@ export default function Quality() {
       {evals.length === 0 ? (
         <p className="empty"><B hi="अभी कोई जाँच दर्ज नहीं है।" en="No test results have been published yet." hiSub /></p>
       ) : (
-        <section aria-label="Test results" className="eval-grid">
-          {evals.map((e) => (
-            <EvalCard key={e.id || e.name_en} ev={e} />
-          ))}
-        </section>
+        <>
+          <section aria-label="Test results" className="eval-grid">
+            {evals.slice(0, 4).map((e) => (
+              <EvalCard key={e.id || e.name_en} ev={e} />
+            ))}
+          </section>
+          {evals.length > 4 && (
+            <details className="q-more">
+              <summary>{tx(`${evals.length - 4} और जाँच देखें`, `Show ${evals.length - 4} more checks`)}</summary>
+              <section aria-label="More test results" className="eval-grid">
+                {evals.slice(4).map((e) => (
+                  <EvalCard key={e.id || e.name_en} ev={e} />
+                ))}
+              </section>
+            </details>
+          )}
+        </>
       )}
 
       {bins && (
-        <section className="panel calib-panel" aria-label="Voice confidence calibration">
-          <h2>
-            {en ? (
-              <>When the voice parser is X% sure, how often is it right? <small lang="hi">आवाज़ का भरोसा कितना सही?</small></>
-            ) : (
-              <>आवाज़ का भरोसा कितना सही? <small>When the voice parser is X% sure, how often is it right?</small></>
-            )}
-          </h2>
+        <details className="panel calib-panel q-fold">
+          <summary>
+            {tx("आवाज़ का भरोसा कितना सही? (चार्ट)", "Chart: when the voice parser is X% sure, how often is it right?")}
+          </summary>
           <CalibrationChart bins={bins} />
           <p className="calib-note">
             {tx(
@@ -261,46 +268,34 @@ export default function Quality() {
               "Solid bar = how often the parser was right. Dashed tick = perfect calibration. Answers below 75% sure are shown to the mother with a \"please confirm\" step and are never read as safer."
             )}
           </p>
-        </section>
+        </details>
       )}
 
       <section className="panel build-panel" aria-label="Build and live counts">
         <h2>
           {en ? (
-            <>This build and today's live counts <small lang="hi">इस बिल्ड की जानकारी</small></>
+            <>Live today</>
           ) : (
-            <>इस बिल्ड की जानकारी <small>This build and today's live counts</small></>
+            <>आज की जानकारी</>
           )}
         </h2>
         <dl className="facts">
-          {build && build.git_sha && (
-            <div>
-              <dt>Build <small>git commit</small></dt>
-              <dd><code>{String(build.git_sha).slice(0, 7)}</code></dd>
-            </div>
-          )}
           {build && isNum(build.backend_tests) && (
             <div>
-              <dt>Backend tests <small>run before deploy</small></dt>
+              <dt>{tx("बैकएंड टेस्ट पास", "Backend tests passing")}</dt>
               <dd>{build.backend_tests}</dd>
             </div>
           )}
           {live && isNum(live.checkins_today) && (
             <div>
-              <dt>Check-ins today <small>live</small></dt>
+              <dt>{tx("आज की जांच", "Check-ins today")}</dt>
               <dd>{live.checkins_today}</dd>
             </div>
           )}
           {live && isNum(live.red_today) && (
             <div>
-              <dt>RED alerts today <small>live</small></dt>
+              <dt>{tx("आज के RED अलर्ट", "RED alerts today")}</dt>
               <dd>{live.red_today}</dd>
-            </div>
-          )}
-          {live && live.coaching_source && (
-            <div>
-              <dt>Coaching words by <small>who wrote them</small></dt>
-              <dd className="plain">{live.coaching_source === "bedrock" ? "Amazon Bedrock" : "Hindi templates"}</dd>
             </div>
           )}
         </dl>
@@ -309,11 +304,11 @@ export default function Quality() {
           <p className="bedrock-note" role="note">
             {en ? (
               <>
-                <b>No AI-written coaching yet today.</b> <small>Until Bedrock writes a message, coaching uses fixed Hindi templates that pass the same safety checks, so there is no AI confidence to score.</small>
+                Coaching words today come from fixed Hindi templates that pass the same safety checks.
               </>
             ) : (
               <>
-                <b>आज अभी तक AI से लिखी सलाह नहीं है।</b> <small>Bedrock के संदेश लिखने तक सलाह तय हिंदी टेम्पलेट से जाती है, जो वही सुरक्षा जाँच पास करते हैं, इसलिए आँकने को कोई AI भरोसा नहीं है।</small>
+                आज सलाह के शब्द तय हिंदी टेम्पलेट से हैं, जो वही सुरक्षा जाँच पास करते हैं।
               </>
             )}
           </p>
