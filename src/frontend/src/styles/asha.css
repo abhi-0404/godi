@@ -1,0 +1,44 @@
+/* ASHA page polish. Scoped under .page-asha so no other page is touched. */
+
+/* one-line instruction under the banner title */
+.page-asha .banner-hint { margin: 4px 0 6px; font-size: 1rem; line-height: 1.4; color: #fff; max-width: 46ch; }
+.page-asha .banner-hint .hi-sub { display: block; margin-top: 2px; color: #dfe3ff; font-weight: 500; }
+
+/* group headings: High, Medium, Low */
+.page-asha .grp-head {
+  display: flex; align-items: center; gap: 10px;
+  margin: 10px 0 0; padding: 0 0 6px; font-size: 0.95rem; font-weight: 800; color: var(--ink);
+  border-bottom: 2px solid var(--line);
+}
+.page-asha .grp-head:first-child { margin-top: 0; }
+.page-asha .grp-head::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex: none; }
+.page-asha .grp-head.high::before { background: var(--red); }
+.page-asha .grp-head.medium::before { background: var(--yellow); }
+.page-asha .grp-count { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 700; }
+
+/* tighter cards */
+.page-asha .list-col { gap: 8px; }
+.page-asha .baby-card { padding: 10px 14px; }
+.page-asha .baby-card .chips { margin: 6px 0; }
+.page-asha .band-pill small { display: none; }
+.page-asha .score-bar { height: 10px; }
+.page-asha .bc-actions { margin-top: 6px; }
+
+/* low risk, not alerting: compact */
+.page-asha .baby-card.compact { padding: 8px 12px; border-left-width: 8px; box-shadow: none; }
+.page-asha .baby-card.compact .bc-head h3 { font-size: 1.02rem; }
+.page-asha .baby-card.compact .chips { margin: 4px 0; }
+.page-asha .baby-card.compact .score-bar { height: 6px; }
+.page-asha .baby-card.compact .bc-actions .btn { min-height: 40px; padding-top: 4px; padding-bottom: 4px; font-size: 0.95rem; }
+
+/* details toggle */
+.page-asha .bc-more { margin-top: 6px; }
+.page-asha .bc-more summary {
+  display: inline-block; cursor: pointer; font-size: 0.85rem; font-weight: 700; color: var(--night-3, #3a4a9a);
+  padding: 4px 0; list-style-position: inside;
+}
+.page-asha .bc-more summary:focus-visible { outline: 3px solid var(--night-3, #3a4a9a); outline-offset: 2px; border-radius: 4px; }
+.page-asha .bc-more .hi-sub { display: inline; margin-left: 6px; opacity: 0.8; }
+.page-asha .bc-reasons { margin: 4px 0 4px; }
+.page-asha .bc-reasons li { margin-bottom: 2px; }
+.page-asha .hi-inline { display: inline; margin-left: 8px; font-size: 0.82em; opacity: 0.8; }

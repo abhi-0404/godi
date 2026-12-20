@@ -99,11 +99,11 @@ function ConfirmStrip({ inputs, onConfirm }) {
       <p className="cs-title">
         {isEn ? (
           <>
-            Did we hear that right? <small>Please confirm what we heard. Voice answers we are less sure of are treated with extra care. <span lang="hi">क्या हमने सही सुना?</span></small>
+            Did we hear that right? <small>Tap the correct answer. When Godi is unsure, it plays safe. <span lang="hi">क्या हमने सही सुना?</span></small>
           </>
         ) : (
           <>
-            क्या हमने सही सुना? <small>Please confirm what we heard. Voice answers we are less sure of are treated with extra care.</small>
+            क्या हमने सही सुना? <small>Tap the correct answer. When Godi is unsure, it plays safe.</small>
           </>
         )}
       </p>
@@ -157,7 +157,7 @@ function Body({ explanation, coachingCheck, source }) {
     <div className="why-body">
       {explanation && (
         <section aria-label="Rules fired">
-          <h4><B hi="कौन से नियम लगे" en="Rules that fired" /></h4>
+          <h4><B hi="कौन से नियम लगे" en="Rules that matched" /></h4>
           {rules.length === 0 ? (
             <p className="why-none"><B hi="कोई खतरे का संकेत नहीं मिला।" en="No danger sign matched." /></p>
           ) : (
@@ -188,7 +188,7 @@ function Body({ explanation, coachingCheck, source }) {
 
       {explanation && Object.keys(inputs).length > 0 && (
         <section aria-label="Your answers">
-          <h4><B hi="आपके जवाब" en="What we used, and how sure we are" hiSub /></h4>
+          <h4><B hi="आपके जवाब" en="Your answers, and how sure we are" hiSub /></h4>
           <ul className="why-inputs">
             {FIELDS.filter(([k]) => inputs[k]).map(([k, hi, en]) => {
               const inp = inputs[k];
@@ -221,7 +221,7 @@ function Body({ explanation, coachingCheck, source }) {
       {dc && LEVEL[dc.level] && (
         <section aria-label="Decision confidence" className="why-dc">
           <ConfidencePill level={dc.level} />
-          {dc.reason_en && <p className="dc-reason">{dc.reason_en}{isNum(dc.score) ? ` (weakest answer ${pct(dc.score)})` : ""}</p>}
+          {dc.reason_en && <p className="dc-reason">{dc.reason_en}{isNum(dc.score) ? ` (least sure answer: ${pct(dc.score)})` : ""}</p>}
         </section>
       )}
 
@@ -230,7 +230,7 @@ function Body({ explanation, coachingCheck, source }) {
           <h4>
             {isEn ? (
               <>
-                Coaching safety check <small>{coachingCheck.passed ? "Passed" : "Needs review"}: {okCount}/{checks.length} checks <span lang="hi">सलाह की सुरक्षा जांच</span></small>
+                Advice safety check <small>{coachingCheck.passed ? "Passed" : "Needs review"}: {okCount}/{checks.length} checks <span lang="hi">सलाह की सुरक्षा जांच</span></small>
               </>
             ) : (
               <>
@@ -252,11 +252,10 @@ function Body({ explanation, coachingCheck, source }) {
 
       {llm && typeof llm === "object" && (
         <section aria-label="AI wording confidence" className="why-llm">
-          <h4><B hi="AI के शब्दों का भरोसा" en="AI wording confidence" hiSub /></h4>
+          <h4><B hi="AI के शब्दों का भरोसा" en="How sure the AI wording is" hiSub /></h4>
           <p>
-            {isNum(llm.agreement) ? <b>{pct(llm.agreement)}</b> : null} agreement
-            {isNum(llm.samples) ? ` across ${llm.samples} drafts` : ""}
-            {llm.method === "self_consistency" ? " (self-consistency check)" : ""}.{source === "bedrock" ? " The words also passed the safety check above before they reached you." : " The drafts did not pass every check, so the fixed Hindi template was used instead."}
+            {isNum(llm.agreement) ? <>Drafts agree <b>{pct(llm.agreement)}</b></> : "The AI drafts were compared"}
+            {isNum(llm.samples) ? ` (${llm.samples} drafts${llm.method === "self_consistency" ? ", self-consistency check" : ""})` : ""}.{source === "bedrock" ? " The words also passed the safety check above." : " The drafts were not safe or consistent enough, so the fixed Hindi script was used instead."}
           </p>
         </section>
       )}

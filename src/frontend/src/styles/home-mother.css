@@ -1,0 +1,55 @@
+/* Polish pass: Home, Mother, Replay. Scoped overrides only. */
+
+/* ---------- home ---------- */
+.page-home .how {
+  list-style: none; margin: 14px auto 0; padding: 0; max-width: 700px;
+  display: grid; gap: 8px; grid-template-columns: 1fr; text-align: left;
+}
+@media (min-width: 640px) { .page-home .how { grid-template-columns: repeat(3, 1fr); gap: 12px; } }
+.page-home .how li {
+  display: flex; gap: 10px; align-items: flex-start;
+  font-size: 0.95rem; line-height: 1.35; color: var(--ink);
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper);
+}
+.page-home .how-n {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--night); color: #fff; font-size: 0.85rem; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.page-home .who { font-size: 1.05rem; color: var(--muted); font-weight: 600; margin: 22px 0 0; }
+.page-home .entry-cards { margin: 10px 0 14px; align-items: stretch; }
+.page-home .entry { min-height: 0; justify-content: flex-start; padding: 20px 16px; height: 100%; }
+.page-home .entry-help { min-height: 2.8em; max-width: 26ch; }
+
+.page-home .more {
+  display: grid; grid-template-columns: 1fr; gap: 8px; margin: 6px 0 4px;
+}
+@media (min-width: 640px) { .page-home .more { grid-template-columns: repeat(3, 1fr); gap: 12px; } }
+.page-home .more a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 64px; padding: 10px 12px; text-decoration: none;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--night-3);
+}
+.page-home .more a:hover { border-color: var(--night-3); }
+.page-home .more b { font-size: 1rem; text-decoration: underline; text-underline-offset: 3px; }
+.page-home .more small { color: var(--muted); font-size: 0.85rem; }
+
+/* ---------- mother ---------- */
+.page-mother .m-intro {
+  margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--night); line-height: 1.35;
+}
+.page-mother .m-intro .hi-sub { display: block; font-weight: 500; color: var(--muted); opacity: 1; }
+.page-mother .mic-sub { color: var(--muted); }
+
+/* ---------- replay ---------- */
+.page-replay .banner-help { margin: 6px 0 0; font-size: 0.95rem; color: #dfe3ff; max-width: 60ch; line-height: 1.4; }
+.page-replay .rp-status { margin: 0 0 14px; color: var(--muted); font-weight: 600; text-align: center; }
+.page-replay .rp-skel { height: 96px; margin-bottom: 14px; }
+.page-replay .rp-empty {
+  background: var(--paper); border: 1px dashed var(--line); border-radius: var(--radius);
+  padding: 18px; text-align: center; margin-bottom: 14px; font-weight: 600;
+}
+.page-replay .headline.busy { opacity: 0.5; }
+.page-replay .rp-peak { display: block; margin-top: 6px; color: var(--muted); font-size: 0.95rem; }
+@media (min-width: 600px) { .page-home .entry-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.page-home .entry { width: 100%; box-sizing: border-box; justify-self: stretch; }

@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { usePolling } from "../hooks.js";
 import { B, Gloss, Term, useLang } from "../lang.jsx";
+import "../styles/trust-district.css";
 
 // "भरोसा" (Trust): every score shown here comes from a test that can be re-run. Public, read-only,
 // no personal data. Built against docs/TRUST_CONTRACT.md GET /quality; any missing field is skipped.
@@ -31,15 +32,37 @@ const EVAL_HI = {
   llm_agreement: ["LLM के जवाबों में आपसी मेल", "एक ही बात के दो रूप मेल खाते हैं और अलग बात अलग मानी जाती है। असली Bedrock नहीं, हाथ से बने नमूने।"],
 };
 
+// English title and one plain sentence per eval id (what was tested, what the result means).
+// The API's detail_en stays available under "Technical detail". Unknown ids fall back to the API name.
+const EVAL_EN = {
+  triage_conformance: ["IMNCI rule check", "All 86 scenarios and 7,776 answer combinations are checked against the written rules. No danger sign may come out safer than it should."],
+  voice_calibration: ["Voice answers: is the parser as sure as it should be?", "When the voice parser says it is sure of an answer, it should be right about that often. This checks that it is."],
+  coaching_guard: ["Safety guard for coaching texts", "Unsafe coaching texts are fed to the guard. None may reach the mother."],
+  coaching_safety: ["Safety guard for coaching texts", "Unsafe coaching texts are fed to the guard. None may reach the mother."],
+  forecast_backtest: ["Cold-night forecast, past winters", "Replayed on past winter nights: the share of truly cold nights the forecast caught."],
+  coaching_checks_regression: ["Safety check: old unsafe texts", "Unsafe texts found earlier are replayed, and each one must still be stopped."],
+  coaching_checks_templates: ["Safety check: fixed Hindi messages", "The fixed Hindi coaching messages must all pass the same safety check."],
+  coaching_checks_unseen: ["Safety check: new unsafe texts", "Unsafe texts written after the checks were built. A few can slip through, so a model-written message is sent only when two drafts agree."],
+  llm_agreement: ["AI answer consistency (sample pairs)", "Two wordings of the same thing should match and different things should not. This uses hand-written samples, not live Bedrock output."],
+};
+
+// Most important first; anything not listed keeps its API order after these.
+const EVAL_ORDER = ["triage_conformance", "voice_calibration", "coaching_guard", "coaching_safety", "forecast_backtest"];
+const rank = (e) => {
+  const i = EVAL_ORDER.indexOf(e.id);
+  return i === -1 ? EVAL_ORDER.length : i;
+};
+
 function EvalCard({ ev }) {
   const { en, tx } = useLang();
   const pass = ev.passed === true;
   const hasVal = isNum(ev.value);
   const hi = EVAL_HI[ev.id];
+  const plain = EVAL_EN[ev.id];
   return (
     <article className={`eval-card ${pass ? "pass" : "fail"}`}>
       <div className="ec-top">
-        <h3>{en || !hi ? ev.name_en || ev.id : hi[0]}</h3>
+        <h3>{en ? (plain ? plain[0] : ev.name_en || ev.id) : hi ? hi[0] : ev.name_en || ev.id}</h3>
         <span className={`ec-badge ${pass ? "pass" : "fail"}`}>
           <span aria-hidden="true">{pass ? "\u2713" : "!"}</span> {pass ? tx("पास", "PASS") : tx("लक्ष्य से कम", "BELOW TARGET")}
         </span>
@@ -55,8 +78,14 @@ function EvalCard({ ev }) {
         {isNum(ev.n) && <span>n = {ev.n}</span>}
         {isNum(ev.threshold) && <span>{tx(`लक्ष्य: ${fmtPct(ev.threshold)} या ज़्यादा`, `Target: ${fmtPct(ev.threshold)} or more`)}</span>}
       </p>
+      {en && plain && <p className="ec-detail" lang="en">{plain[1]}</p>}
       {!en && hi && <p className="ec-detail" lang="hi">{hi[1]}</p>}
-      {ev.detail_en && <p className="ec-detail" lang="en">{ev.detail_en}</p>}
+      {ev.detail_en && (
+        <details className="ec-tech">
+          <summary>{tx("तकनीकी ब्योरा", "Technical detail")}</summary>
+          <p lang="en">{ev.detail_en}</p>
+        </details>
+      )}
     </article>
   );
 }
@@ -153,7 +182,9 @@ export default function Quality() {
     );
   }
 
-  const evals = Array.isArray(q.evals) ? q.evals.filter((e) => e && typeof e === "object") : [];
+  const evals = Array.isArray(q.evals)
+    ? q.evals.filter((e) => e && typeof e === "object").map((e, i) => [e, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0])
+    : [];
   const passing = evals.filter((e) => e.passed === true).length;
   const allPass = evals.length > 0 && passing === evals.length;
   const calEval = evals.find((e) => validBins(e.bins) || validBins(e.calibration_bins));
@@ -163,7 +194,7 @@ export default function Quality() {
   const bedrockOn = live && live.coaching_source === "bedrock";
 
   return (
-    <div className="quality">
+    <div className="quality page-quality">
       <section className="banner q-banner">
         <div className="banner-main">
           <div>
@@ -188,9 +219,9 @@ export default function Quality() {
         </div>
         <p className="q-lead">
           {en ? (
-            <>Every number below comes from a test you can re-run, not from a claim. Godi never lets a language model decide the colour: fixed <Term k="imnci">IMNCI</Term> rules do; 86 scenarios and a sweep of 7,776 answer combinations check that the code follows them.</>
+            <>Every number here comes from a test you can re-run. Fixed <Term k="imnci">IMNCI</Term> rules, not an AI model, decide the colour, and the tests check that the code follows them.</>
           ) : (
-            <>नीचे हर संख्या एक ऐसी जाँच से आती है जिसे आप दोबारा चला सकते हैं, दावे से नहीं। रंग कोई भाषा मॉडल तय नहीं करता: तय <Term k="imnci">IMNCI</Term> नियम करते हैं; 86 परिस्थितियाँ और 7,776 जवाब-मेल की जाँच देखती है कि कोड इन नियमों पर चलता है।</>
+            <>यहाँ हर संख्या एक ऐसी जाँच से आती है जिसे आप दोबारा चला सकते हैं। रंग कोई AI मॉडल नहीं, तय <Term k="imnci">IMNCI</Term> नियम तय करते हैं, और जाँचें देखती हैं कि कोड इन नियमों पर चलता है।</>
           )}
           <Gloss k="imnci" />
         </p>
@@ -278,11 +309,11 @@ export default function Quality() {
           <p className="bedrock-note" role="note">
             {en ? (
               <>
-                <b>No AI-written coaching yet today:</b> LLM confidence appears once Bedrock writes a message. <small>Until then the coaching words are fixed Hindi templates that pass the same safety checks, so there is no LLM guess to score.</small>
+                <b>No AI-written coaching yet today.</b> <small>Until Bedrock writes a message, coaching uses fixed Hindi templates that pass the same safety checks, so there is no AI confidence to score.</small>
               </>
             ) : (
               <>
-                <b>आज अभी तक AI से लिखी सलाह नहीं है:</b> Bedrock के संदेश लिखते ही LLM का भरोसा यहाँ दिखेगा। <small>तब तक सलाह के शब्द तय हिंदी टेम्पलेट हैं, जो वही सुरक्षा जाँच पास करते हैं, इसलिए आँकने को कोई LLM अंदाज़ा नहीं है।</small>
+                <b>आज अभी तक AI से लिखी सलाह नहीं है।</b> <small>Bedrock के संदेश लिखने तक सलाह तय हिंदी टेम्पलेट से जाती है, जो वही सुरक्षा जाँच पास करते हैं, इसलिए आँकने को कोई AI भरोसा नहीं है।</small>
               </>
             )}
           </p>

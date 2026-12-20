@@ -1,0 +1,23 @@
+/* Trust and District page polish. Scoped so nothing leaks to other pages. */
+
+/* Trust: plain sentence on each eval card, jargon tucked into a collapsed details. */
+.page-quality .q-lead { max-width: 62ch; }
+.page-quality .ec-detail { line-height: 1.45; }
+.page-quality .ec-tech { border-top: 1px dashed var(--line); padding-top: 4px; }
+.page-quality .ec-tech summary {
+  cursor: pointer;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--night-3);
+}
+.page-quality .ec-tech p { margin: 4px 0 6px; font-size: 0.85rem; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+.page-quality .bedrock-note small { display: block; margin-top: 2px; }
+
+/* District: one purpose line in the banner, calm cost card. */
+.page-district .banner-sub { max-width: 52ch; margin-top: 4px; line-height: 1.4; }
+.page-district .cost .disclaimer-line { margin-top: 10px; font-weight: 600; }
+.page-district .cost .maths { margin-top: 2px; }
+.page-district .cost .maths .breakdown { margin: 4px 0 8px; font-size: 0.9rem; line-height: 1.45; }

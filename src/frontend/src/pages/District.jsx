@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { usePolling } from "../hooks.js";
-import { B, Gloss, Term, useLang } from "../lang.jsx";
+import { B, Term, useLang } from "../lang.jsx";
+import "../styles/trust-district.css";
 
 const MONTHS = ["जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुला", "अग", "सित", "अक्टू", "नव", "दिस"];
 
@@ -121,7 +122,7 @@ function CostBars({ cost }) {
   const rows = [
     { key: "godi", label: "गोदी", en: "Godi (estimate)", value: mine, width: wide(mine), cls: "godi" },
     { key: "call", label: "कॉल सेंटर फॉलो-अप", en: "Call-centre follow-up, per case", value: call, width: 100, cls: "bench" },
-    { key: "band", label: "ब्रेसलेट", en: "Temperature bracelet, per baby", value: bracelet, width: 100, cls: "bench cut" },
+    { key: "band", label: "ब्रेसलेट (पट्टी छोटी)", en: "Temperature bracelet, per baby (bar shortened)", value: bracelet, width: 100, cls: "bench cut" },
   ];
   return (
     <div className="cost-bars" role="list">
@@ -136,16 +137,6 @@ function CostBars({ cost }) {
           <b className="cost-num">{rupees(r.value)}</b>
         </div>
       ))}
-      <p className="cost-foot">
-        {isEn ? (
-          <>The first two bars share one scale; the bracelet bar is cut short ({Math.round(bracelet / mine)}x more).</>
-        ) : (
-          <>
-            पहली दो पट्टियाँ एक ही पैमाने पर हैं; ब्रेसलेट की पट्टी छोटी करके दिखाई गई है (यह {Math.round(bracelet / mine)} गुना ज़्यादा है)
-            <small>The first two bars share one scale; the bracelet bar is cut short ({Math.round(bracelet / mine)}x more).</small>
-          </>
-        )}
-      </p>
     </div>
   );
 }
@@ -167,10 +158,15 @@ export default function District() {
   const cov = d.high_risk.coverage_pct;
   const cost = d.cost;
   const b = cost.season.breakdown_inr;
+  const bracelet = cost.benchmarks_inr.bracelet;
+  const costFoot = tx(
+    `पहली दो पट्टियाँ एक ही पैमाने पर हैं; ब्रेसलेट की पट्टी छोटी करके दिखाई गई है (यह ${Math.round(bracelet / cost.season.per_mother_inr)} गुना ज़्यादा है)।`,
+    `The first two bars share one scale; the bracelet bar is cut short (it is ${Math.round(bracelet / cost.season.per_mother_inr)}x more).`
+  );
   const ratio = Math.round(cost.benchmarks_inr.call_centre_followup / cost.season.per_mother_inr);
 
   return (
-    <div className="district">
+    <div className="district page-district">
       <section className="banner">
         <div className="banner-main">
           <div>
@@ -178,12 +174,11 @@ export default function District() {
             <h1>{en ? "District dashboard" : "जिला डैशबोर्ड"}</h1>
             <p className="banner-sub">
               {en ? (
-                <>for the District Health Officer, <Term k="nhm">NHM</Term> <span lang="hi">जिला डैशबोर्ड</span></>
+                <>For the District Health Officer: one village tonight, who is covered, who was checked and how fast the <Term k="asha">ASHA</Term> replied.</>
               ) : (
-                <>District dashboard (District Health Officer, <Term k="nhm">NHM</Term>)</>
+                <>जिला स्वास्थ्य अधिकारी के लिए: एक गाँव की आज रात, कौन निगरानी में है, किसकी जांच हुई और <Term k="asha">आशा</Term> ने कितनी जल्दी जवाब दिया।</>
               )}
             </p>
-            <Gloss k="district" />
           </div>
           <div className="banner-temp">
             <span className="deg">{d.forecast_min_c !== null && d.forecast_min_c !== undefined ? `${Number(d.forecast_min_c).toFixed(0)}°C` : "--"}</span>
@@ -191,19 +186,6 @@ export default function District() {
             {d.cold_night && <span className="badge cold-wave">{en ? "Cold night" : <>ठंडी रात <small>Cold night</small></>}</span>}
           </div>
         </div>
-        <p className="district-note">
-          {en ? (
-            <>
-              One village tonight: who is covered, who was checked, and how fast the <Term k="asha">ASHA</Term> responded.
-              <small lang="hi">एक गाँव की आज की तस्वीर: कितने बच्चे निगरानी में हैं, कितनों की जांच हुई, और आशा ने कितनी जल्दी जवाब दिया।</small>
-            </>
-          ) : (
-            <>
-              एक गाँव की आज की तस्वीर: कितने बच्चे निगरानी में हैं, कितनों की जांच हुई, और आशा ने कितनी जल्दी जवाब दिया।
-              <small>One village tonight: who is covered, who was checked, and how fast the <Term k="asha">ASHA</Term> responded.</small>
-            </>
-          )}
-        </p>
       </section>
 
       <section className="kpi-grid" aria-label={tx("मुख्य आँकड़े (Key numbers)", "Key numbers")}>
@@ -214,7 +196,7 @@ export default function District() {
           value={d.tracked}
           sub={tx(
             `${d.bands.high} ज़्यादा, ${d.bands.medium} मध्यम, ${d.bands.low} कम जोखिम · ${d.visited_tonight} को आशा ने देखा`,
-            `${d.bands.high} high, ${d.bands.medium} medium, ${d.bands.low} low risk · ${d.visited_tonight} visited by the ASHA`
+            `${d.bands.high} high, ${d.bands.medium} medium, ${d.bands.low} low risk · ${d.visited_tonight} visited by ASHA`
           )}
         />
         <Kpi
@@ -224,7 +206,7 @@ export default function District() {
           value={cov === null ? dash : cov}
           unit={cov === null ? "" : "%"}
           sub={tx(
-            `${d.high_risk.checked} में से ${d.high_risk.total} ज़्यादा जोखिम वाले बच्चों की आज जांच हुई`,
+            `${d.high_risk.total} ज़्यादा जोखिम वाले बच्चों में से ${d.high_risk.checked} की आज जांच हुई`,
             `${d.high_risk.checked} of ${d.high_risk.total} high-risk babies were checked today`
           )}
         >
@@ -239,8 +221,8 @@ export default function District() {
           value={d.alerts.median_ack_min === null ? dash : String(d.alerts.median_ack_min).replace(/\.0$/, "")}
           unit={d.alerts.median_ack_min === null ? "" : tx("मिनट", "min")}
           sub={tx(
-            `सबसे देर: ${minutes(d.alerts.max_ack_min)} · ${d.alerts.red} लाल अलर्ट, ${d.alerts.acked} का जवाब मिला`,
-            `Slowest: ${minutes(d.alerts.max_ack_min, true)} · ${d.alerts.red} RED alerts, ${d.alerts.acked} answered`
+            `${d.alerts.red} लाल अलर्ट में से ${d.alerts.acked} का जवाब मिला · सबसे देर: ${minutes(d.alerts.max_ack_min)}`,
+            `${d.alerts.acked} of ${d.alerts.red} RED alerts answered · slowest ${minutes(d.alerts.max_ack_min, true)}`
           )}
         />
         <Kpi
@@ -249,13 +231,12 @@ export default function District() {
           en="Escalations to ANM"
           value={d.alerts.escalated_to_anm}
           sub={
-            d.alerts.open > 0
+            (d.alerts.open > 0
               ? tx(`${d.alerts.open} अलर्ट अभी खुले हैं`, `${d.alerts.open} alerts still open`)
-              : tx("कोई अलर्ट खुला नहीं", "No alert is open")
+              : tx("कोई अलर्ट खुला नहीं", "No alert is open")) +
+            tx(" · ANM आशा की सुपरवाइज़र हैं", " · the ANM supervises the ASHA")
           }
-        >
-          <p className="kpi-sub"><Gloss k="anm" /></p>
-        </Kpi>
+        />
       </section>
 
       <section className="panel" aria-label={tx("आज की जांच (Check-ins today)", "Check-ins today")}>
@@ -328,29 +309,32 @@ export default function District() {
         <p className="cost-head">
           <b>{rupees(cost.season.per_mother_inr)}</b> {en ? "per mother" : "प्रति माँ"} <span className="est">{tx("अनुमान", "estimate")}</span>
           <small>
-            About {ratio}x cheaper than a call-centre follow-up ({rupees(cost.benchmarks_inr.call_centre_followup)}) and far below a bracelet ({rupees(cost.benchmarks_inr.bracelet)}).
+            {tx(
+              `कॉल सेंटर फॉलो-अप (${rupees(cost.benchmarks_inr.call_centre_followup)}) से लगभग ${ratio} गुना सस्ता, और ब्रेसलेट (${rupees(cost.benchmarks_inr.bracelet)}) से बहुत कम।`,
+              `About ${ratio}x cheaper than a call-centre follow-up (${rupees(cost.benchmarks_inr.call_centre_followup)}) and far below a bracelet (${rupees(cost.benchmarks_inr.bracelet)}).`
+            )}
           </small>
         </p>
         <CostBars cost={cost} />
-        <p className="muted breakdown">
-          {tx(
-            `${cost.season.checkins} जांच प्रति माँ: आवाज़ (Polly) ${rupees(b.polly, 1)} · बोला हुआ जवाब (Transcribe) ${rupees(b.transcribe, 1)} · Bedrock ${rupees(b.bedrock, 1)} · बाकी AWS ${rupees(b.other_aws, 1)} · संदेश भेजना ${rupees(b.delivery, 1)}`,
-            `${cost.season.checkins} check-ins per mother: voice out (Polly) ${rupees(b.polly, 1)} · voice in (Transcribe) ${rupees(b.transcribe, 1)} · Bedrock ${rupees(b.bedrock, 1)} · other AWS ${rupees(b.other_aws, 1)} · message delivery ${rupees(b.delivery, 1)}`
-          )}
-        </p>
-        <p className="muted breakdown">
-          {tx(
-            `अब तक का असली उपयोग: ${cost.usage.checkins} जांच, ${cost.usage.polly_chars} Polly अक्षर, ${cost.usage.transcribe_seconds} Transcribe सेकंड, ${cost.usage.bedrock_calls} Bedrock कॉल, लगभग ${rupees(cost.observed.inr, 1)} कुल।`,
-            `Real usage so far: ${cost.usage.checkins} check-ins, ${cost.usage.polly_chars} Polly characters, ${cost.usage.transcribe_seconds} Transcribe seconds, ${cost.usage.bedrock_calls} Bedrock calls, about ${rupees(cost.observed.inr, 1)} in all.`
-          )}
-        </p>
         <p className="disclaimer-line">
-          {en ? (
-            <>An estimate, not a bill: worked out from AWS list prices. <small>Estimate from list prices (docs/idea.md section 8), not an invoice. <span lang="hi">यह अनुमान है, बिल नहीं।</span></small></>
-          ) : (
-            <>यह अनुमान है, बिल नहीं: AWS की सूची कीमतों से निकाला गया। <small>Estimate from list prices (docs/idea.md section 8), not an invoice.</small></>
-          )}
+          {tx("यह अनुमान है, बिल नहीं: AWS की सूची कीमतों से निकाला गया।", "An estimate from AWS list prices, not a bill.")}
         </p>
+        <details className="numbers maths">
+          <summary>{tx("हिसाब देखें", "Show the maths")}</summary>
+          <p className="muted breakdown">
+            {tx(
+              `${cost.season.checkins} जांच प्रति माँ: आवाज़ (Polly) ${rupees(b.polly, 1)} · बोला हुआ जवाब (Transcribe) ${rupees(b.transcribe, 1)} · Bedrock ${rupees(b.bedrock, 1)} · बाकी AWS ${rupees(b.other_aws, 1)} · संदेश भेजना ${rupees(b.delivery, 1)}`,
+              `${cost.season.checkins} check-ins per mother: voice out (Polly) ${rupees(b.polly, 1)} · voice in (Transcribe) ${rupees(b.transcribe, 1)} · Bedrock ${rupees(b.bedrock, 1)} · other AWS ${rupees(b.other_aws, 1)} · message delivery ${rupees(b.delivery, 1)}`
+            )}
+          </p>
+          <p className="muted breakdown">
+            {tx(
+              `अब तक का असली उपयोग: ${cost.usage.checkins} जांच, ${cost.usage.polly_chars} Polly अक्षर, ${cost.usage.transcribe_seconds} Transcribe सेकंड, ${cost.usage.bedrock_calls} Bedrock कॉल, लगभग ${rupees(cost.observed.inr, 1)} कुल।`,
+              `Real usage so far: ${cost.usage.checkins} check-ins, ${cost.usage.polly_chars} Polly characters, ${cost.usage.transcribe_seconds} Transcribe seconds, ${cost.usage.bedrock_calls} Bedrock calls, about ${rupees(cost.observed.inr, 1)} in all.`
+            )}
+          </p>
+          <p className="muted breakdown">{costFoot}</p>
+        </details>
       </section>
     </div>
   );

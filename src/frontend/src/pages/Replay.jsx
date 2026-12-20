@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api, MOCK } from "../api.js";
 import MapView, { MARKER_COLORS } from "../components/MapView.jsx";
 import { B, useLang } from "../lang.jsx";
+import "../styles/home-mother.css";
 
 const MONTHS = ["जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुला", "अग", "सित", "अक्टू", "नव", "दिस"];
 
@@ -100,12 +101,18 @@ export default function Replay() {
   const floor = stats ? Math.min(stats.lo, 0) : 0;
 
   return (
-    <div className="replay">
+    <div className="replay page-replay">
       <section className="banner">
         <div className="banner-main">
           <div>
             <p className="eyebrow"><B hi="पिछली सर्दी फिर से" en="Replay last winter" hiSub /></p>
             <h1><B hi="अगर गोदी तब होता..." en="If Godi had been there..." hiSub /></h1>
+            <p className="banner-help">
+              {tx(
+                "पिछली सर्दी की तारीख़ें चुनिए और रीप्ले चलाइए दबाइए। लाल निशान वे बच्चे हैं जिन्हें गोदी उस रात चिह्नित करता।",
+                "Pick dates from last winter and press Run replay. Red markers are babies Godi would have flagged that night."
+              )}
+            </p>
           </div>
         </div>
         <form
@@ -137,8 +144,21 @@ export default function Replay() {
         </p>
       )}
 
-      {stats && (
-        <section className="headline" aria-live="polite">
+      {loading && !nights && (
+        <div role="status" aria-live="polite">
+          <div className="skel rp-skel" aria-hidden="true" />
+          <p className="rp-status">{tx("हर रात की जाँच हो रही है...", "Checking every night in this range...")}</p>
+        </div>
+      )}
+
+      {nights && nights.length === 0 && !loading && !error && (
+        <p className="rp-empty" role="status">
+          {tx("इन तारीख़ों के लिए कोई रात नहीं मिली। दूसरी तारीख़ें चुनिए।", "No nights found for these dates. Try a different range.")}
+        </p>
+      )}
+
+      {stats && nights.length > 0 && (
+        <section className={`headline${loading ? " busy" : ""}`} aria-live="polite">
           {en ? (
             <>
               <p className="big">
@@ -148,6 +168,7 @@ export default function Replay() {
                 {stats.cold} cold nights between {fmt(nights[0].date, true)} and {fmt(nights[nights.length - 1].date, true)}
                 <span lang="hi"> · गोदी इस गाँव में {stats.flagged} रातों को चेतावनी देता</span>
               </p>
+              <p className="rp-peak">Worst night: {stats.peak} {stats.peak === 1 ? "baby" : "babies"} flagged at once. Tap a bar below to see any night.</p>
             </>
           ) : (
             <>
@@ -158,6 +179,7 @@ export default function Replay() {
                 Godi would have flagged <b>{stats.flagged}</b> high-risk night{stats.flagged === 1 ? "" : "s"} for this village
                 ({stats.cold} cold nights, {fmt(nights[0].date)} to {fmt(nights[nights.length - 1].date)})
               </p>
+              <p className="rp-peak">सबसे ख़राब रात: एक साथ {stats.peak} बच्चे चिह्नित। किसी भी रात को देखने के लिए नीचे की पट्टी छुइए।</p>
             </>
           )}
           {(simulated || MOCK) && (

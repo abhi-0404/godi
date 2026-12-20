@@ -4,6 +4,7 @@ import { speak, stopSpeaking } from "../hooks.js";
 import { FootIcon, BottleIcon, SleepIcon, MicIcon, SpeakerIcon } from "../components/Icons.jsx";
 import ResultCard from "../components/ResultCard.jsx";
 import { B, useLang } from "../lang.jsx";
+import "../styles/home-mother.css";
 
 // Voice answers are transcribed in the background: the API returns a job at once and we poll it.
 const VOICE_POLL_MS = 2000;
@@ -276,7 +277,7 @@ export default function Mother({ babyId }) {
   const cold = tonight && tonight.cold_night;
 
   return (
-    <div className="mother">
+    <div className="mother page-mother">
       <section className={`baby-head${cold ? " cold" : ""}`}>
         <div>
           <p className="eyebrow"><B hi="आज रात की जांच" en="Tonight's check" hiSub /></p>
@@ -295,6 +296,17 @@ export default function Mother({ babyId }) {
           {cold && <span className="badge cold-wave">{en ? "Cold night" : "ठंडी रात"}</span>}
         </div>
       </section>
+
+      <p className="m-intro">
+        {en ? (
+          <>
+            Answer 3 questions. Tap a picture or speak.
+            <small className="hi-sub" lang="hi">3 सवालों के जवाब दीजिए। तस्वीर छुइए या बोलिए।</small>
+          </>
+        ) : (
+          "3 सवालों के जवाब दीजिए। तस्वीर छुइए या बोलिए।"
+        )}
+      </p>
 
       <button type="button" className={`btn listen${listening ? " on" : ""}`} onClick={listen} aria-pressed={listening}>
         <SpeakerIcon size={36} />
@@ -384,11 +396,9 @@ export default function Mother({ babyId }) {
           <small>
             {rec === "processing"
               ? heardFor >= 10
-                ? "Listening to your answer. This is taking a little longer, please wait."
-                : "Listening to your answer, one moment"
-              : en
-                ? "Or speak your answers. Hindi works best."
-                : "Or just speak your answer in Hindi"}
+                ? tx("थोड़ा समय लग रहा है, कृपया रुकिए।", "This is taking a little longer, please wait.")
+                : tx("एक पल रुकिए", "One moment")
+              : tx("हिंदी में बोलना सबसे अच्छा है। टैप भी कर सकते हैं।", "Hindi works best. You can also tap.")}
           </small>
           {micMsg && <span className="mic-msg" role="status">{tx(micMsg.hi, micMsg.en)}</span>}
           {transcript && <q className="transcript" lang="hi">{transcript}</q>}
@@ -401,7 +411,6 @@ export default function Mother({ babyId }) {
         {en ? (busy ? "Sending..." : "Send check-in") : busy ? "भेज रहे हैं..." : "जांच भेजिए"}
         <small lang={en ? "hi" : undefined}>{en ? "जांच भेजिए" : "Send check-in"}</small>
       </button>
-      <p className="disclaimer">{tx("यह डॉक्टर की सलाह नहीं है", "Not medical advice")}</p>
 
       {result && <ResultCard result={result} babyName={baby && baby.name} onClose={reset} onConfirm={confirmField} />}
     </div>

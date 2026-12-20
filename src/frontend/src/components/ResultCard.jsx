@@ -14,8 +14,8 @@ const STATUS = {
 
 // Honest note on who wrote the coaching words (the rules always decide the colour).
 const SOURCE_NOTE = {
-  template: "Safe fixed Hindi template coach",
-  bedrock: "Coached by Amazon Bedrock (Nova)",
+  template: "Advice from a fixed, pre-approved Hindi script",
+  bedrock: "Advice worded by Amazon Bedrock (Nova), safety-checked",
 };
 
 function StatusMark({ kind }) {
@@ -153,7 +153,7 @@ export default function ResultCard({ result, babyName, onClose, onConfirm }) {
             <SpeakerIcon />{" "}
             {en ? (
               <>
-                {playing ? "Stop" : "Listen"} <small>{playing ? "रोकिए" : "in Hindi, as the mother hears it"}</small>
+                {playing ? "Stop" : "Listen"} <small>{playing ? "रोकिए" : "in Hindi"}</small>
               </>
             ) : (
               <>

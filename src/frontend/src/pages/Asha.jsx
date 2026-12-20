@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { api, MOCK, resetDemo } from "../api.js";
 import { usePolling, useNow } from "../hooks.js";
 import MapView, { MARKER_COLORS } from "../components/MapView.jsx";
 import Confidence from "../components/Confidence.jsx";
 import { B, Gloss, Term, useLang } from "../lang.jsx";
 import { reasonEn } from "../i18n.js";
+import "../styles/asha.css";
 
 const BAND_HI = { high: "ज़्यादा जोखिम", medium: "मध्यम", low: "कम" };
 const BAND_EN = { high: "High", medium: "Medium", low: "Low" };
+const GROUP_HI = { high: "ज़्यादा जोखिम: पहले जाएँ", medium: "मध्यम जोखिम: इसके बाद", low: "कम जोखिम: आख़िर में" };
+const GROUP_EN = { high: "High risk: visit first", medium: "Medium risk: next", low: "Low risk: if time allows" };
 const STATUS_HI = { GREEN: "हरा", YELLOW: "पीला", RED: "लाल" };
 
 // A reason line: Hindi in hi mode; English with the Hindi small underneath in en mode.
@@ -18,7 +21,7 @@ function Reason({ hi }) {
     return (
       <>
         {e}
-        <small className="hi-sub" lang="hi">{hi}</small>
+        <small className="hi-inline" lang="hi">{hi}</small>
       </>
     );
   }
@@ -91,7 +94,7 @@ function BabyCard({ row, selected, flash, onSelect, onVisit, busy, hasAlert }) {
   const { en, tx } = useLang();
   const st = statusOf(row);
   const done = row.state === "visited" || row.state === "referred";
-  const cls = ["baby-card", row.band, done ? "done" : "", flash ? "flash" : "", selected ? "selected" : "", hasAlert ? "has-alert" : ""]
+  const cls = ["baby-card", row.band, row.band === "low" && !hasAlert ? "compact" : "", done ? "done" : "", flash ? "flash" : "", selected ? "selected" : "", hasAlert ? "has-alert" : ""]
     .filter(Boolean)
     .join(" ");
   return (
@@ -156,11 +159,16 @@ function BabyCard({ row, selected, flash, onSelect, onVisit, busy, hasAlert }) {
       </div>
 
       {row.reasons_hi && row.reasons_hi.length > 0 && (
-        <ul className="bc-reasons">
-          {row.reasons_hi.map((r) => (
-            <li key={r}><Reason hi={r} /></li>
-          ))}
-        </ul>
+        <details className="bc-more" onClick={(e) => e.stopPropagation()}>
+          <summary>
+            <B hi="पूरी जानकारी" en="Details" sub={false} hiSub />
+          </summary>
+          <ul className="bc-reasons">
+            {row.reasons_hi.map((r) => (
+              <li key={r}><Reason hi={r} /></li>
+            ))}
+          </ul>
+        </details>
       )}
 
       <div className="bc-actions">
@@ -302,7 +310,7 @@ export default function Asha() {
   const min = tonight ? tonight.forecast_min_c : null;
 
   return (
-    <div className="asha">
+    <div className="asha page-asha">
       <section className="banner">
         <div className="banner-main">
           <div>
@@ -310,6 +318,14 @@ export default function Asha() {
               {en ? <><Term k="asha">ASHA</Term> view · Rampur (demo), <Term k="district">Bahraich</Term></> : <>रामपुर (डेमो), <Term k="district">बहराइच</Term></>}
             </p>
             <h1><B hi="आज रात की सूची" en="Tonight's list" hiSub /></h1>
+            <p className="banner-hint">
+              <B
+                hi="सबसे ऊपर वाले बच्चों से शुरू करें। बच्चा गर्म मिले तो &quot;देखा, बच्चा गर्म है&quot; दबाएँ।"
+                en="Visit the top babies first. Tap Visited when the baby is warm."
+                sub={false}
+                hiSub
+              />
+            </p>
             <Gloss k="asha" />
           </div>
           <div className="banner-temp">
@@ -391,17 +407,24 @@ export default function Asha() {
         </div>
         <div className="list-col">
           {loading && !data && <p className="empty">{tx("सूची आ रही है...", "Loading the list...")}</p>}
-          {rows.map((r) => (
-            <BabyCard
-              key={r.baby_id}
-              row={r}
-              selected={selected === r.baby_id}
-              flash={!!flash[r.baby_id]}
-              hasAlert={openIds.has(r.baby_id)}
-              onSelect={select}
-              onVisit={visit}
-              busy={busyId === r.baby_id}
-            />
+          {rows.map((r, i) => (
+            <Fragment key={r.baby_id}>
+              {(i === 0 || rows[i - 1].band !== r.band) && (
+                <h2 className={`grp-head ${r.band}`}>
+                  <span className="grp-name">{en ? GROUP_EN[r.band] : GROUP_HI[r.band]}</span>
+                  <span className="grp-count">{counts[r.band] || 0}</span>
+                </h2>
+              )}
+              <BabyCard
+                row={r}
+                selected={selected === r.baby_id}
+                flash={!!flash[r.baby_id]}
+                hasAlert={openIds.has(r.baby_id)}
+                onSelect={select}
+                onVisit={visit}
+                busy={busyId === r.baby_id}
+              />
+            </Fragment>
           ))}
         </div>
       </div>

@@ -1,49 +1,75 @@
 import Link from "../components/Link.jsx";
 import { Logo, MotherIcon, AshaIcon } from "../components/Icons.jsx";
-import { B, Gloss, Term, useLang } from "../lang.jsx";
+import { Term, useLang } from "../lang.jsx";
+import "../styles/home-mother.css";
 
 export default function Home() {
   const { en, tx } = useLang();
   return (
-    <div className="home">
+    <div className="home page-home">
       <section className="hero">
         <Logo size={84} />
         <h1>{en ? "Godi" : "गोदी"}</h1>
         {en && <p className="hi-line" lang="hi">गोदी: माँ की गोद</p>}
         <p className="hero-sub">{tx("आज रात कोई नवजात ठंडा न रहे", "No newborn left cold tonight")}</p>
         {en ? (
-          <p className="eng">Winter warning for newborns in rural India: the mother checks in by voice, the ASHA worker sees who needs her first.</p>
+          <p className="eng">A cold-night early warning for newborns in rural India.</p>
         ) : (
           <p className="eng">No newborn left cold tonight</p>
         )}
       </section>
 
+      <ol className="how" aria-label={tx("गोदी कैसे काम करता है (How it works)", "How it works")}>
+        <li>
+          <span className="how-n">1</span>
+          <span>{tx("शाम 6 बजे गोदी हर नवजात के लिए आज रात का पूर्वानुमान देखता है", "6 PM: Godi checks tonight's forecast for every newborn")}</span>
+        </li>
+        <li>
+          <span className="how-n">2</span>
+          <span>{tx("माँ 3 सवालों के जवाब देती है, बोलकर या टैप करके", "The mother answers 3 questions, by voice or tap")}</span>
+        </li>
+        <li>
+          <span className="how-n">3</span>
+          <span>
+            {en ? (
+              <>The <Term k="asha">ASHA</Term> sees who to visit first. RED alerts escalate</>
+            ) : (
+              "आशा दीदी को दिखता है पहले किसके पास जाना है। लाल चेतावनी आगे बढ़ती है"
+            )}
+          </span>
+        </li>
+      </ol>
+
+      <h2 className="who">{tx("आप कौन हैं? एक चुनिए", "Who are you? Pick one")}</h2>
       <section className="entry-cards" aria-label={tx("आप कौन हैं? (Who are you?)", "Who are you?")}>
         <Link to="/mother/B01" className="entry mother">
-          <MotherIcon size={72} />
+          <MotherIcon size={64} />
           <span className="entry-title">{en ? "Mother" : "माँ"}</span>
           <span className="entry-sub">{en ? <span lang="hi">माँ</span> : "Mother"}</span>
           <span className="entry-help">{tx("बच्चे की आज रात की जांच करें", "Check your baby tonight, by voice or taps")}</span>
         </Link>
         <Link to="/asha" className="entry asha">
-          <AshaIcon size={72} />
+          <AshaIcon size={64} />
           <span className="entry-title">{en ? "ASHA worker" : "आशा दीदी"}</span>
           <span className="entry-sub">{en ? <span lang="hi">आशा दीदी</span> : "ASHA worker"}</span>
           <span className="entry-help">{tx("आज रात किस बच्चे को पहले देखना है", "See which baby to visit first tonight")}</span>
-          <Gloss k="asha" />
         </Link>
       </section>
 
-      <p className="replay-link">
-        <Link to="/replay"><B hi="पिछली सर्दी फिर से देखें" en="Replay last winter" /></Link>
-        <Link to="/district">
-          {en ? (
-            <>District dashboard <small>for health officers</small></>
-          ) : (
-            <>जिला डैशबोर्ड <small>District dashboard (for health officers)</small></>
-          )}
+      <nav className="more" aria-label={tx("और देखिए (More)", "More")}>
+        <Link to="/replay">
+          <b>{tx("पिछली सर्दी फिर से देखें", "Replay last winter")}</b>
+          <small>{tx("तब गोदी होता तो क्या होता", "What Godi would have caught")}</small>
         </Link>
-      </p>
+        <Link to="/district">
+          <b>{tx("जिला डैशबोर्ड", "District dashboard")}</b>
+          <small>{tx("स्वास्थ्य अधिकारियों के लिए", "For health officers")}</small>
+        </Link>
+        <Link to="/quality">
+          <b>{tx("भरोसा", "Trust")}</b>
+          <small>{tx("गोदी की जाँच कैसे होती है", "How Godi is tested")}</small>
+        </Link>
+      </nav>
 
       <p className="note">
         {en ? (
