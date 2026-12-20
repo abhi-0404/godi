@@ -21,7 +21,7 @@ All mothers, babies, ASHAs and the village in the demo are fictional. Godi is no
 | Idea and impact | Who it is for and why this season: [The problem](#the-problem) (sourced numbers) and [How it works](#how-it-works). Cost to serve and district view: [docs/evidence.md](docs/evidence.md) |
 | Built on AWS | [Built on AWS](#built-on-aws) (service table and diagram), [docs/architecture.md](docs/architecture.md), and the SAM template [src/backend/template.yaml](src/backend/template.yaml). The video shows the live console |
 | Design and usability | [Try it in 60 seconds](#try-it-in-60-seconds): mother, ASHA, replay and district screens on the live app, with a three-tap path and Hindi voice |
-| Execution | [Evidence and safety](#evidence-and-safety) (86 of 86 triage scenarios, 387 backend tests), [Tests](#tests), the CI badge above, and the test and fix history in [docs/AUDIT_LOG.md](docs/AUDIT_LOG.md) |
+| Execution | [Evidence and safety](#evidence-and-safety) (86 of 86 triage scenarios, 511 backend tests), [Tests](#tests), the CI badge above, and the test and fix history in [docs/AUDIT_LOG.md](docs/AUDIT_LOG.md) |
 | Demo video | [demo/video-script.md](demo/video-script.md) (script and shot list) and the video link at the top |
 
 ## Build status
@@ -142,9 +142,24 @@ Full write-up: [docs/evidence.md](docs/evidence.md). Every number comes from a s
 | Hindi voice answer parser, 125 labelled replies | 80.8% fully right before fixes, 96.8% after. These replies designed the fixes, so that is the optimistic number |
 | Voice parser, **held-out** (20 new replies) | **75.0%** fully right, **7 of 11** danger signs caught, 3 missed RED, **0 unsafe GREEN**. After a second round of fixes 95.0% and 10 of 11, but that set is then used up |
 | Coaching text guardrail | 30 of 30 adversarial outputs caught after strengthening (used to design it). **Held-out: 4 of 12** caught at first, then extended. It is a safety net, not a proof |
-| Backend tests | **387** pytest tests green (see [Tests](#tests)) |
+| Backend tests | **511** pytest tests green (see [Tests](#tests)) |
 
 Safe-failure design: the AI never sets the status; a missed or unclear answer becomes YELLOW, never GREEN; text that fails the guardrail is replaced by a fixed Hindi template; every RED goes to a human.
+
+## Trust layer: every answer shows how sure it is
+
+A language model never decides a baby's colour: fixed IMNCI rules do. On top of that, every result explains itself and says how sure it is.
+
+| What you see | Where | What it means |
+|---|---|---|
+| Decision confidence | Every check-in result ("Why this result" panel) | Which rules fired, which answers were heard by voice and how confidently, and whether anything needs confirming |
+| Voice confidence | Every voice answer | Fields heard with low confidence are asked again instead of guessed. Fields heard with confidence 0.9 or more were right 101 of 102 times |
+| Forecast confidence | ASHA banner | Chance of a cold night from 122 forecasts across 3 weather models, and how many models agree |
+| "Why this baby first" | ASHA list | The factors (age, weight, last check-in, cold) that put each baby at the top |
+| Coaching safety check | Every YELLOW or RED card | The coaching words pass a safety check before a mother hears them; if anything fails, a fixed Hindi template is used |
+| Trust page (`/quality`) | [Live](https://main.d4jg9ttpdlup1.amplifyapp.com/quality) | 8 re-runnable evaluations, all passing, with sample sizes and targets, served live from the API |
+
+The whole app has an English and Hindi toggle (English by default, Hindi for Hindi browsers). Details: [docs/TRUST_CONTRACT.md](docs/TRUST_CONTRACT.md) and [docs/SAFETY.md](docs/SAFETY.md).
 
 ## Run locally
 
@@ -166,7 +181,7 @@ Reproduce the evidence numbers from `src/backend`: `uv run --offline python -m e
 
 ### Tests
 
-`cd src/backend; uv run pytest` runs the 387 backend tests, including `tests/test_evals_offline.py` (fast guards for the evidence suite). The frontend mock logic is checked with `pnpm check:mock` (`src/frontend/scripts/check-mock.mjs`). For local dev, leave `VITE_API_URL` empty (mock mode): the deployed API only accepts the Amplify origin.
+`cd src/backend; uv run pytest` runs the 511 backend tests, including `tests/test_evals_offline.py` (fast guards for the evidence suite). The frontend mock logic is checked with `pnpm check:mock` (`src/frontend/scripts/check-mock.mjs`). For local dev, leave `VITE_API_URL` empty (mock mode): the deployed API only accepts the Amplify origin.
 
 ## Deploy
 

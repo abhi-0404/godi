@@ -173,3 +173,57 @@ Do-not-copy: shared plain-text passwords (Godi has none to leak, good), "score t
 - Cleartail Video 3 stays at 3 (still no link), garmahat and kohrarelay also have no video: the video criterion is where Godi can separate itself, if it lands.
 - Add band-kamra to the rival table: Idea 7, AWS 6, Design 6, Execution 7 (46 tests, bot live), Video 7, Sum about 33.
 - Godi's real disadvantage versus Raat and paala is visible proof in the first 30 seconds (judge mode, public repo, CI badge). Items 1 to 4 above fix most of it.
+
+## Full census (20 Dec, 19:00)
+
+Method: every GitHub repo created since 17 Dec 2026 that matches Winter Hacks searches, with each README downloaded and given an automatic evidence score: AWS services named, a YouTube link, a live AWS URL, a stated test count and CI. It is a keyword count, not a judge score. For the judge-style scores, see docs/JUDGE_SCORE.md.
+
+- Repos found: **448**
+- With a YouTube link: **67**
+- With a live AWS URL: **138**
+- With both: **40**
+- Godi is 35th by evidence score (no video yet and the repo is private). No other repo builds anything for newborns or ASHA workers.
+- The "Video" column follows the heuristic, except where we read the README and found only placeholder text (marked "placeholder"). "Services" is the number of AWS service names in the README, not services we checked.
+
+| # | Repo | Idea | Services | Video | Live |
+|---|---|---|---|---|---|
+| 1 | [souvikDevloper/chaar-minute](https://github.com/souvikDevloper/chaar-minute) | Walking-distance CPR neighbour plus Hindi CPR voice coach | 22 | N (placeholder) | Y |
+| 2 | [agneay/secret-santa-game](https://github.com/agneay/secret-santa-game) | Secret Santa as a multiplayer game | 18 | Y | Y |
+| 3 | [khamirdesai/overcast-xi](https://github.com/khamirdesai/overcast-xi) | Go or no-go for winter cricket practice | 19 | N | Y |
+| 4 | [akshat333-debug/Raat-Rescue-Ops](https://github.com/akshat333-debug/Raat-Rescue-Ops) | Cold-night homeless rescue tracking, Delhi | 16 | Y | Y |
+| 5 | [AnushaK6/Milkar](https://github.com/AnushaK6/Milkar) | Shared task board for community events | 19 | N (placeholder) | Y |
+| 6 | [AdithyaPrasad-pro/SardiSahayak](https://github.com/AdithyaPrasad-pro/SardiSahayak) | Winter helpline by phone, any language | 19 | Y | Y |
+| 7 | [ADITYASINGH1206/paala-pehredaar](https://github.com/ADITYASINGH1206/paala-pehredaar) | Frost-night guard for potato and mustard farmers | 17 | Y | Y |
+| 8 | [yashraghav25/sangram](https://github.com/yashraghav25/sangram) | Pavement to shelter bed, Delhi | 13 | Y | Y |
+| 9 | [vangimallaroopeswarasaireddy/clear-air-window](https://github.com/vangimallaroopeswarasaireddy/clear-air-window) | Air-quality windows for campus cricket | 14 | Y | Y |
+| 10 | [gogul098/frost-alert](https://github.com/gogul098/frost-alert) | Dusk frost call, scored each morning | 14 | Y | Y |
+| 11 | [Vivan-Tejani/winter-hacks-elitehackers](https://github.com/Vivan-Tejani/winter-hacks-elitehackers) | Mid-day meal grain passes when cold closes schools | 14 | Y | Y |
+| 12 | [azlanabyssal-cloud/relief-ledger](https://github.com/azlanabyssal-cloud/relief-ledger) | Blanket drive stock ledger | 12 | Y | Y |
+| 13 | [RoshanXus/the-real-santa](https://github.com/RoshanXus/the-real-santa) | Post-festive gift swap with deposits | 18 | N | Y |
+| 14 | [Prajin-K/Help-Serve](https://github.com/Prajin-K/Help-Serve) | Surplus food rescue | 14 | Y | Y |
+| 15 | [MelvinDenish/dawnready](https://github.com/MelvinDenish/dawnready) | Fog and smog go or hold for dawn events | 17 | N (placeholder) | Y |
+| 16 | [Bharath268pro/pala-alert](https://github.com/Bharath268pro/pala-alert) | Village frost alerts for farmers | 23 | N | N |
+| 17 | [kanak2004140/andaaz-se](https://github.com/kanak2004140/andaaz-se) | Family recipes from an elder's voice | 14 | Y | Y |
+| 18 | [Achyuth777/potluck-pledge](https://github.com/Achyuth777/potluck-pledge) | One-link potluck claims | 12 | Y | Y |
+| 19 | [vikassharma270907-alt/kohrarelay](https://github.com/vikassharma270907-alt/kohrarelay) | Fog train-connection rescue plus family relay | 15 | N | Y |
+| 20 | [summersuhas/KUHASA](https://github.com/summersuhas/KUHASA) | Fog risk for two-train journeys | 13 | N (placeholder) | N |
+| 21 | [soham1105-tech/Frostline](https://github.com/soham1105-tech/Frostline) | Himalayan winter disaster intelligence | 18 | N | N |
+| 22 | [ketarora/Pala-Winter-Hacks](https://github.com/ketarora/Pala-Winter-Hacks) | Field-level frost warnings | 9 | N (placeholder) | Y |
+| 23 | [vivekyarra/pasli](https://github.com/vivekyarra/pasli) | Contactless breath counter for a coughing child | 12 | Y | Y |
+| 24 | [ayushi48/fog-mode](https://github.com/ayushi48/fog-mode) | Late train, missed connection warning | 10 | N (placeholder) | Y |
+| 25 | [YashAG17/sardi-saathi](https://github.com/YashAG17/sardi-saathi) | Winter needs board matched to shelters and NGOs | 11 | Y | Y |
+| 26 | [Rusheel86/paala](https://github.com/Rusheel86/paala) | Frost warnings by phone call | 11 | Y | Y |
+| 27 | [Jiyare06/winter-hacks](https://github.com/Jiyare06/winter-hacks) | Clear-air windows for outdoor activity | 14 | Y | Y |
+| 28 | [suhanisingh2005/RailRelay](https://github.com/suhanisingh2005/RailRelay) | Train connection risk in fog | 13 | Y | Y |
+| 29 | [anshporwal96-lab/barf-o-meter](https://github.com/anshporwal96-lab/barf-o-meter) | Himalayan road snow and ice watch | 14 | N | Y |
+| 30 | [akshitabehls-ctrl/Winter_Hacks](https://github.com/akshitabehls-ctrl/Winter_Hacks) | Blanket Run donation logistics | 11 | Y | Y |
+| 31 | [Yash-kitcoek/Winter-Hacks](https://github.com/Yash-kitcoek/Winter-Hacks) | Winter relief coordination | 9 | Y | Y |
+| 32 | [01dhruvtripathi/shaadi-seating-solver](https://github.com/01dhruvtripathi/shaadi-seating-solver) | Winter wedding seating solver | 11 | Y | Y |
+| 33 | [shekh5/dadipedia](https://github.com/shekh5/dadipedia) | Talk to a grandmother's cooking video | 11 | Y | N |
+| 34 | [blezecon/winter-hacks26-aws](https://github.com/blezecon/winter-hacks26-aws) | Cooking videos to recipes | 17 | N | N |
+| 35 | [**abhi-0404/godi**](https://github.com/abhi-0404/godi) | Cold-night newborn safety for ASHA workers (ours) | 13 | N | Y |
+| 36 | [ShaikMuzzammil/Winter-Hacks-Hackathon](https://github.com/ShaikMuzzammil/Winter-Hacks-Hackathon) | Winter wedding seating planner | 13 | N | Y |
+| 37 | [SantoshMalana/AGENT-TIME-MACHINE](https://github.com/SantoshMalana/AGENT-TIME-MACHINE) | Time-travel debugger for AI agents (off theme) | 11 | N | Y |
+| 38 | [Manojcs47/drishtiroute](https://github.com/Manojcs47/drishtiroute) | Fog exposure route comparison | 10 | Y | Y |
+| 39 | [mrstrange1708/kohra-saathi](https://github.com/mrstrange1708/kohra-saathi) | Fog co-driver for truck drivers | 16 | N | Y |
+| 40 | [ka-mukherjee/paala](https://github.com/ka-mukherjee/paala) | Frost call before sunset | 15 | N | Y |
