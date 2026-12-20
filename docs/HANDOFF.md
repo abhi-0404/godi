@@ -9,8 +9,25 @@
 - Done since: 3-model ensemble forecast confidence, district/payer dashboard (/district), async voice (start + poll), eval suite (docs/evidence.md: triage 86/86 and 7,776-combination sweep with 0 unsafe GREEN; cold-night backtest; voice parser held-out 75% all-fields; coaching guard), cold-night alert at forecast <= 12C (2C margin from backtest). 387 backend tests green.
 - In progress: demo/video-script.md, demo/writeup.md, demo/judge-faq.md (pitch writer agent).
 
-## Blocked on the user
-- Sign in to the AWS console and Telegram Web in the Chrome tabs (Claude tab group). Then Claude creates the IAM deploy user/profile `godi`, the Telegram bot, and deploys.
+## Status (2026-12-20, 17:05 IST): DEPLOYED
+- New AWS account (Free plan, KYC verified), admin IAM user for the event,
+  local CLI profile `godi` (ap-south-1). Delete the user after the event.
+- Budget `godi-10usd`: email to the owner at 50% actual and 100% forecast of $10/month.
+- Backend stack `godi` (ap-south-1): API https://8hz5zuhydg.execute-api.ap-south-1.amazonaws.com
+  Seeded (25 babies), 6-night backfill done, sweep works, Polly audio works.
+- Frontend on Amplify (manual zip deploy, app d4jg9ttpdlup1): https://main.d4jg9ttpdlup1.amplifyapp.com
+  Redeploy: `VITE_API_URL=<api> pnpm build`, zip dist with forward-slash paths (Python zipfile, NOT
+  Compress-Archive: its backslash paths make Amplify 404 the assets), then amplify create-deployment / start-deployment.
+- Telegram bot @godi_asha_alerts_bot: workers A1 (ASHA) and N1 (ANM) both linked to the owner's Telegram chat (id in the WORKER rows, not in git).
+- `.env` (gitignored) holds TELEGRAM_BOT_TOKEN and ADMIN_KEY.
+
+## Open issues
+- Bedrock: every Converse call returns "Operation not allowed" on this new account (all models, all regions, even
+  with admin creds). Not a code problem: new-account Bedrock limit. App falls back to template coaching
+  (coaching_source "template"). Retry `aws bedrock-runtime converse --profile godi ...`; if still blocked, open an
+  AWS Support case (Account and billing, free) asking to enable Bedrock.
+- CORS: fixed and deployed 20 Dec; API allows only FrontendOrigin (the Amplify URL). AWS Support case for Bedrock opened 20 Dec (Bedrock Allowlisting).
+- Delete the downloaded IAM access-key CSV (the key now lives in ~/.aws/credentials).
 
 ## Deploy checklist (after sign-in)
 1. `uvx --from aws-sam-cli sam build` then `sam deploy --guided --profile godi --region ap-south-1` with parameters TelegramBotToken (from .env), AdminKey (random), EscalationTimeoutSeconds=120.
@@ -21,3 +38,12 @@
 ## How to run locally
 - Backend tests: `cd src/backend; uv sync; uv run pytest`
 - Frontend: `cd src/frontend; pnpm install; pnpm dev` (empty VITE_API_URL = mock mode)
+
+## Status (2026-12-20, 17:30 IST): submission prep
+- Done today: CORS pinned to Amplify (deployed, verified); coaching-source chip on YELLOW/RED cards (deployed to Amplify);
+  CI workflow (.github/workflows/ci.yml, not yet run on GitHub); judge-ready README (criteria map, build status, hero image);
+  video script rewritten to 2:54 + demo/captions.srt; competitor scans and judge score in docs/; live RED rehearsal passed (docs/AUDIT_LOG.md).
+- Bedrock still blocked; AWS Support case opened 20 Dec (category Bedrock Allowlisting). If enabled, the chip switches to "Coached by Amazon Bedrock" by itself.
+- Left (in order): re-seed (POST /admin/seed) right before recording; record and upload the video (YouTube, unlisted ok, opens signed-out);
+  replace VIDEO_LINK_TBD in README and captions end card; commit, push, make repo public, watch CI; fill the form at
+  https://www.wemakedevs.org/aws/winter/submit; SheerID verification if not done. All uncommitted until Abhishek asks.
