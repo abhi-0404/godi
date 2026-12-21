@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Godi shot 7: architecture</title>
+<style>html,body{margin:0;background:#000;height:100%} body{display:flex;align-items:center;justify-content:center} canvas{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="common_b.js"></script>
+<script>
+// Shot 7: vector AWS architecture on Night. Services light saffron in the order the voice says them. No Bedrock anywhere.
+// Starts on Night (shot 6 ends with the green Visited button growing into Night). Ends: Step Functions node grows into the Cream console card (shot 8).
+const { COL, V0, lerp, prog, outCubic, inOutCubic, sine, mix, rr, text, words, setShadow, noShadow } = CB;
+
+// ================= BEATS (absolute seconds on this page; V0 = voice starts) =================
+const B = {
+  title: V0 + 0.15, titleOut: 5.0,
+  nodesIn: 1.2,                 // dim nodes fade in, staggered, from here
+  edgesDim: 2.0,                // dim wiring draws from here
+  lit: { eb: V0 + 2.95, lam: V0 + 6.3, ddb: V0 + 7.6, pol: V0 + 9.55, mom: V0 + 11.0, sf: V0 + 11.9, asha: V0 + 14.0 },
+  flow: { eb_lam: [V0 + 3.5, V0 + 5.3], lam_ddb: [V0 + 6.9, V0 + 7.6], lam_pol: [V0 + 8.8, V0 + 9.6], pol_mom: [V0 + 10.4, V0 + 11.1], lam_sf: [V0 + 11.1, V0 + 11.9], sf_asha: [V0 + 13.0, V0 + 14.1] },
+  camFrom: 0.3,                 // one slow forward push for the whole page, ends centred on Step Functions at the transition
+};
+// ============================================================================================
+
+const NODES = [
+  { id: 'cw',  g: 'CW',  l: 'CloudWatch',                x: 260,  y: 300, k: 'sup', ap: 1.2 },
+  { id: 'xr',  g: 'XR',  l: 'X-Ray',                     x: 490,  y: 300, k: 'sup', ap: 1.35 },
+  { id: 'eb',  g: 'EB',  l: 'EventBridge\nScheduler',    x: 730,  y: 300, k: 'main', ap: 1.5 },
+  { id: 'pol', g: 'Po',  l: 'Polly',                     x: 1330, y: 300, k: 'main', ap: 1.65 },
+  { id: 'mom', ext: true, l: "Mother's phone",           x: 1650, y: 300, ap: 1.8 },
+  { id: 'amp', g: 'Am',  l: 'Amplify',                   x: 260,  y: 560, k: 'sup', ap: 1.95 },
+  { id: 'api', g: 'API', l: 'API Gateway',               x: 490,  y: 560, k: 'sup', ap: 2.1 },
+  { id: 'lam', g: '\u03BB', l: 'Lambda',                 x: 960,  y: 560, k: 'main', big: true, ap: 1.4 },
+  { id: 'ddb', g: 'DB',  l: 'DynamoDB',                  x: 1330, y: 560, k: 'main', ap: 2.25 },
+  { id: 's3',  g: 'S3',  l: 'S3',                        x: 490,  y: 820, k: 'sup', ap: 2.4 },
+  { id: 'trn', g: 'Tr',  l: 'Transcribe',                x: 730,  y: 820, k: 'sup', ap: 2.55 },
+  { id: 'sf',  g: 'SF',  l: 'Step\nFunctions',           x: 1330, y: 820, k: 'main', ap: 2.7 },
+  { id: 'asha', ext: true, l: 'ASHA, then ANM',           x: 1650, y: 820, ap: 2.85 },
+];
+const N = Object.fromEntries(NODES.map(n => [n.id, n]));
+const EDGES = [
+  { id: 'amp_api', pts: [[260, 560], [490, 560]], sup: 1, d: 2.0 },
+  { id: 'api_lam', pts: [[490, 560], [960, 560]], sup: 1, d: 2.15 },
+  { id: 's3_trn', pts: [[490, 820], [730, 820]], sup: 1, d: 2.3 },
+  { id: 'trn_lam', pts: [[730, 820], [960, 820], [960, 560]], sup: 1, d: 2.45 },
+  { id: 'cw_xr', pts: [[260, 300], [490, 300]], sup: 1, dash: 1, d: 2.6 },
+  { id: 'xr_lam', pts: [[490, 300], [490, 480], [960, 480]], sup: 1, dash: 1, d: 2.7 },
+  { id: 'eb_lam', pts: [[730, 300], [960, 300], [960, 560]], f: B.flow.eb_lam, d: 2.0 },
+  { id: 'lam_ddb', pts: [[960, 560], [1330, 560]], f: B.flow.lam_ddb, d: 2.5 },
+  { id: 'lam_pol', pts: [[960, 560], [1130, 560], [1130, 300], [1330, 300]], f: B.flow.lam_pol, d: 2.6 },
+  { id: 'pol_mom', pts: [[1330, 300], [1650, 300]], f: B.flow.pol_mom, d: 2.8 },
+  { id: 'lam_sf', pts: [[1130, 560], [1130, 820], [1330, 820]], f: B.flow.lam_sf, d: 2.9 },
+  { id: 'sf_asha', pts: [[1330, 820], [1650, 820]], f: B.flow.sf_asha, d: 3.0 },
+];
+EDGES.forEach(e => { e.len = []; let L = 0; for (let i = 1; i < e.pts.length; i++) { const l = Math.hypot(e.pts[i][0] - e.pts[i - 1][0], e.pts[i][1] - e.pts[i - 1][1]); e.len.push(l); L += l; } e.L = L; });
+function pathTo(c, e, p) {   // draw polyline up to fraction p
+  let rem = e.L * p; c.beginPath(); c.moveTo(...e.pts[0]);
+  for (let i = 1; i < e.pts.length && rem > 0; i++) { const l = e.len[i - 1], k = Math.min(1, rem / l); c.lineTo(e.pts[i - 1][0] + (e.pts[i][0] - e.pts[i - 1][0]) * k, e.pts[i - 1][1] + (e.pts[i][1] - e.pts[i - 1][1]) * k); rem -= l; }
+}
+function pointAt(e, p) { let rem = e.L * p; for (let i = 1; i < e.pts.length; i++) { const l = e.len[i - 1]; if (rem <= l || i === e.pts.length - 1) { const k = Math.min(1, rem / l); return [e.pts[i - 1][0] + (e.pts[i][0] - e.pts[i - 1][0]) * k, e.pts[i - 1][1] + (e.pts[i][1] - e.pts[i - 1][1]) * k]; } rem -= l; } }
+
+const SZ = n => n.big ? 176 : 132;
+const litOf = (n, lt) => B.lit[n.id] == null ? 0 : outCubic(prog(lt, B.lit[n.id], B.lit[n.id] + 0.5));
+const appOf = (n, lt) => outCubic(prog(lt, n.ap, n.ap + 0.6));
+function badge(c, n, cx, cy, size, lit) {   // the lettered tile inside a node
+  const b = size * 0.6; c.save(); rr(c, cx - b / 2, cy - b / 2, b, b, b * 0.26); c.fillStyle = 'rgba(255,248,239,0.12)'; c.fill();
+  c.globalAlpha *= lit; rr(c, cx - b / 2, cy - b / 2, b, b, b * 0.26); c.fillStyle = COL.saffron; c.fill(); c.restore();
+  text(c, n.g, cx, cy + size * 0.085, { size: size * 0.34, weight: 800, align: 'center', col: lit > 0.5 ? COL.night : mix('#FFF8EF', '#FFF8EF', 0), alpha: lit > 0.5 ? 1 : 0.8, track: 0 });
+}
+function drawNode(c, n, lt, skipBody) {
+  const a = appOf(n, lt); if (a <= 0.003) return; const lit = litOf(n, lt), size = SZ(n), rise = (1 - a) * 22;
+  c.save(); c.globalAlpha *= a; CB.setBlur(c, (1 - a) * 10);
+  const cx = n.x, cy = n.y + rise;
+  if (n.ext) {   // plain (non AWS) endpoint: a dashed pill
+    const w = CB.measure(c, n.l, { size: 28, weight: 600 }) + 56, h = 84; rr(c, cx - w / 2, cy - h / 2, w, h, h / 2);
+    c.fillStyle = mix(COL.night, COL.night2, 0.5 + lit * 0.4); c.fill(); c.setLineDash(lit > 0.5 ? [] : [10, 9]); c.lineWidth = 3; c.strokeStyle = mix('#6a6f9c', COL.saffron, lit); c.stroke(); c.setLineDash([]);
+    text(c, n.l, cx, cy + 10, { size: 28, weight: 600, align: 'center', col: COL.cream, alpha: 0.85 + 0.15 * lit });
+  } else {
+    if (!skipBody) {
+      c.save(); rr(c, cx - size / 2, cy - size / 2, size, size, size * 0.23); c.fillStyle = mix(COL.night2, COL.night3, lit * 0.5); c.fill();
+      c.lineWidth = 3; c.strokeStyle = mix('#58608f', COL.saffron, lit); c.stroke(); c.restore();
+      badge(c, n, cx, cy, size, lit);
+      const p = prog(lt, B.lit[n.id] ?? 99, (B.lit[n.id] ?? 99) + 0.8);   // ignition ring, once
+      if (p > 0 && p < 1) { c.save(); c.globalAlpha *= (1 - p) * 0.8; rr(c, cx - size / 2 - 60 * outCubic(p), cy - size / 2 - 60 * outCubic(p), size + 120 * outCubic(p), size + 120 * outCubic(p), size * 0.23 + 60 * outCubic(p)); c.strokeStyle = COL.saffron; c.lineWidth = 4; c.stroke(); c.restore(); }
+    }
+    n.l.split('\n').forEach((ln, i) => text(c, ln, cx, cy + size / 2 + 38 + i * 32, { size: 28, weight: 600, align: 'center', col: COL.cream, alpha: 0.62 + 0.38 * lit }));
+  }
+  c.restore();
+}
+const camK = lt => Math.pow(sine(prog(lt, B.camFrom, window.TR0)), 1.7);   // one monotone curve, gentle early, arrives centred on Step Functions
+const camera = lt => { const k = camK(lt); return { z: 1 + 0.42 * k, fx: lerp(960, N.sf.x, k), fy: lerp(540, N.sf.y, k) }; };
+const toScreen = (cam, x, y) => [960 + (x - cam.fx) * cam.z, 540 + (y - cam.fy) * cam.z];
+const sfShapeOn = lt => lt > window.TR0 - 0.35;
+
+function draw(c, lt) {
+  // HUD title
+  const tOut = prog(lt, B.titleOut, B.titleOut + 0.7);
+  if (tOut < 1) { c.save(); c.globalAlpha *= 1 - tOut; words(c, 'Built on AWS', lt, B.title, { size: 84, y: 128, col: COL.cream }); words(c, 'ap-south-1, Mumbai', lt, B.title + 0.55, { size: 36, weight: 500, y: 184, col: '#B9BDE0' }); c.restore(); }
+  const cam = camera(lt); c.save(); c.translate(960, 540); c.scale(cam.z, cam.z); c.translate(-cam.fx, -cam.fy);
+  // wiring: dim first, then saffron flow on top
+  EDGES.forEach(e => {
+    const pd = outCubic(prog(lt, B.edgesDim + (e.d - 2.0) * 0.5, B.edgesDim + (e.d - 2.0) * 0.5 + 0.9)); if (pd <= 0) return;
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = e.sup ? 'rgba(255,248,239,0.26)' : 'rgba(255,248,239,0.16)'; if (e.dash) c.setLineDash([14, 12]); pathTo(c, e, pd); c.stroke(); c.restore();
+    if (e.f) { const pf = outCubic(prog(lt, e.f[0], e.f[1])); if (pf > 0) { c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = COL.saffron; pathTo(c, e, pf); c.stroke(); c.restore();
+        if (pf >= 1) { const ph = ((lt - e.f[1]) * 0.42) % 1, [dx, dy] = pointAt(e, ph); c.save(); c.fillStyle = '#FFD9A8'; c.beginPath(); c.arc(dx, dy, 9, 0, 6.2832); c.fill(); c.restore(); } } }
+  });
+  NODES.forEach(n => { if (n.id === 'sf' && sfShapeOn(lt)) { drawNode(c, { ...n, ext: false, l: n.l }, lt, true); return; } drawNode(c, n, lt, false); });
+  c.restore();
+}
+function out(lt) {
+  if (!sfShapeOn(lt)) return null; const cam = camera(lt), n = N.sf, [sx, sy] = toScreen(cam, n.x, n.y), s = SZ(n) * cam.z, lit = litOf(n, lt);
+  // the node body turns solid saffron just before the squash, so the grow is one clean saffron rounded square that floods Cream
+  const body = mix(mix(COL.night2, COL.night3, lit * 0.5), COL.saffron, prog(lt, window.TR0 - 0.3, window.TR0));
+  return { x: sx - s / 2, y: sy - s / 2, w: s, h: s, rad: s * 0.23, fill: body, stroke: COL.saffron, sw: 3 * cam.z, mixR: [0.55, 0.88],
+    content(c, r) { const sz = Math.min(r.w, r.h), cx = r.x + r.w / 2, cy = r.y + r.h / 2, b = sz * 0.6; c.save(); rr(c, cx - b / 2, cy - b / 2, b, b, b * 0.26); c.fillStyle = COL.saffron; c.fill(); c.restore();
+      text(c, 'SF', cx, cy + sz * 0.085, { size: sz * 0.34, weight: 800, align: 'center', col: COL.night, track: 0 }); } };
+}
+
+const EV = [{ name: 'title', t: B.title }, ...Object.entries(B.lit).map(([k, v]) => ({ name: 'light.' + k, t: v })), ...Object.entries(B.flow).map(([k, v]) => ({ name: 'flow.' + k, t: v[0] }))];
+CB.boot({ id: 's07', D: 17, voSecs: 15.591, bg: COL.night, next: COL.cream, assets: {}, draw, out, events: EV });
+</script></body></html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Godi v2 - shot 5: RED and exactly why</title></head><body><canvas id="c"></canvas>
+<script src="gl3d.js"></script>
+<script src="common.js"></script>
+<script>
+// Shot 5 (storyboard 0:54-1:12, 18 s): the RED result, then a constant-speed pan down "Why this result?" with saffron boxes, ending on
+// "Calling your ASHA didi". Starts on RED (shot 4 floods RED). Ends: the red dot on that card grows and floods Cream (shot 6).
+const G = GodiPage, { run, W, H, C, lerp, prog, outCubic, inOutCubic, sine, FONT, words, fade, tag, rr, panel, panelPoint, render3D, phoneBody, ASSET, HL, SCALE } = G;
+const SW = 390, SH = 844, TALL = 'mother-red-why-tall', TALLH = 2675;
+function BEATS(VS) {   // ALL beat times (seconds); the text beats are fractions of the first voice line so a longer voice just stretches them
+  const a = VS.s05a, b = VS.s05b, d = a.dur, B = {};
+  B.red = a.start; B.rules = a.start + 0.13 * d; B.ai = a.start + 0.49 * d; B.why = a.start + 0.66 * d; B.sure = a.start + 0.85 * d; B.aOut = a.end + 0.1;
+  B.pan0 = a.start + 1.5; B.pan1 = b.start + 1.4; B.hi = b.start + 0.15; B.hiOut = b.end + 0.2; B.pulse = B.pan1 - 0.6;
+  B.maxScroll = TALLH - SH - 8;
+  return B;
+}
+const PAN_EASE = 0.08;   // trapezoid velocity: eased start and stop, constant speed in between
+const panPos = k => { const a = PAN_EASE; k = Math.max(0, Math.min(1, k)); return (k < a ? k * k / (2 * a) : k < 1 - a ? a / 2 + (k - a) : (1 - a) - (1 - k) * (1 - k) / (2 * a)) / (1 - a); };
+const scrollAt = (u, B) => B.maxScroll * panPos(prog(u, B.pan0, B.pan1));
+function timeAt(scr, B) { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (B.maxScroll * panPos(m) < scr) lo = m; else hi = m; } return lerp(B.pan0, B.pan1, hi); }
+const BOXES = ['rules_fired', 'answers_used', 'decision_confidence', 'coaching_safety_check'];
+let S3, P = {};
+function cam(u, TOTAL, B) {   // one continuous camera: drifts toward the phone, settles frontal, then slides down with the pan toward the ASHA card; never reverses
+  const D = lerp(2200, 1720, outCubic(prog(u, 0, TOTAL - 0.8))), th = 0.22 * (1 - sine(prog(u, 0, 7.5))), ey = 100 * (1 - sine(prog(u, 0, 7.5)));
+  const ty = -70 * sine(prog(u, B.pan1 - 3.5, TOTAL - 0.8));
+  return { eye: [D * Math.sin(th), ey + ty, D * Math.cos(th)], target: [0, ty, 0], fov: 34, focus: D, aperture: 0 };
+}
+function dotPos(B) { const r = HL(TALL, 'calling_asha'); return [r[0] + 24, r[1] + r[3] / 2]; }   // the red dot inside the "Calling your ASHA didi" card (tall-image css px)
+function leftText(c, u, B, VS) {
+  const X = 110, W1 = '#FFFFFF';
+  words(c, 'RED.', u, B.red, { x: X, y: 440, size: 210, weight: 800, col: W1, align: 'left', out: B.rules - 0.1, grad: ['#FFFFFF', '#FFD9D4'] });
+  words(c, 'Danger signs:', u, B.red + 0.7, { x: X, y: 540, size: 56, weight: 700, col: W1, align: 'left', out: B.rules - 0.1 });
+  words(c, 'help is being called.', u, B.red + 1.0, { x: X, y: 608, size: 56, weight: 700, col: W1, align: 'left', out: B.rules - 0.1 });
+  ['Fixed WHO and UNICEF', 'newborn rules decide', 'the colour.'].forEach((t, i) => words(c, t, u, B.rules + i * 0.35, { x: X, y: 440 + i * 74, size: 52, weight: 800, col: W1, align: 'left', out: B.ai - 0.1 }));
+  words(c, 'The AI never', u, B.ai, { x: X, y: 470, size: 84, weight: 800, col: W1, align: 'left', out: B.why - 0.1 });
+  words(c, 'decides.', u, B.ai + 0.4, { x: X, y: 566, size: 84, weight: 800, col: '#FFE2A6', align: 'left', out: B.why - 0.1 });
+  words(c, 'Godi shows', u, B.why, { x: X, y: 470, size: 84, weight: 800, col: W1, align: 'left', out: B.sure - 0.1 });
+  words(c, 'exactly why,', u, B.why + 0.4, { x: X, y: 566, size: 84, weight: 800, col: '#FFE2A6', align: 'left', out: B.sure - 0.1 });
+  words(c, 'and how sure', u, B.sure, { x: X, y: 470, size: 84, weight: 800, col: W1, align: 'left', out: B.aOut });
+  words(c, 'it is.', u, B.sure + 0.4, { x: X, y: 566, size: 84, weight: 800, col: '#FFE2A6', align: 'left', out: B.aOut });
+  // Hindi line (mother-warm) with English subtitle
+  const hi = [['\u0906\u0936\u093E \u0926\u0940\u0926\u0940 \u0915\u094B \u0905\u092D\u0940', 430], ['\u092C\u0941\u0932\u093E\u092F\u093E \u091C\u093E \u0930\u0939\u093E \u0939\u0948\u0964', 495], ['\u092E\u0926\u0926 \u0906 \u0930\u0939\u0940 \u0939\u0948\u0964', 560]];
+  hi.forEach(([t, y], i) => words(c, t, u, B.hi + i * 0.5, { x: X, y, size: 48, weight: 700, col: W1, align: 'left', out: B.hiOut, stagger: 0.1 }));
+  words(c, 'Asha didi is being called now.', u, B.hi + 1.7, { x: X, y: 650, size: 32, weight: 400, col: '#FFE3DF', align: 'left', out: B.hiOut });
+  words(c, 'Help is coming.', u, B.hi + 2.2, { x: X, y: 695, size: 32, weight: 400, col: '#FFE3DF', align: 'left', out: B.hiOut });
+}
+function rightCards(c, u, B) {   // the real UI labels, shown as the pan passes each part
+  const items = [['Rules that matched', 'Source: IMNCI young infant', 'rules_fired'], ['Your answers, and how sure we are', 'All three tapped, 100%', 'answers_used'], ['High confidence', 'Advice safety check: passed 9/9', 'decision_confidence']];
+  items.forEach(([t, sub, box], i) => { const r = HL(TALL, box), t0 = timeAt(r[1] + r[3] / 2 - 422, B) - 0.4, p = outCubic(prog(u, t0, t0 + 0.6)); if (p < 0.003) return;
+    const x = 1230, y = 330 + i * 150, w = 600, h = 124, dy = (1 - p) * 40; c.save(); c.globalAlpha *= p; c.filter = p < 0.98 ? `blur(${((1 - p) * 8 * SCALE).toFixed(1)}px)` : 'none'; c.translate(0, dy);
+    c.shadowColor = 'rgba(80,0,0,0.30)'; c.shadowBlur = 30; c.shadowOffsetY = 10; rr(c, x, y, w, h, 26); c.fillStyle = '#fff'; c.fill(); c.shadowColor = 'transparent';
+    rr(c, x, y, 12, h, 6); c.fillStyle = C.saffron; c.fill();
+    c.textAlign = 'left'; c.font = FONT(700, 31); c.letterSpacing = '-0.5px'; c.fillStyle = C.ink; c.fillText(t, x + 40, y + 55); c.font = FONT(400, 28); c.letterSpacing = '0px'; c.fillStyle = C.muted; c.fillText(sub, x + 40, y + 96); c.restore(); });
+}
+run({
+  base: 18, tr: 1.0, bg: C.red, nextBg: C.cream, assets: [TALL],
+  vo: { ids: ['s05a', 's05b'], t0: 0.5, gap: 0.4, fallback: { s05a: 10.06, s05b: 4.59 } },
+  beats: BEATS,
+  events: B => [{ name: 'sfx.alert', t: 0.3 }, { name: 'sfx.pop', t: timeAt(891 + 120 - 422, B) }, { name: 'sfx.pop', t: timeAt(1405 - 422, B) }, { name: 'sfx.pop', t: timeAt(1736 - 422, B) }],
+  init() {
+    S3 = GL3D.create(W * SCALE, H * SCALE);
+    P.body = panel(S3, SW, SH, 110, g => phoneBody(g, SW, SH, 'rgba(60,0,0,0.5)')).redraw();
+    P.screen = panel(S3, SW, SH, 0, (g, scr, tt, hi, ring, dotP) => {
+      g.save(); rr(g, 0, 0, SW, SH, 42); g.clip(); const im = ASSET(TALL), k = im.naturalWidth / SW; g.drawImage(im, 0, scr * k, im.naturalWidth, SH * k, 0, 0, SW, SH);
+      if (ring.a > 0.01) { g.save(); g.globalAlpha = ring.a; g.lineWidth = 4; g.strokeStyle = '#fff'; g.beginPath(); g.arc(195, 85 - scr, 56 + 34 * ring.k, 0, Math.PI * 2); g.stroke(); g.restore(); }
+      hi.forEach(h => { if (h.a < 0.01) return; const y = h.r[1] - scr; g.save(); g.globalAlpha = h.a; g.lineWidth = 5; g.strokeStyle = C.saffron; g.shadowColor = 'rgba(242,140,40,0.7)'; g.shadowBlur = 14; rr(g, h.r[0] - 6, y - 6, h.r[2] + 12, h.r[3] + 12, 18); g.stroke(); g.restore(); });
+      if (dotP.a > 0.01) { const y = dotP.y - scr; g.save(); g.globalAlpha = dotP.a * (1 - dotP.k); g.lineWidth = 3; g.strokeStyle = C.red; g.beginPath(); g.arc(dotP.x, y, 9 + 20 * dotP.k, 0, Math.PI * 2); g.stroke(); g.restore(); }
+      g.restore(); });
+  },
+  draw(c, u, B, VS, TOTAL, inTr) {
+    const gl = c.createRadialGradient(W / 2, H * 0.5, 30, W / 2, H * 0.5, 760); gl.addColorStop(0, 'rgba(255,255,255,0.10)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gl; c.fillRect(0, 0, W, H);
+    leftText(c, u, B, VS); rightCards(c, u, B); tag(c, outCubic(prog(u, 0.8, 1.6)), '#FFD9D4');
+    const dp = dotPos(B), pulseK = ts => ((ts - B.pulse) % 1.1 + 1.1) % 1.1 / 1.1;
+    P.body.pos = [0, 0, -4]; P.screen.pos = [0, 0, 0];
+    render3D(S3, c, u, TOTAL, { SUB: 4, shutter: 0.5 / 24, cam: ts => cam(ts, TOTAL, B),
+      scene: (ts, cm) => { const scr = scrollAt(ts, B);
+        const hi = BOXES.map(n => { const r = HL(TALL, n), d = Math.abs(r[1] + r[3] / 2 - scr - 422); return { r, a: (1 - prog(d, 110, 300)) * outCubic(prog(ts, B.pan0 - 0.5, B.pan0 + 0.3)) }; });
+        const ring = { a: (1 - prog(scr, 0, 140)) * outCubic(prog(ts, 0.5, 1.0)), k: ((ts * 0.85) % 1) };
+        P.screen.redraw(Math.round(scr * 4) / 4, 0, hi, ring, { x: dp[0], y: dp[1], a: prog(ts, B.pulse, B.pulse + 0.3), k: pulseK(ts) });
+        const rot = [0, 0, 0]; P.body.rot = rot; P.screen.rot = rot;
+        return [{ tex: P.body.tex, w: P.body.w, h: P.body.h, pos: P.body.pos, rot }, { tex: P.screen.tex, w: P.screen.w, h: P.screen.h, pos: P.screen.pos, rot, bias: 8, sheen: 0.04, sheenPos: 0.2 + 0.6 * prog(ts, 0, TOTAL) }]; } });
+  },
+  out(u, B, VS, TOTAL) {   // the red dot in the "Calling your ASHA didi" card grows and floods Cream
+    const cm = cam(u, TOTAL, B), dp = dotPos(B), scr = scrollAt(u, B), p0 = S3.project(panelPoint(P.screen, dp[0], dp[1] - scr), cm), p1 = S3.project(panelPoint(P.screen, dp[0] + 8, dp[1] - scr), cm);
+    return { kind: 'circle', cx: p0[0] / SCALE, cy: p0[1] / SCALE, r: Math.max(8, Math.abs(p1[0] - p0[0]) / SCALE), col: C.red };
+  },
+});
+</script></body></html>

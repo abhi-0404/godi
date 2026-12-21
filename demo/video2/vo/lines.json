@@ -1,0 +1,17 @@
+[
+ {"id":"s01","preset":"alert-urgent","lang":"en","text":"Nine forty, on a cold night near Bahraich. An ASHA worker's phone lights up. Red."},
+ {"id":"s02","preset":"alert-urgent","lang":"en","text":"In a Haryana study, nineteen percent of newborns were cold at home in winter, against three percent in summer. In Nepal, each degree of body heat lost raised mortality by eighty percent."},
+ {"id":"s03","preset":"narrator-calm","lang":"en","text":"Godi means a mother's lap. It tells every ASHA worker which newborn to check first tonight, and coaches the mother in Hindi."},
+ {"id":"s04a","preset":"mother-warm","lang":"hi","text":"बच्चे के पैर छूकर देखिए। गर्म हैं, या ठंडे?"},
+ {"id":"s04b","preset":"narrator-calm","lang":"en","text":"Three questions, by tap or voice. Sunita answers."},
+ {"id":"s04c","preset":"mother-warm","lang":"hi","text":"पैर ठंडे हैं, और बच्ची दूध ठीक से नहीं पी रही।"},
+ {"id":"s04d","preset":"narrator-calm","lang":"en","text":"Cold feet. Poor feeding. Very sleepy."},
+ {"id":"s05a","preset":"narrator-calm","lang":"en","text":"Red. Fixed WHO and UNICEF newborn rules decide the colour. The AI never decides, and Godi shows exactly why, and how sure it is."},
+ {"id":"s05b","preset":"mother-warm","lang":"hi","text":"आशा दीदी को अभी बुलाया जा रहा है। मदद आ रही है।"},
+ {"id":"s06","preset":"presenter-confident","lang":"en","text":"Meena, the ASHA, sees the alert appear, with Visited and Referred one tap away. Tonight's list is ranked by risk, and each baby shows why. The forecast shows its own confidence: three models, two of three agree."},
+ {"id":"s07","preset":"presenter-confident","lang":"en","text":"Godi runs on AWS in Mumbai. EventBridge Scheduler starts the six PM sweep. Lambda and DynamoDB score every baby. Polly speaks Hindi to the mother. Step Functions escalates to the ANM if the ASHA never replies."},
+ {"id":"s08","preset":"presenter-confident","lang":"en","text":"Here is our own account. A schedule at eighteen hundred, India time. A RED escalation that succeeded in seventeen seconds, from check-in to ASHA visit. The check-ins stored in DynamoDB. X-Ray traced three hundred eighty-one calls. Structured logs in CloudWatch. All twenty-four resources, from one SAM template."},
+ {"id":"s09","preset":"presenter-confident","lang":"en","text":"Every number on the Trust page is a test you can re-run. Eighty-six of eighty-six triage scenarios. Seven thousand seven hundred seventy-six answer combinations, zero unsafe greens. Five hundred eleven tests."},
+ {"id":"s10","preset":"narrator-calm","lang":"en","text":"For a district, an estimated twenty-two rupees per mother per winter. Replay the January 2024 cold wave. English or Hindi, one tap."},
+ {"id":"s11","preset":"close-hopeful","lang":"en","text":"Godi. Because the coldest nights should never catch a newborn alone. Try it live, or read the code on GitHub."}
+]

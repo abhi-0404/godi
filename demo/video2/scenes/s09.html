@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Godi shot 9: Trust</title>
+<style>html,body{margin:0;background:#000;height:100%} body{display:flex;align-items:center;justify-content:center} canvas{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="common_b.js"></script>
+<script>
+// Shot 9: the Trust page. Real screenshots (pixels untouched), one forward push from stage to stage, counters tick up with the voice.
+// Only numbers that are on the screenshots. Starts on Cream (shot 8's green pill grew into it). Ends: the 75% eval card grows into the cost card (shot 10 opens on Cream).
+const { COL, V0, lerp, prog, outCubic, text, words, measure, fmt, count, pushXf, panel, hbox, setBlur } = CB;
+
+// ================= BEATS (absolute seconds on this page; V0 = voice starts) =================
+const B = {
+  head: V0 + 0.2, headOut: V0 + 5.6,                  // "Every number is a test you can re-run."
+  panelIn: [0.3, 1.0],
+  X: [V0 + 11.4],                                     // push from the top of the page to the "more checks" view, after "zero unsafe greens"
+  stat86: V0 + 6.95,  stat86Out: V0 + 9.0,            // "Eighty-six of eighty-six triage scenarios."
+  stat7776: V0 + 9.15, stat7776Out: V0 + 11.2,        // "Seven thousand seven hundred seventy-six answer combinations, zero unsafe greens."
+  stat511: V0 + 12.35,                                // "Five hundred eleven tests."
+  note75: V0 + 13.6,
+  hl: [   // [stage, png x, y, w, h, start]   (png px of the 2880x1800 screenshots)
+    [0, 94, 372, 1180, 164, V0 + 1.0],      // hero line: every number here comes from a test you can re-run
+    [0, 2261, 222, 515, 103, V0 + 3.3],     // 8/8 badge
+    [0, 68, 625, 668, 534, V0 + 6.95],      // first eval card: IMCNI rule check, 86 scenarios, 7,776 combinations
+    [0, 99, 940, 605, 90, V0 + 9.6],        // "No danger sign may come out safer than it should."
+    [1, 102, 1280, 877, 139, V0 + 12.45],   // Backend tests passing 511
+    [1, 1452, 345, 668, 569, V0 + 13.6],    // the 75% card
+  ],
+};
+// ============================================================================================
+
+const HC = [V0 + 6.0, V0 + 13.5];
+const STG = [{ img: 'top', sy: 0, sh: 1230 }, { img: 'more', sy: 240, sh: 1260 }];   // crop of each 2880x1800 screenshot (png px)
+const PW = 1540, K = PW / 2880, PX = 960 - PW / 2, CYP = 655;                         // panel is ~80% of the frame width, centred
+const geo = i => { const g = STG[i], ph = g.sh * K; return { ph, py: CYP - ph / 2 }; };
+const P = (i, x, y) => [PX + x * K, geo(i).py + (y - STG[i].sy) * K];
+const OPT = { cx: 960, cy: CYP };
+const xf = (lt, i) => { const f = pushXf(lt, B.X, i, HC[i], OPT); if (i === 0) { const p = prog(lt, B.panelIn[0], B.panelIn[1]); return { s: f.s * lerp(0.85, 1, outCubic(p)), a: f.a * outCubic(prog(p, 0, 0.7)) }; } return f; };
+
+function drawItem(c, i, lt, A) {
+  const { s, a } = xf(lt, i); if (a <= 0.003) return; const g = STG[i], { ph, py } = geo(i);
+  c.save(); c.translate(960, CYP); c.scale(s, s); c.translate(-960, -CYP); c.globalAlpha *= a;
+  panel(c, A[g.img], 0, g.sy, 2880, g.sh, PX, py, PW, ph, 22);
+  B.hl.forEach(h => { if (h[0] !== i) return; const p = prog(lt, h[5], h[5] + 0.7); if (p > 0) { const [x, y] = P(i, h[1], h[2]); hbox(c, x, y, h[3] * K, h[4] * K, p, { pad: 6, r: 10, width: 5 }); } });
+  c.restore();
+}
+function stat(c, lt, t0, tOut, to, label) {
+  const ai = outCubic(prog(lt, t0, t0 + 0.55)), ao = tOut == null ? 0 : outCubic(prog(lt, tOut, tOut + 0.5)), a = ai * (1 - ao); if (a < 0.01) return;
+  const ns = 150, ls = 48, nw = measure(c, fmt(to), { size: ns, weight: 800 }), lw = measure(c, label, { size: ls, weight: 600 }), x0 = 960 - (nw + 34 + lw) / 2, n = count(lt, t0 + 0.1, t0 + 1.3, to);
+  c.save(); c.globalAlpha *= a; setBlur(c, (1 - a) * 16); const dy = (1 - ai) * 30 - ao * 22;
+  text(c, fmt(n), x0 + nw, 205 + dy, { size: ns, weight: 800, align: 'right', col: COL.night, track: -0.03 }); text(c, label, x0 + nw + 34, 205 + dy, { size: ls, weight: 600, col: COL.muted });
+  c.restore();
+}
+function draw(c, lt, A) {
+  words(c, 'Every number is a test you can re-run.', lt, B.head, { size: 68, y: 160, col: COL.ink, out: B.headOut });
+  drawItem(c, 1, lt, A); drawItem(c, 0, lt, A);
+  stat(c, lt, B.stat86, B.stat86Out, 86, 'triage scenarios');
+  stat(c, lt, B.stat7776, B.stat7776Out, 7776, 'answer combinations');
+  stat(c, lt, B.stat511, null, 511, 'tests passing');
+  words(c, 'The weakest check, 75%, stays on the page too.', lt, B.note75, { size: 36, weight: 500, y: 270, col: COL.muted, stagger: 0.05 });
+}
+function out(lt, A) {
+  if (lt < window.TR0 - 0.1) return null;
+  const { s } = xf(lt, 1), [cx, cy, cw, ch] = [1452, 345, 668, 569], [x, y] = P(1, cx, cy), sx = 960 + (x - 960) * s, sy = CYP + (y - CYP) * s;
+  return { x: sx, y: sy, w: cw * K * s, h: ch * K * s, rad: 36 * K * s, fill: '#FFFFFF', content(c, r) { c.drawImage(A.more, cx, cy, cw, ch, r.x, r.y, r.w, r.h); } };
+}
+
+const EV = [{ name: 'head', t: B.head }, { name: 'stat.86', t: B.stat86 }, { name: 'stat.7776', t: B.stat7776 }, { name: 'stat.511', t: B.stat511 }, { name: 'push', t: B.X[0] }, ...B.hl.map((h, i) => ({ name: 'hl' + (i + 1), t: h[5] }))];
+CB.boot({ id: 's09', D: 16, voSecs: 14.104, bg: COL.cream, next: COL.cream, assets: { top: ['trust-en-top.png'], more: ['trust-en-evals-more.png'] }, draw, out, events: EV });
+</script></body></html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Godi shot 8: AWS proof cards</title>
+<style>html,body{margin:0;background:#000;height:100%} body{display:flex;align-items:center;justify-content:center} canvas{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="common_b.js"></script>
+<script>
+// Shot 8: the six real AWS proof cards (AWS CLI output cards, not console screenshots), one clean forward push card to card.
+// Starts on Cream (shot 7's Step Functions node grew into it). Ends: the green "24 resources, all deployed" pill grows into the Cream frame (shot 9 opens on Cream with the 8/8 badge).
+// Card pixels are shown exactly as generated (nothing is covered or redrawn); the only animation on them is the highlight boxes and the execution rows ticking in.
+const { COL, V0, lerp, prog, outCubic, inOutCubic, rr, text, words, hbox, pushXf, pushWrap } = CB;
+
+// ================= BEATS (absolute seconds on this page; V0 = voice starts) =================
+const B = {
+  head: 0.3, caption: 1.2,
+  cardIn0: [0.2, 0.95],                                                       // first card arrives from depth, settled by 0.95 s
+  X: [V0 + 5.05, V0 + 10.2, V0 + 12.85, V0 + 15.93, V0 + 18.45],              // change card i -> i+1 (centre of the push), just before that card's VO sentence
+  rows0: V0 + 5.9, rowStep: 0.28,                                             // Step Functions execution rows tick in
+  hl: {   // saffron highlight boxes: [card, x, y, w, h (card preview px, card is 1000 wide), start time]
+    cron:    [0, 62, 222, 282, 34, V0 + 2.9],
+    tz:      [0, 512, 220, 150, 32, V0 + 4.0],
+    succ:    [1, 482, 184, 340, 32, V0 + 7.4],
+    lastrow: [1, 484, 402, 452, 30, V0 + 8.7],
+    items:   [2, 66, 194, 870, 80, V0 + 10.9],
+    calls:   [3, 380, 192, 98, 134, V0 + 14.5],
+    log:     [4, 84, 292, 342, 118, V0 + 17.0],
+    pill:    [5, 62, 132, 176, 34, V0 + 19.6],
+    grid:    [5, 60, 170, 880, 240, V0 + 20.5],
+  },
+};
+// ============================================================================================
+
+const HC = [1.0, V0 + 7.6, V0 + 11.5, V0 + 14.4, V0 + 17.2, V0 + 20.3];   // hold centres (for the slow forward creep)
+const CARDS = [
+  { f: 'card_scheduler.png',     c: [20, 0, 960, 330] },
+  { f: 'card_stepfunctions.png', c: [20, 0, 960, 515] },
+  { f: 'card_dynamodb.png',      c: [20, 0, 960, 348] },
+  { f: 'card_xray.png',          c: [20, 0, 960, 520] },
+  { f: 'card_cloudwatch.png',    c: [20, 0, 960, 562] },
+  { f: 'card_stack.png',         c: [20, 0, 960, 445] },
+];
+const MAXH = 840, MAXW = 1720, CX = 960, CY = 565, S = 3.2;   // card fills ~80% of the frame width (height-limited for the tall ones), dead centre
+const geo = i => { const [x, y, w, h] = CARDS[i].c, dw = Math.min(MAXW, MAXH * w / h), dh = dw * h / w; return { dw, dh, dx: CX - dw / 2, dy: CY - dh / 2, k: dw / w }; };
+const toD = (i, px, py) => { const g = geo(i); return [g.dx + (px - CARDS[i].c[0]) * g.k, g.dy + (py - CARDS[i].c[1]) * g.k, g.k]; };
+const OPT = { cx: CX, cy: CY };
+const xf = (lt, i) => { const f = pushXf(lt, B.X, i, HC[i], OPT); if (i === 0) { const p = prog(lt, B.cardIn0[0], B.cardIn0[1]); return { s: f.s * lerp(0.8, 1, outCubic(p)), a: f.a * outCubic(prog(p, 0, 0.7)) }; } return f; };
+
+function drawCard(c, i, lt, A) {
+  const { s, a } = xf(lt, i); if (a <= 0.003) return; const g = geo(i), im = A['c' + i], [x0, y0, w, h] = CARDS[i].c;
+  c.save(); c.translate(CX, CY); c.scale(s, s); c.translate(-CX, -CY); c.globalAlpha *= a;
+  c.drawImage(im, x0 * S, y0 * S, w * S, h * S, g.dx, g.dy, g.dw, g.dh);
+  const D = (px, py) => toD(i, px, py);
+  if (i === 1) {   // execution rows tick in one by one (a row stays hidden by the card's own white until its time; no text is redrawn)
+    for (let r = 0; r < 5; r++) { const p = outCubic(prog(lt, B.rows0 + r * B.rowStep, B.rows0 + r * B.rowStep + 0.35)); if (p < 1) { const [x, y, k] = D(480, 253 + 36 * r); c.fillStyle = '#fff'; c.fillRect(x, y, 460 * k, 37 * k); c.save(); c.globalAlpha *= p; c.drawImage(im, 480 * S, (253 + 36 * r) * S, 460 * S, 37 * S, x, y + (1 - p) * 10, 460 * k, 37 * k); c.restore(); } }
+  }
+  Object.entries(B.hl).forEach(([n, hh]) => { if (hh[0] !== i) return; const p = prog(lt, hh[5], hh[5] + 0.7); if (p > 0) { const [x, y, k] = D(hh[1], hh[2]); hbox(c, x, y, hh[3] * k, hh[4] * k, p, { pad: 7, r: 12, width: 6 }); } });
+  c.restore();
+}
+
+function draw(c, lt, A) {
+  words(c, 'Our own AWS account.', lt, B.head, { size: 44, y: 84, col: COL.ink });
+  for (let i = CARDS.length - 1; i >= 0; i--) drawCard(c, i, lt, A);
+  text(c, 'Generated from AWS CLI output, account id hidden', 960, 1048, { size: 26, weight: 500, align: 'center', col: COL.muted, alpha: outCubic(prog(lt, B.caption, B.caption + 0.7)) });
+}
+function out(lt, A) {
+  if (lt < window.TR0 - 0.1) return null;
+  const i = 5, { s } = xf(lt, i), [px, py, pw, ph] = [65, 136, 168, 25], [x, y, k] = toD(i, px, py), sx = CX + (x - CX) * s, sy = CY + (y - CY) * s, w = pw * k * s, h = ph * k * s;
+  return { x: sx, y: sy, w, h, rad: h / 2, fill: COL.greenBg, content(c, r) { c.drawImage(A.c5, px * S, py * S, pw * S, ph * S, r.x, r.y, r.w, r.h); } };
+}
+
+const EV = [{ name: 'head', t: B.head }, { name: 'card1', t: B.cardIn0[0] }, ...B.X.map((t, i) => ({ name: 'card' + (i + 2), t })), ...Object.entries(B.hl).map(([k, v]) => ({ name: 'hl.' + k, t: v[5] }))];
+CB.boot({ id: 's08', D: 23, voSecs: 21.646, bg: COL.cream, next: COL.cream, assets: Object.fromEntries(CARDS.map((cd, i) => ['c' + i, [cd.f, 'aws']])), draw, out, events: EV });
+</script></body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Godi v2 - shot 6: the ASHA sees it first</title></head><body><canvas id="c"></canvas>
+<script src="gl3d.js"></script>
+<script src="common.js"></script>
+<script>
+// Shot 6 (storyboard 1:12-1:30, 18 s): one camera push gliding across the real ASHA page (3D panel): the RED alert, Visited / Referred,
+// the ranked list with "Why first", then the forecast-confidence callout, then the alert card steps forward and "Visited" is tapped.
+// Starts on Cream (shot 5 floods Cream). Ends: the green "Visited, baby is warm" button grows and floods Night (shot 7).
+const G = GodiPage, { run, W, H, C, lerp, prog, outCubic, outExpo, inOutCubic, sine, FONT, words, fade, tag, rr, panel, panelPoint, render3D, cursor, ripple, ASSET, HL, SCALE } = G;
+const TOP = 'asha-alert-open-top', SCR = 'asha-alert-open-scrolled', CARD = 'asha-alert-card', CHIP = 'asha-en-confidence-chip';
+const PW = 1440, PH = 1293, SEAM = 900;   // page panel in css px: the top screenshot, then the scrolled one below the seam
+function BEATS(VS) {   // ALL beat times (seconds); fractions of the voice line, so a longer voice just stretches them
+  const v = VS.s06, d = v.dur, s = v.start, B = {};
+  B.title = 0.5; B.titleOut = s + 0.36 * d; B.alertHl = s + 0.03 * d; B.actionsHl = s + 0.2 * d; B.cardHl = s + 0.38 * d; B.chipsHl = s + 0.52 * d; B.hlOut = s + 0.66 * d;
+  B.camGo = s + 0.3 * d; B.camDone = s + 0.62 * d;
+  B.chip = s + 0.66 * d; B.chipOut = v.end + 0.5; B.card = v.end + 0.9; B.tap = null; B.alert = 0.4;
+  return B;
+}
+const K0 = { x: 330, y: 650, z: 1.55 }, K1 = { x: 1050, y: 985, z: 1.95 };
+let S3, P = {};
+const worldOf = (x, y) => [x - PW / 2, PH / 2 - y, 0];
+function camState(u, TOTAL, B) {   // one continuous, monotone camera: a slow drift the whole time, plus one eased glide from the alert to the list
+  const p = 0.07 * prog(u, 0, TOTAL) + 0.93 * sine(prog(u, B.camGo, B.camDone)), z = lerp(K0.z, K1.z, p), tx = lerp(K0.x, K1.x, p), ty = lerp(K0.y, K1.y, p), D = 1766 / z, th = 0.07 * (1 - p);
+  const t = worldOf(tx, ty); return { eye: [t[0] + D * Math.sin(th), t[1] + D * 0.03 * (1 - p), D * Math.cos(th)], target: t, fov: 34, focus: D, aperture: 0 };
+}
+const scr = (cm, x, y) => { const p = S3.project(worldOf(x, y), cm); return [p[0] / SCALE, p[1] / SCALE]; };
+function hlBox(c, cm, r, a, pad = 8, label = null) {   // saffron highlight box around a page rectangle (css px), drawn in screen space
+  if (a < 0.01) return; const [x0, y0] = scr(cm, r[0], r[1]), [x1, y1] = scr(cm, r[0] + r[2], r[1] + r[3]);
+  c.save(); c.globalAlpha *= a; c.lineWidth = 5; c.strokeStyle = C.saffron; c.shadowColor = 'rgba(242,140,40,0.65)'; c.shadowBlur = 16; rr(c, x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2, 20); c.stroke(); c.restore();
+}
+function caption(c, txt, u, t0, t1) {   // one small pill at the bottom centre, swapped per beat
+  const a = outCubic(prog(u, t0, t0 + 0.4)) * (1 - sine(prog(u, t1, t1 + 0.35))); if (a < 0.003) return;
+  c.save(); c.globalAlpha *= a; c.font = FONT(700, 40); c.letterSpacing = '-0.4px'; const w = c.measureText(txt).width + 80, x = W / 2 - w / 2, y = 930, rise = (1 - outCubic(prog(u, t0, t0 + 0.5))) * 18;
+  c.shadowColor = 'rgba(27,31,75,0.35)'; c.shadowBlur = 24; c.shadowOffsetY = 8; rr(c, x, y + rise, w, 76, 38); c.fillStyle = C.night; c.fill(); c.shadowColor = 'transparent'; c.fillStyle = C.cream; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, y + rise + 40); c.restore();
+}
+function cardRect(B) { const s = 2.8, w = 328 * s, h = 213 * s; return { s, x: W / 2 - w / 2, y: 610 - h / 2, w, h }; }
+function tapTime(TOTAL) { return TOTAL - 1.0 - 0.35; }
+run({
+  base: 18, tr: 1.0, bg: C.cream, nextBg: C.night, assets: [TOP, SCR, CARD, CHIP],
+  vo: { ids: ['s06'], t0: 0.5, gap: 0.4, fallback: { s06: 13.17 } },
+  beats: BEATS,
+  events: (B, VS, TOTAL) => [{ name: 'sfx.alert', t: B.alert }, { name: 'sfx.pop', t: B.chip }, { name: 'sfx.pop', t: B.card }, { name: 'sfx.tap', t: tapTime(TOTAL) }],
+  init() {
+    S3 = GL3D.create(W * SCALE, H * SCALE);
+    P.page = panel(S3, PW, PH, 90, g => {
+      g.save(); g.shadowColor = 'rgba(27,31,75,0.28)'; g.shadowBlur = 60; g.shadowOffsetY = 22; rr(g, 0, 0, PW, PH, 26); g.fillStyle = C.cream; g.fill(); g.restore();
+      g.save(); rr(g, 0, 0, PW, PH, 26); g.clip(); const a = ASSET(TOP), b = ASSET(SCR), k = a.naturalWidth / PW;
+      g.drawImage(a, 0, 0, a.naturalWidth, SEAM * k, 0, 0, PW, SEAM);
+      const off = HL(TOP, 'open_alert_card')[1] - HL(SCR, 'open_alert_card')[1];   // how far the second screenshot is scrolled
+      g.drawImage(b, 0, (SEAM - off) * k, b.naturalWidth, (PH - SEAM) * k, 0, SEAM, PW, PH - SEAM); g.restore();
+      g.lineWidth = 2; g.strokeStyle = 'rgba(27,31,75,0.14)'; rr(g, 0, 0, PW, PH, 26); g.stroke(); }, 2 / SCALE).redraw();
+    P.page.pos = [0, 0, 0];
+  },
+  draw(c, u, B, VS, TOTAL, inTr) {
+    const cmU = ts => camState(ts, TOTAL, B), cm = cmU(u);
+    render3D(S3, c, u, TOTAL, { SUB: 8, shutter: 0.5 / 24, cam: cmU, scene: () => [{ tex: P.page.tex, w: P.page.w, h: P.page.h, pos: P.page.pos, rot: [0, 0, 0] }] });
+    // ---- highlights on the page (screen space, follow the camera) ----
+    const alertCard = HL(TOP, 'open_alert_card'), alertLine = HL(TOP, 'alert_line'), vis = HL(TOP, 'visited_button'), ref = HL(TOP, 'referred_button'), actions = [vis[0], vis[1], ref[0] + ref[2] - vis[0], vis[3]];
+    const win = (t0, t1) => outCubic(prog(u, t0, t0 + 0.4)) * (1 - sine(prog(u, t1, t1 + 0.35)));
+    hlBox(c, cm, alertCard, win(B.alertHl, B.actionsHl - 0.1), 10); hlBox(c, cm, actions, win(B.actionsHl, B.cardHl - 0.1), 8);
+    const fc = [665.5, 816, 740.5, 337], chips = HL('asha-alert-open-full', 'why_first_chips'); hlBox(c, cm, fc, win(B.cardHl, B.chipsHl - 0.1), 8); hlBox(c, cm, chips, win(B.chipsHl, B.hlOut), 8);
+    // the red dot from the previous shot pulses on the alert card
+    const dotA = (1 - sine(prog(u, 2.2, 3.4))) * outCubic(prog(u, 0.6, 1.0)); if (dotA > 0.01) { const [dx, dy] = scr(cm, alertCard[0] + 21, alertCard[1] + 26), k = (u * 1.0) % 1, z = cm ? 1766 / cm.focus : 1;
+      c.save(); c.globalAlpha = dotA * (1 - k); c.lineWidth = 4; c.strokeStyle = C.red; c.beginPath(); c.arc(dx, dy, (12 + 40 * outCubic(k)) * z, 0, Math.PI * 2); c.stroke(); c.restore(); }
+    // ---- headline and captions ----
+    const hp = c.createLinearGradient(0, 0, 0, 230); hp.addColorStop(0, 'rgba(27,31,75,0.96)'); hp.addColorStop(0.6, 'rgba(27,31,75,0.85)'); hp.addColorStop(1, 'rgba(27,31,75,0)'); c.save(); c.globalAlpha = outCubic(prog(u, B.title, B.title + 0.6)) * (1 - sine(prog(u, B.titleOut, B.titleOut + 0.5))); c.fillStyle = hp; c.fillRect(0, 0, W, 230); c.restore();
+    words(c, 'The ASHA sees it first.', u, B.title, { y: 130, size: 82, weight: 800, col: '#fff', out: B.titleOut, grad: ['#FFFFFF', '#E3E6FF'] });
+    caption(c, 'RED alert, with one tap: Visited or Referred', u, B.alertHl, B.cardHl - 0.2);
+    caption(c, 'Ranked by risk', u, B.cardHl, B.chipsHl - 0.2); caption(c, 'Each baby shows why', u, B.chipsHl, B.hlOut);
+    // ---- callout 1: the forecast confidence chip ----
+    const cin = outCubic(prog(u, B.chip, B.chip + 0.7)), cout = sine(prog(u, B.chipOut, B.chipOut + 0.6)), ca = cin * (1 - cout);
+    const dim = Math.max(ca, outCubic(prog(u, B.card, B.card + 0.6)) * (1 - 0)); if (dim > 0.003) { c.save(); c.globalAlpha = 0.9 * dim; c.fillStyle = C.night; c.fillRect(0, 0, W, H); c.restore(); }
+    if (ca > 0.003) { const im = ASSET(CHIP), w = 1700, h = w * im.naturalHeight / im.naturalWidth, sc = lerp(0.92, 1.0, cin) * lerp(1, 1.08, cout) * (1 + 0.02 * prog(u, B.chip, B.chipOut));
+      c.save(); c.globalAlpha = ca; c.translate(W / 2, 520); c.scale(sc, sc); c.shadowColor = 'rgba(0,0,0,0.4)'; c.shadowBlur = 50; c.shadowOffsetY = 20; c.drawImage(im, -w / 2, -h / 2, w, h); c.shadowColor = 'transparent';
+      const bx = HL(CHIP, 'confidence_text'), k = w / (im.naturalWidth / 2), pa = outCubic(prog(u, B.chip + 0.5, B.chip + 0.9)); c.globalAlpha = ca * pa; c.lineWidth = 5; c.strokeStyle = C.saffron; c.shadowColor = 'rgba(242,140,40,0.7)'; c.shadowBlur = 16; rr(c, -w / 2 + bx[0] * k - 8, -h / 2 + bx[1] * k - 6, bx[2] * k + 16, bx[3] * k + 12, 20); c.stroke(); c.restore();
+      words(c, 'The forecast shows its own confidence.', u, B.chip + 0.2, { y: 330, size: 62, weight: 800, col: '#fff', out: B.chipOut, grad: ['#FFFFFF', '#E3E6FF'] });
+      words(c, 'Three models, two of three agree.', u, B.chip + 1.2, { y: 770, size: 54, weight: 700, col: C.gold, out: B.chipOut, grad: ['#FFE2A6', '#F2A74F'] }); }
+    // ---- callout 2: the alert card steps forward, Visited is tapped ----
+    const kin = outCubic(prog(u, B.card, B.card + 0.8)), cr = cardRect(B);
+    if (kin > 0.003) { const im = ASSET(CARD), sc = lerp(0.9, 1, kin) * (1 + 0.025 * prog(u, B.card, TOTAL)); c.save(); c.globalAlpha = kin; c.translate(W / 2, 610); c.scale(sc, sc); c.translate(-W / 2, -610);
+      c.shadowColor = 'rgba(0,0,0,0.45)'; c.shadowBlur = 60; c.shadowOffsetY = 24; c.drawImage(im, cr.x, cr.y, cr.w, cr.h); c.restore();
+      words(c, 'Visited, or Referred: one tap.', u, B.card + 0.3, { y: 200, size: 64, weight: 800, col: '#fff', grad: ['#FFFFFF', '#E3E6FF'] });
+      const tt = tapTime(TOTAL), vb = HL(CARD, 'visited_button'), tx = cr.x + (vb[0] + vb[2] * 0.62) * cr.s, ty = cr.y + (vb[1] + vb[3] * 0.55) * cr.s, ck = outCubic(prog(u, tt - 1.3, tt - 0.05));
+      if (!inTr) { const sx = lerp(cr.x + cr.w + 160, tx, ck), sy = lerp(cr.y + cr.h + 140, ty, ck) - Math.sin(Math.PI * ck) * 40; ripple(c, tx, ty, prog(u, tt, tt + 0.7)); c.save(); c.globalAlpha = outCubic(prog(u, tt - 1.5, tt - 1.0)); cursor(c, sx, sy, Math.max(0, 1 - prog(Math.abs(u - tt - 0.04), 0, 0.14))); c.restore(); } }
+    tag(c, outCubic(prog(u, 0.8, 1.6)), '#7B80A8');
+  },
+  out(u, B, VS, TOTAL) {   // the Visited button on the stepped-forward card grows and floods Night
+    const cr = cardRect(B), vb = HL(CARD, 'visited_button'), sc = lerp(0.9, 1, outCubic(prog(u, B.card, B.card + 0.8))) * (1 + 0.025 * prog(u, B.card, TOTAL));
+    const x = W / 2 + (cr.x + vb[0] * cr.s - W / 2) * sc, y = 610 + (cr.y + vb[1] * cr.s - 610) * sc;
+    return { kind: 'rect', x, y, w: vb[2] * cr.s * sc, h: vb[3] * cr.s * sc, r: 14 * cr.s * sc, col: C.green };
+  },
+});
+</script></body></html>

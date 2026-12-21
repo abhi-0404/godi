@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Godi shot 11: close</title>
+<style>html,body{margin:0;background:#000;height:100%} body{display:flex;align-items:center;justify-content:center} canvas{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="common_b.js"></script>
+<script>
+// Shot 11: closing card on Night (HTML version of the Blender close). Starts on Night (shot 10 floods Night), ends the video: no outgoing morph.
+// The mark is the real logo geometry (src/frontend/src/components/Icons.jsx), copied from scenes/s03.html. One warm light source, frost specks melting outward,
+// a slow push that eases to a full stop by 8.0 s (no drift after), perfectly centred end card.
+const { COL, lerp, prog, outCubic, outQuint, rr, text, words, setShadow, noShadow, setBlur } = CB;
+
+// ================= BEATS (absolute seconds on this page) =================
+const V = 0.6;                                  // voice starts (VO 7.85 s: "Godi. Because the coldest nights ... Try it live, or read the code on GitHub.")
+const B = { disc: 0.25, bowl: 0.6, head: 1.0, moon: 1.3, sweep: 1.9, glow: [0.2, 2.2],
+  line: V + 1.6,                                // "Warmth, on the nights that matter."
+  foot: V + 3.4,
+  box: V + 4.8, typeA: V + 5.2, typeB: V + 7.1, // search box in, then the URL types ("Try it live")
+  git: V + 6.4,                                 // github.com/abhi-0404/godi ("read the code on GitHub")
+  stop: 8.0 };                                  // push has fully stopped
+// ==========================================================================
+
+const URL = 'main.d4jg9ttpdlup1.amplifyapp.com', GIT = 'github.com/abhi-0404/godi';
+const LOGO = { cx: 960, cy: 285, r: 118 };
+const P = { moon: new Path2D('M41 10a15 15 0 1 0 11 23 12.5 12.5 0 0 1-11-23z'), bowl: new Path2D('M8 40h48c0 11-10.5 19-24 19S8 51 8 40z'), hl: new Path2D('M14 46c6 4 30 4 36 0'), eyes: new Path2D('M26 33c1.5 1.4 3 1.4 4 0M32 33c1.5 1.4 3 1.4 4 0') };
+const rnd = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+const SPECKS = Array.from({ length: 72 }, (_, i) => ({ a: rnd(i, 1) * 6.2832, r: 250 + rnd(i, 2) * 560, v: 6 + rnd(i, 3) * 16, s: 1.6 + rnd(i, 4) * 3.2, t0: 1.5 + rnd(i, 5) * 3.5, d: 3.5 + rnd(i, 6) * 4 }));
+const zoom = t => 1 + 0.045 * outQuint(prog(t, 0, B.stop));   // fast then slow, full stop at 8.0, nothing after
+
+function mark(c, t) {
+  const s = LOGO.r / 31, d = outCubic(prog(t, B.disc, B.disc + 1.0)), sc = lerp(0.6, 1, d);
+  c.save(); c.translate(LOGO.cx, LOGO.cy); c.scale(s * sc, s * sc); c.translate(-32, -32); c.globalAlpha = Math.min(1, d * 2);
+  c.beginPath(); c.arc(32, 32, 31, 0, Math.PI * 2); c.fillStyle = '#262D6E'; c.fill(); c.lineWidth = 0.6; c.strokeStyle = 'rgba(255,210,122,0.35)'; c.stroke();
+  c.save(); c.beginPath(); c.arc(32, 32, 31, 0, Math.PI * 2); c.clip();
+  const bw = outCubic(prog(t, B.bowl, B.bowl + 1.0)), hd = outCubic(prog(t, B.head, B.head + 0.9)), mn = outCubic(prog(t, B.moon, B.moon + 0.9));
+  c.save(); c.globalAlpha *= mn; c.translate(41, 22); c.scale(lerp(0.82, 1, mn), lerp(0.82, 1, mn)); c.rotate(lerp(-0.35, 0, mn)); c.translate(-41, -22); c.fillStyle = '#FFD27A'; c.fill(P.moon); c.restore();
+  c.save(); c.globalAlpha *= hd; c.translate(0, lerp(-14, 0, hd)); c.beginPath(); c.arc(30, 35, 8, 0, Math.PI * 2); c.fillStyle = '#FFE3C2'; c.fill(); c.lineWidth = 1.2; c.lineCap = 'round'; c.strokeStyle = '#7A4A1F'; c.stroke(P.eyes); c.restore();
+  c.save(); c.translate(0, lerp(26, 0, bw)); c.fillStyle = COL.saffron; c.fill(P.bowl); c.lineWidth = 2; c.lineCap = 'round'; c.strokeStyle = '#FFD9A6'; c.stroke(P.hl); c.restore();
+  const sw = prog(t, B.sweep, B.sweep + 1.1);
+  if (sw > 0 && sw < 1) { const x = lerp(-30, 94, sw), gr = c.createLinearGradient(x - 14, 0, x + 14, 40); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.40)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }
+  c.restore(); c.restore();
+}
+function searchBox(c, t) {
+  const a = outCubic(prog(t, B.box, B.box + 0.7)); if (a <= 0.003) return; const w = 1000, h = 96, x = 960 - w / 2, y = 640, dy = (1 - a) * 28;
+  c.save(); c.globalAlpha *= a; setBlur(c, (1 - a) * 10); setShadow(c, 40, 14, 'rgba(0,0,0,0.35)'); rr(c, x, y + dy, w, h, h / 2); c.fillStyle = COL.cream; c.fill(); noShadow(c);
+  const ix = x + 58, iy = y + dy + h / 2 - 3; c.lineWidth = 5; c.lineCap = 'round'; c.strokeStyle = COL.muted; c.beginPath(); c.arc(ix, iy, 13, 0, 6.2832); c.stroke(); c.beginPath(); c.moveTo(ix + 10, iy + 10); c.lineTo(ix + 22, iy + 22); c.stroke();
+  const n = Math.round(URL.length * Math.max(0, Math.min(1, (t - B.typeA) / (B.typeB - B.typeA)))), str = URL.slice(0, n), tx = x + 108, ty = y + dy + h / 2 + 14;
+  text(c, str, tx, ty, { size: 42, weight: 500, col: COL.ink, track: 0 });
+  const caretOn = Math.floor(t * 2.2) % 2 === 0 || (t > B.typeA && t < B.typeB + 0.1), cw = CB.measure(c, str, { size: 42, weight: 500, track: 0 });
+  if (caretOn && t < B.typeB + 4) { c.fillStyle = COL.saffron; c.fillRect(tx + cw + 3, ty - 38, 4, 52); }
+  c.restore();
+}
+function draw(c, t) {
+  const z = zoom(t); c.save(); c.translate(960, 540); c.scale(z, z); c.translate(-960, -540);
+  const g = outCubic(prog(t, B.glow[0], B.glow[1])), br = 1 + 0.03 * Math.sin(t * 1.3), gl = c.createRadialGradient(LOGO.cx, LOGO.cy, 20, LOGO.cx, LOGO.cy, 640 * br);
+  gl.addColorStop(0, `rgba(242,140,40,${0.42 * g})`); gl.addColorStop(0.45, `rgba(242,140,40,${0.13 * g})`); gl.addColorStop(1, 'rgba(242,140,40,0)'); c.fillStyle = gl; c.fillRect(0, 0, 1920, 1080);   // the one light source
+  SPECKS.forEach(p => { const k = prog(t, p.t0, p.t0 + p.d), vis = outCubic(prog(t, 0.3, 1.2)) * (1 - k); if (vis <= 0.01) return; const r = p.r + p.v * t, x = LOGO.cx + Math.cos(p.a) * r, y = LOGO.cy + Math.sin(p.a) * r * 0.8;
+    c.save(); c.globalAlpha *= vis * 0.6; c.fillStyle = '#DCE8FF'; c.beginPath(); c.arc(x, y, p.s * (1 - 0.5 * k), 0, 6.2832); c.fill(); c.restore(); });
+  mark(c, t);
+  words(c, 'Warmth, on the nights that matter.', t, B.line, { size: 78, weight: 700, y: 560, col: COL.cream });
+  searchBox(c, t);
+  words(c, GIT, t, B.git, { size: 42, weight: 600, y: 810, col: '#FFD27A', stagger: 0.025, track: 0 });
+  words(c, 'Fictional demo data. Decision support, not a medical device. Built on AWS.', t, B.foot, { size: 26, weight: 500, y: 1010, col: '#9AA0CF', stagger: 0.03, track: 0 });
+  c.restore();
+}
+CB.boot({ id: 's11', D: 13.0, voSecs: 7.849, v0: V, bg: COL.night, next: COL.night, assets: {}, draw, events: [{ name: 'logo.land', t: B.disc + 0.6 }, { name: 'type.url', t: B.typeA }, { name: 'line', t: B.line }, { name: 'github', t: B.git }] });
+</script></body></html>

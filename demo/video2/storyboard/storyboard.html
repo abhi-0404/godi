@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Godi demo video, storyboard v2</title>
+<style>
+  /* System fonts only: the brand fonts (Inter Tight, Noto Sans Devanagari) are not bundled here. */
+  * { box-sizing: border-box; } html, body { margin: 0; background: #0B0B10; color: #f2f2f4; font-family: "Segoe UI", "Nirmala UI", system-ui, sans-serif; }
+  .board { width: 1920px; padding: 40px 30px; } h1 { margin: 0 0 6px; font-size: 42px; font-weight: 600; letter-spacing: -1.2px; } h1 span { color: #8a8a94; font-weight: 400; }
+  .sub { font-size: 18px; color: #b9b9c1; margin-bottom: 26px; max-width: 1700px; line-height: 1.45; }
+  .grid { display: grid; grid-template-columns: repeat(4, 450px); gap: 30px 26px; }
+  .frame { position: relative; width: 450px; height: 253px; border-radius: 10px; overflow: hidden; background: #111; }
+  .tiles { position: absolute; inset: 0; display: flex; gap: 6px; padding: 6px; align-items: stretch; justify-content: center; }
+  .tiles img { flex: 1 1 0; min-width: 0; width: 100%; height: 100%; object-fit: contain; }
+  .num { position: absolute; left: 12px; top: 10px; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #000; font-weight: 700; font-size: 22px; display: flex; align-items: center; justify-content: center; z-index: 5; }
+  .badge { position: absolute; right: 10px; top: 10px; z-index: 5; font-size: 11px; font-weight: 700; letter-spacing: .5px; padding: 4px 8px; border-radius: 6px; background: #F28C28; color: #1B1F4B; }
+  .badge.h { background: #e6e6ee; }
+  .sk { position: absolute; left: 10px; bottom: 6px; z-index: 5; font-size: 10px; color: #9aa0c0; }
+  .t { font-size: 13px; color: #7d7d87; margin-top: 10px; } .b { font-size: 19px; font-weight: 600; margin: 2px 0 4px; }
+  .os { margin-top: 4px; font-size: 14px; color: #fff; line-height: 1.4; } .os i { color: #7d7d87; font-style: normal; font-size: 11px; letter-spacing: .6px; }
+  .as { margin-top: 4px; font-size: 12px; color: #7d7d87; line-height: 1.35; word-break: break-all; }
+  .vo { margin-top: 6px; font-size: 14px; color: #8BA5FD; line-height: 1.4; } .vo .p { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 5px; color: #0B0B10; background: #8BA5FD; vertical-align: 1px; }
+  .vo .p.alert { background: #ff8b82; } .vo .p.mother { background: #ffc98a; } .vo .p.pres { background: #7fe0c0; } .vo .p.close { background: #d6b8ff; }
+  .vo .hi { font-size: 15px; color: #cfdaff; } .vo .en { color: #8a96c8; font-size: 12.5px; font-style: italic; }
+  .wc { font-size: 11.5px; color: #6f7590; margin-top: 3px; }
+  .d { font-size: 14px; color: #b9b9c1; line-height: 1.45; margin-top: 6px; }
+  .mv { margin-top: 7px; font-size: 13.5px; color: #F5D04E; line-height: 1.4; } .tr { margin-top: 7px; font-size: 13.5px; color: #1FE39A; line-height: 1.4; }
+  .fl { margin-top: 6px; font-size: 12.5px; color: #ff9d94; line-height: 1.4; }
+  .legend { background: #15161f; border-radius: 10px; padding: 18px 18px; font-size: 13.5px; line-height: 1.5; color: #b9b9c1; }
+  .legend b { color: #fff; } .legend h3 { margin: 0 0 8px; font-size: 18px; color: #fff; } .legend ul { margin: 6px 0 0; padding-left: 18px; }
+</style></head><body>
+<div class="board"><h1>Godi <span>· demo video v2 · storyboard (11 shots, 2:51)</span></h1>
+  <div class="sub">Newborn cold-night early warning for rural India, built on AWS. Level 3: two Blender 3D shots (1 and 11), everything else HTML motion graphics with real app UI. One continuous forward camera, every shot change is a shape morph (no cross dissolves), one light source in 3D. Blue = voiceover (with voice preset), yellow = what moves, green = how this shot becomes the next, red = needs a fresh capture or a check. Frames are sketches built from the real screenshots in demo/video/assets; the two 3D frames are CSS sketches of the Blender renders.</div>
+  <div class="grid" id="g"></div></div>
+<script>
+const A = '../../video/assets/app/', W = '../../video/assets/aws/';
+// {t, tag, bg, imgs | html, title, os, assets, vo:[{p, cls, text, sub}], words, d, mv, tr, fl}
+const S = [
+ { t:'0:00-0:09 (9 s)', tag:'BLENDER 3D', bg:'#05070d', title:'A phone lights up in the dark cold',
+   html:`<div style="position:absolute;inset:0;background:radial-gradient(circle at 16% 10%,#34588f 0,#0b1020 46%,#04060b 100%)"></div>
+     <div style="position:absolute;left:0;bottom:0;width:100%;height:70px;background:linear-gradient(0deg,rgba(190,215,255,.18),transparent)"></div>
+     <div style="position:absolute;left:48px;top:150px;width:6px;height:6px;border-radius:50%;background:#dfeaff;box-shadow:30px -20px 0 #cfe0ff,70px 12px 0 #fff,310px 30px 0 #cfe0ff,350px -40px 0 #fff,260px 60px 0 #dfeaff"></div>
+     <div style="position:absolute;left:50%;top:50%;width:104px;height:200px;margin:-100px 0 0 -52px;transform:rotate(-7deg);border-radius:18px;background:#0b0b10;border:3px solid #2a2f3a;box-shadow:0 0 60px 14px rgba(200,55,45,.55)">
+       <div style="position:absolute;inset:5px;border-radius:13px;background:linear-gradient(180deg,#d8392f,#8e1f1a);color:#fff;text-align:center;font-weight:700;padding-top:20px"><div style="font-size:26px">9:40</div>
+       <div style="margin:14px 6px 0;background:rgba(255,255,255,.22);border-radius:8px;padding:6px;font-size:9px;font-weight:600;text-align:left">GODI<br><b style="font-size:11px">RED: Sunita ki beti</b><br><span style="font-weight:400">Not feeding well. Check now.</span></div></div></div>
+     <div style="position:absolute;left:0;right:0;top:206px;text-align:center;font-size:15px;color:#e6efff;font-weight:600">9:40 PM. Bahraich, Uttar Pradesh.</div>
+     <div style="position:absolute;right:10px;bottom:6px;font-size:10px;color:#7f8bb0">Fictional demo data</div>`,
+   os:'9:40 PM. Bahraich, Uttar Pradesh. (word by word, blurred to sharp) + tag "Fictional demo data"',
+   assets:'Blender scene (phone, frost, one cold area light). Notification text rebuilt in vector from the real alert line in asha-alert-open-top.png ("Baby is not feeding well, Baby is very sleepy or hard to wake").',
+   vo:[{p:'alert-urgent',cls:'alert',text:'Nine forty, on a cold night near Bahraich. An ASHA worker\'s phone lights up. Red.'}], words:'15 words, about 7 s of 9 s',
+   d:'Level 3 opening shot. A phone lies on a dark surface; frost crystals on the edge; nearly black world; ONE big soft cold-white key light from upper left; the lock screen is an emissive material (no second light). Long 85 mm lens, shallow depth of field. The lock screen is dark, then the notification card turns the screen RED.',
+   mv:'Camera dollies slowly forward (macro, 85 mm), never back. Phone buzzes twice (about 2 px shake) as the card arrives at 0:05. Frost creeps along the edge. Time text and on-screen line fade up word by word. Buzz SFX.',
+   tr:'The phone screen (rounded rectangle, dead centre) squashes 8%, then grows to fill the frame, its red fading to Cream, which is shot 2\'s background.',
+   fl:'No temperature on screen: the app demo shows 9 C tonight, the writeup story says 4 C. Notification is a rebuilt mock, not a real Telegram screenshot.' },
+ { t:'0:09-0:25 (16 s)', tag:'HTML', bg:'#FFF8EF', title:'The sourced stat: nineteen percent',
+   html:`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:22px;color:#1D2140;text-align:center">
+     <div><div style="font-size:62px;font-weight:700;letter-spacing:-2px;color:#C8372D">19%</div><div style="font-size:11px;color:#5A6086">newborns cold at home<br>in winter</div></div>
+     <div><div style="font-size:40px;font-weight:700;color:#167A43">3%</div><div style="font-size:11px;color:#5A6086">in summer</div></div>
+     <div style="border-left:1px solid #E6DFD3;padding-left:20px"><div style="font-size:44px;font-weight:700;color:#1D2140">+80%</div><div style="font-size:11px;color:#5A6086">mortality per 1 C drop</div></div></div>
+     <div style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:9.5px;color:#5A6086">Lunze et al. 2013 review (Haryana). Nepal cohort, same review.</div>`,
+   os:'"19%" cold at home in winter, "3%" in summer; "+80% mortality for every 1 C drop"; sources under each in small type (Lunze 2013 review, Haryana; Nepal cohort, same review).',
+   assets:'Typography only (Inter Tight). Figures from the writeup problem section.',
+   vo:[{p:'alert-urgent',cls:'alert',text:'In a Haryana study, nineteen percent of newborns were cold at home in winter, against three percent in summer. In Nepal, each degree of body heat lost raised mortality by eighty percent.'}], words:'31 words, about 14 s of 16 s',
+   d:'Cream field, Night text, one accent at a time. Two bars side by side (19 against 3), then the +80% figure takes centre. No claim about a death count: the writeup says none exists.',
+   mv:'19 counts up fast then eases out; its bar fills with the same curve; the 3% bar fills; then both slide up and out word by word while +80% counts up. The whole frame keeps a slow 1.00 to 1.05 push.',
+   tr:'The "0" in "+80%" becomes a disc (8% squash), grows to fill the frame in Night, and the disc rim becomes the Godi lap-bowl mark in shot 3.' },
+ { t:'0:25-0:36 (11 s)', tag:'HTML', bg:'#1B1F4B', title:'Godi: the product in one line',
+   html:`<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center">
+     <div style="width:46px;height:46px;border-radius:50%;background:#F28C28;margin-bottom:4px;box-shadow:inset -14px -2px 0 #1B1F4B"></div>
+     <div style="font-size:54px;font-weight:700;letter-spacing:-2px;color:#F28C28;line-height:1">Godi</div><div style="font-size:20px;color:#FFE9CF">गोदी</div>
+     <div style="font-size:13px;margin-top:8px;color:#e8e8f4">Which newborn to check first, on the nights that matter.</div>
+     <div style="display:flex;gap:6px;margin-top:10px;font-size:10px"><span style="border:1px solid #5a6086;border-radius:9px;padding:2px 8px">Mother</span><span style="border:1px solid #5a6086;border-radius:9px;padding:2px 8px">ASHA</span><span style="border:1px solid #5a6086;border-radius:9px;padding:2px 8px">ANM</span><span style="border:1px solid #5a6086;border-radius:9px;padding:2px 8px">District officer</span></div></div>`,
+   os:'"Godi" with "गोदी" below. Line: "Which newborn to check first, on the nights that matter." Four chips: Mother, ASHA, ANM, District officer.',
+   assets:'Logo rebuilt as vector from the mark in the app top bar (see home-en.png) and compared against it; saffron #F28C28 on Night #1B1F4B.',
+   vo:[{p:'narrator-calm',cls:'',text:'Godi means a mother\'s lap. It tells every ASHA worker which newborn to check first tonight, and coaches the mother in Hindi.'}], words:'22 words, about 10 s of 11 s',
+   d:'Night field, centred wordmark. The saffron disc is the bowl of the logo; Devanagari under the Latin word. This is the "who it is for this winter" beat.',
+   mv:'Disc settles into the bowl, wordmark reveals word by word (blur to sharp), a soft light sweeps once across the letters, chips rise in with the 0.07 s stagger. Slow push continues.',
+   tr:'The saffron disc squashes 8% and grows into the rounded-square phone shape that fills the frame in Cream: shot 4.',
+   fl:'Logo must be a vector rebuild, not cropped from a screenshot.' },
+ { t:'0:36-0:54 (18 s)', tag:'HTML', bg:'#FFF8EF', title:'Sunita answers by tap or voice, in Hindi',
+   imgs:[A+'mother-02-q1.png', A+'mother-05-q2-poor.png', A+'mother-07-q3-yes.png'],
+   os:'Hindi caption with English subtitle: "बच्चे के पैर छूकर देखिए। गर्म हैं, या ठंडे?" / "Touch the baby\'s feet. Warm, or cold?" then "पैर ठंडे हैं, और बच्ची दूध ठीक से नहीं पी रही।" / "The feet are cold, and the baby is not feeding well." Tag: "Fictional demo data".',
+   assets:'app/mother-02-q1.png, mother-03-q1-cold.png, mother-05-q2-poor.png, mother-07-q3-yes.png, mother-08-ready-to-send.png (mother app, baby B01).',
+   vo:[{p:'mother-warm',cls:'mother',text:'बच्चे के पैर छूकर देखिए। गर्म हैं, या ठंडे?',sub:'Touch the baby\'s feet. Warm, or cold?'},
+       {p:'narrator-calm',cls:'',text:'Three questions, by tap or voice. Sunita answers.'},
+       {p:'mother-warm',cls:'mother',text:'पैर ठंडे हैं, और बच्ची दूध ठीक से नहीं पी रही।',sub:'The feet are cold, and the baby is not feeding well.'},
+       {p:'narrator-calm',cls:'',text:'Cold feet. Poor feeding. Very sleepy.'}], words:'14 English + 20 Hindi words, about 16 s of 18 s',
+   d:'One phone in a clean black-glass frame, dead centre on Cream. Three real question screens in sequence. The Hindi lines carry a large English subtitle so judges follow.',
+   mv:'Phone drifts toward camera (1.00 to 1.07) the whole shot. Cursor curves in and taps "Cold", "Poor", "Yes" with a small ripple; each answer card scrolls up under a soft top fade (title rolls, no bounce); the mic card and Send button pulse once.',
+   tr:'The "Send check-in" button (rounded rectangle) squashes 8%, grows to fill the frame and floods RED: it becomes the RED result screen of shot 5.',
+   fl:'RE-CAPTURE: the UI was polished after these screenshots. Hindi lines to be checked by a Hindi speaker before recording.' },
+ { t:'0:54-1:12 (18 s)', tag:'HTML', bg:'#C8372D', title:'RED, and exactly why',
+   imgs:[A+'mother-red-result.png', A+'mother-red-why-1.png', A+'mother-red-help.png'],
+   os:'"RED. Danger signs: help is being called." then "Why this result?" with the rules fired, answers heard, decision confidence. Subtitle: "Asha didi is being called now. Help is coming."',
+   assets:'app/mother-red-result.png, mother-red-why-1.png and mother-red-why-tall.png (pan), mother-red-help.png ("Calling your ASHA didi", Call 108).',
+   vo:[{p:'narrator-calm',cls:'',text:'Red. Fixed WHO and UNICEF newborn rules decide the colour. The AI never decides, and Godi shows exactly why, and how sure it is.'},
+       {p:'mother-warm',cls:'mother',text:'आशा दीदी को अभी बुलाया जा रहा है। मदद आ रही है।',sub:'Asha didi is being called now. Help is coming.'}], words:'24 English + 12 Hindi words, about 17 s of 18 s',
+   d:'Red status screen dead centre on a Red field. The camera glides down the tall "Why this result" capture: rules fired (IMNCI), answers used with confidence bars, decision confidence, coaching safety check. The "Safe fixed Hindi template coach" chip stays visible: nothing here claims Bedrock wording.',
+   mv:'Phone pushes in slowly; the exclamation disc pulses once; the tall capture pans down at a constant speed (one continuous curve) with a saffron highlight box on "rules fired" then "decision confidence"; Call 108 button reached last.',
+   tr:'The red exclamation disc (top centre) squashes, then grows to fill the frame in Red; it re-emerges as the pulsing red dot on the ASHA alert card in shot 6.',
+   fl:'RE-CAPTURE after the UI polish. Never say "coached by Bedrock".' },
+ { t:'1:12-1:30 (18 s)', tag:'HTML', bg:'#FFF8EF', title:'The ASHA sees it first',
+   imgs:[A+'asha-alert-open-top.png'],
+   os:'"The ASHA sees it first." Real UI shows: "RED alert: Baby is not feeding well, Baby is very sleepy or hard to wake", "75% chance of a cold night, 2/3 weather models agree, 122 forecasts from 3 weather models", "Why first" chips.',
+   assets:'app/asha-alert-open-top.png (frame), asha-alert-card.png, asha-en-confidence-chip.png, asha-en-first-card.png (zoom targets from manifest.json).',
+   vo:[{p:'presenter-confident',cls:'pres',text:'Meena, the ASHA, sees the alert appear, with Visited and Referred one tap away. Tonight\'s list is ranked by risk, and each baby shows why. The forecast shows its own confidence: three models, two of three agree.'}], words:'37 words, about 17 s of 18 s',
+   d:'Minimal desktop browser frame, no real browser chrome. Banner, forecast chip, the RED alert card and the first ranked baby.',
+   mv:'One continuous camera: a slow push in while gliding down and right, banner to the RED card to the confidence chip with its spread bar to the "Why first" chips. Saffron highlight boxes (coordinates in manifest.json). Alert SFX as the card pulses.',
+   tr:'The green "Visited, baby is warm" button squashes, grows to fill the frame and floods Night; the grown rounded rectangle becomes the first node of the architecture in shot 7.',
+   fl:'RE-CAPTURE after the UI polish; check the 21 s ago timer and counts are consistent.' },
+ { t:'1:30-1:47 (17 s)', tag:'HTML', bg:'#1B1F4B', title:'Where AWS fits: the architecture',
+   html:`<div style="position:absolute;inset:0;color:#fff;font-size:10px;font-weight:600">
+     <div style="position:absolute;left:14px;top:16px;font-size:12px;color:#F28C28">Built on AWS, ap-south-1 (Mumbai)</div>
+     <div style="position:absolute;left:16px;top:56px;display:flex;gap:16px;align-items:center"><span style="border:2px solid #F28C28;border-radius:8px;padding:8px 6px;background:#2B3170">EventBridge<br>Scheduler</span>&rarr;<span style="border:2px solid #F28C28;border-radius:8px;padding:8px 10px;background:#2B3170">Lambda</span>&rarr;<span style="border:2px solid #F28C28;border-radius:8px;padding:8px 6px;background:#2B3170">DynamoDB</span></div>
+     <div style="position:absolute;left:16px;top:116px;display:flex;gap:12px;align-items:center"><span style="border:2px solid #5A6086;border-radius:8px;padding:8px 6px;background:#2B3170">Amplify<br>app</span>&rarr;<span style="border:2px solid #5A6086;border-radius:8px;padding:8px 6px;background:#2B3170">API<br>Gateway</span>&rarr;<span style="border:2px solid #5A6086;border-radius:8px;padding:8px 6px;background:#2B3170">Polly<br>Transcribe, S3</span></div>
+     <div style="position:absolute;left:16px;top:176px;display:flex;gap:12px;align-items:center"><span style="border:2px solid #C8372D;border-radius:8px;padding:8px 6px;background:#2B3170">Step Functions<br>RED escalation</span>&rarr;<span style="border:2px solid #5A6086;border-radius:8px;padding:8px 6px;background:#2B3170">ASHA, then<br>ANM (Telegram)</span><span style="margin-left:10px;color:#FFE9CF">CloudWatch + X-Ray<br>under every box</span></div></div>`,
+   os:'"Built on AWS" with service names lit in flow order: EventBridge Scheduler, Lambda, DynamoDB, API Gateway, Polly, Transcribe, S3, Step Functions, Amplify, CloudWatch, X-Ray.',
+   assets:'Vector diagram rebuilt from the writeup "Where AWS fits" table (12 services listed there; Bedrock is deliberately NOT drawn). Use official AWS Architecture Icons or plain labelled boxes.',
+   vo:[{p:'presenter-confident',cls:'pres',text:'Godi runs on AWS in Mumbai. EventBridge Scheduler starts the six PM sweep. Lambda and DynamoDB score every baby. Polly speaks Hindi to the mother. Step Functions escalates to the ANM if the ASHA never replies.'}], words:'36 words, about 16.4 s of 17 s',
+   d:'Night field, centred diagram, thin saffron flow line drawing from node to node at the pace of the VO; each service lights saffron as it is named, the rest stay muted.',
+   mv:'Line draws left to right then down, nodes light in VO order; the camera pushes in slowly toward the Step Functions node (dead centre by the end). CloudWatch and X-Ray rails underneath breathe once.',
+   tr:'The Step Functions node (rounded rectangle) squashes 8%, grows to fill the frame in Cream and becomes the console card of shot 8.',
+   fl:'Do not draw or say Bedrock. Transcribe is shown in the diagram only; no real-dialect accuracy is claimed.' },
+ { t:'1:47-2:10 (23 s)', tag:'HTML', bg:'#FFF8EF', title:'Proof it runs: six AWS cards',
+   imgs:[W+'card_scheduler.png', W+'card_stepfunctions.png', W+'card_xray.png'],
+   os:'Saffron highlight box on one key detail per card: cron(0 18 * * ? *) Asia/Kolkata ENABLED; Step Functions execution SUCCEEDED, 17.0 s; DynamoDB BABY#B03 RED check-ins; X-Ray 381 traced calls, avg 122 ms; CloudWatch JSON log "status": "RED"; "24 resources, all deployed".',
+   assets:'aws/card_scheduler.png (4 s), card_stepfunctions.png (5 s), card_dynamodb.png (4 s), card_xray.png (4 s), card_cloudwatch.png (3.5 s), card_stack.png (2.5 s). Cards are drawn from real AWS CLI output (they say so on screen), account id hidden.',
+   vo:[{p:'presenter-confident',cls:'pres',text:'Here is our own account. A schedule at eighteen hundred, India time. A RED escalation that succeeded in seventeen seconds, from check-in to ASHA visit. The check-ins stored in DynamoDB. X-Ray traced three hundred eighty-one calls, no errors. Structured logs in CloudWatch. All twenty-four resources, from one SAM template.'}], words:'49 words, about 22 s of 23 s',
+   d:'Cream field, each card centred and framed by a soft single shadow. Order follows the VO.',
+   mv:'Each card pushes forward on the same slow curve while the saffron box draws round its key detail (the Step Functions card also lights the green path NotifyAsha to Resolved). Rows of the execution history tick in one by one.',
+   tr:'Between cards the highlight box grows to fill the frame and becomes the next card. After the last card the green pill "24 resources, all deployed" grows into the green "8/8 All checks passing" badge of shot 9.',
+   fl:'These are generated cards, not a live console. The brief rewards a cut to the real console: if time allows, record the real Lambda logs, X-Ray trace and DynamoDB items and swap them in (cards are the fallback).' },
+ { t:'2:10-2:26 (16 s)', tag:'HTML', bg:'#1B1F4B', title:'Trust: every number is a re-runnable test',
+   imgs:[A+'trust-en-top.png'],
+   os:'"86/86 triage scenarios", "7,776 combinations, 0 unsafe GREEN", "511 tests", "101 of 102 confident voice answers right", badge "8/8 All checks passing". Small honest line: "Weak spots are shown too: 75% on unseen unsafe outputs."',
+   assets:'app/trust-en-top.png (frame, 8/8 badge, the 75% card), trust-en-evals.png and trust-en-full.png (build panel with the test count), trust-en-badge.png.',
+   vo:[{p:'presenter-confident',cls:'pres',text:'Every number on the Trust page is a test you can re-run. Eighty-six of eighty-six triage scenarios. Seven thousand seven hundred seventy-six answer combinations, zero unsafe greens. Five hundred eleven tests.'}], words:'31 words, about 14 s of 16 s',
+   d:'The Trust page rises in on Night; then a 2 x 2 grid of big counters takes over. One card, the 75% one, is boxed in saffron as the honest weak spot.',
+   mv:'Page pushes in toward the 8/8 badge; counters tick up (ticks very quiet); the 75% card gets a highlight box and a small caption. Words appear word by word.',
+   tr:'The first eval card (rounded rectangle) squashes, grows to fill the frame and becomes the cost card of shot 10.',
+   fl:'RE-CAPTURE after the UI polish; confirm the 511 and 101/102 figures are on the live Trust page before showing them.' },
+ { t:'2:26-2:38 (12 s)', tag:'HTML', bg:'#FFF8EF', title:'Impact: cost, replay, English and Hindi',
+   imgs:[A+'district-en-cost-crop.png', A+'replay-en-peak-night.png'],
+   os:'"Rs 22 per mother, estimate" with bars against Rs 95 (call centre) and Rs 2,499 (bracelet); "Replay: January 2024 cold wave, 11 Jan, 6.2 C, 6 babies at high risk"; the English/Hindi toggle flips once.',
+   assets:'app/district-en-cost-crop.png (crop to the top bars only, the lower line mentions Bedrock cost items), replay-en-peak-night.png, toggle-hi-on.png, asha-hi-top.png.',
+   vo:[{p:'narrator-calm',cls:'',text:'For a district, an estimated twenty-two rupees per mother per winter. Replay the January 2024 cold wave. English or Hindi, one tap.'}], words:'22 words, about 10 s of 12 s',
+   d:'Three quick beats on one continuous camera: the Rs 22 bar, the replay chart with the red markers on the Bahraich map, and the toggle flipping the page to Hindi.',
+   mv:'Bars grow left to right; the replay night selector lands on 11 Jan and red markers pop onto the map; the toggle pill slides to Hindi and the page text swaps in word by word. Gentle push throughout.',
+   tr:'The saffron toggle pill (rounded rectangle, dead centre) squashes, grows to a disc that fills the frame in Night and becomes the warm lit logo disc of the Blender closing shot.',
+   fl:'Say "estimated": the app labels Rs 22 an estimate from AWS list prices. Do not show the Bedrock cost line (0 calls so far).' },
+ { t:'2:38-2:51 (13 s)', tag:'BLENDER 3D', bg:'#0c0e1e', title:'Closing logo and call to action',
+   html:`<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#3a2410 0,#12132b 45%,#07080f 100%)"></div>
+     <div style="position:absolute;left:50%;top:92px;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd9a0,#F28C28 55%,#a65a10);box-shadow:0 0 70px 20px rgba(242,140,40,.55)"></div>
+     <div style="position:absolute;left:0;right:0;top:152px;text-align:center;color:#FFE9CF;font-size:13px">Warmth, on the nights that matter.</div>
+     <div style="position:absolute;left:50%;top:176px;transform:translateX(-50%);background:#fff;color:#1D2140;border-radius:16px;padding:5px 16px;font-size:12px;font-weight:600">main.d4jg9ttpdlup1.amplifyapp.com</div>
+     <div style="position:absolute;left:0;right:0;top:206px;text-align:center;color:#c9cdf0;font-size:11px">github.com/abhi-0404/godi</div>
+     <div style="position:absolute;left:0;right:0;bottom:6px;text-align:center;color:#7f84ad;font-size:8.5px">Fictional demo data. Decision support, not a medical device. Built on AWS.</div>`,
+   os:'"Warmth, on the nights that matter." A search box types the live URL with a caret; below it the repo "github.com/abhi-0404/godi". Footer: "Fictional demo data. Decision support, not a medical device. Built on AWS."',
+   assets:'Blender: the Godi mark as a 3D object (vector rebuilt, then extruded). Render with transparent background, composited over Night so text stays crisp. URLs from SPEC.md facts.',
+   vo:[{p:'close-hopeful',cls:'close',text:'Godi. Because the coldest nights should never catch a newborn alone. Try it live, or read the code on GitHub.'}], words:'20 words, about 10 s of 13 s (slow pace, with pauses)',
+   d:'Level 3 closing shot. The lit logo is the ONLY light source: one warm key light in a dark scene, frost on the ground melting outward from it. It is the answer to the cold of shot 1.',
+   mv:'Camera dollies forward and eases to a complete stop by 2:46 so the end card is perfectly centred with no drift; frost melts; the search box types the URL with a caret; the repo line rises in last.',
+   tr:'End of the video: hold 3 s. No further transition; fade the music, not the picture.',
+   fl:'Confirm the repo is public and the live URL opens signed out before submission.' },
+];
+const PRESET_CLS = {};
+const frameHtml = s => s.html ? s.html : `<div class="tiles">${s.imgs.map(i => `<img src="${i}">`).join('')}</div>`;
+document.getElementById('g').innerHTML = S.map((s, i) => `<div><div class="frame" style="background:${s.bg}">${frameHtml(s)}<div class="num">${i + 1}</div><div class="badge ${s.tag === 'HTML' ? 'h' : ''}">${s.tag}</div>${s.tag === 'BLENDER 3D' ? '<div class="sk">storyboard sketch of the Blender render</div>' : ''}</div>
+  <div class="t">${s.t}</div><div class="b">${s.title}</div>
+  <div class="os"><i>ON SCREEN</i><br>${s.os}</div>
+  <div class="as"><i>ASSETS</i> ${s.assets}</div>
+  ${s.vo.map(v => `<div class="vo"><span class="p ${v.cls}">${v.p}</span><span class="${/[\u0900-\u097F]/.test(v.text) ? 'hi' : ''}">${v.text}</span>${v.sub ? `<div class="en">subtitle: ${v.sub}</div>` : ''}</div>`).join('')}
+  <div class="wc">${s.words}</div>
+  <div class="d">${s.d}</div><div class="mv">Moves: ${s.mv}</div><div class="tr">&rarr; ${s.tr}</div>${s.fl ? `<div class="fl">Flag: ${s.fl}</div>` : ''}</div>`).join('') +
+`<div class="legend"><h3>Rules this board follows</h3>
+  <b>Run time 2:51</b> (171 s): 9 + 16 + 11 + 18 + 18 + 18 + 17 + 23 + 16 + 12 + 13. About 335 spoken words (301 English, 32 Hindi) at roughly 2.2 words/s, Hindi a little slower; each shot keeps 1 to 4 s of air for SFX and pauses.
+  <ul><li>Every cut is a shape morph: phone screen, disc, button, node, pill, card. No cross dissolves.</li>
+  <li>Subject dead centre; something always moving; one forward camera direction, fast then slow.</li>
+  <li>Text: word by word, blurred to sharp, small rise.</li>
+  <li>3D: one light source each (cold key in shot 1, warm logo glow in shot 11), shallow depth of field.</li>
+  <li>Real UI only, fictional demo data tag, Bedrock never claimed.</li>
+  <li>Voices: narrator-calm, alert-urgent, mother-warm, presenter-confident (AWS and trust block), close-hopeful.</li></ul>
+  <h3 style="margin-top:12px">Needs a fresh capture or a check</h3>
+  <ul><li>All app screens (shots 4, 5, 6, 9, 10): UI was polished after the screenshots.</li>
+  <li>Hindi lines: native check.</li>
+  <li>Shot 8: generated cards; real console clips are stronger.</li>
+  <li>Shot 1 notification and the logo: rebuilt as vector.</li></ul></div>`;
+</script></body></html>

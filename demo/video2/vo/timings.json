@@ -1,0 +1,77 @@
+[
+  {
+    "id": "s01",
+    "file": "s01.wav",
+    "seconds": 5.815
+  },
+  {
+    "id": "s02",
+    "file": "s02.wav",
+    "seconds": 9.958
+  },
+  {
+    "id": "s03",
+    "file": "s03.wav",
+    "seconds": 7.55
+  },
+  {
+    "id": "s04a",
+    "file": "s04a.wav",
+    "seconds": 4.278
+  },
+  {
+    "id": "s04b",
+    "file": "s04b.wav",
+    "seconds": 4.349
+  },
+  {
+    "id": "s04c",
+    "file": "s04c.wav",
+    "seconds": 3.332
+  },
+  {
+    "id": "s04d",
+    "file": "s04d.wav",
+    "seconds": 3.957
+  },
+  {
+    "id": "s05a",
+    "file": "s05a.wav",
+    "seconds": 10.059
+  },
+  {
+    "id": "s05b",
+    "file": "s05b.wav",
+    "seconds": 4.591
+  },
+  {
+    "id": "s06",
+    "file": "s06.wav",
+    "seconds": 13.166
+  },
+  {
+    "id": "s07",
+    "file": "s07.wav",
+    "seconds": 15.591
+  },
+  {
+    "id": "s08",
+    "file": "s08.wav",
+    "seconds": 21.646
+  },
+  {
+    "id": "s09",
+    "file": "s09.wav",
+    "seconds": 14.104
+  },
+  {
+    "id": "s10",
+    "file": "s10.wav",
+    "seconds": 10.198
+  },
+  {
+    "id": "s11",
+    "file": "s11.wav",
+    "seconds": 7.849
+  }
+]

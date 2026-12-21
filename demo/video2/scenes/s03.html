@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Godi v2 - shot 3: logo and one line</title></head><body><canvas id="c"></canvas>
+<script src="common.js"></script>
+<script>
+// Shot 3 (storyboard 0:25-0:36, 11 s): vector Godi mark on Night, wordmark, Hindi name, one line, role chips.
+// Starts on Night (shot 2 floods Night). Ends: the logo disc turns saffron and grows into Cream (shot 4).
+const { run, W, H, C, lerp, prog, outCubic, outExpo, inOutCubic, sine, FONT, words, textW, rr, mixc } = GodiPage;
+function BEATS(VS) {   // ALL beat times (seconds)
+  const v = VS.s03.start;
+  return { disc: 0.1, bowl: 0.45, head: 0.9, moon: 1.25, sweep: 2.6, word: 1.0, hindi: 1.8, line1: v + 2.0, line2: v + 2.9, chips: v + 4.4, chipGap: 0.07 };
+}
+const LOGO = { cx: 960, cy: 285, r: 140 };
+const CHIPS = ['Mother', 'ASHA', 'ANM', 'District officer'];
+const zoomOf = (u, TOTAL) => 1 + 0.04 * prog(u, 0, TOTAL);
+const toScr = (u, TOTAL, x, y) => { const z = zoomOf(u, TOTAL); return [W / 2 + (x - W / 2) * z, H / 2 + (y - H / 2) * z, z]; };
+const P = { moon: new Path2D('M41 10a15 15 0 1 0 11 23 12.5 12.5 0 0 1-11-23z'), bowl: new Path2D('M8 40h48c0 11-10.5 19-24 19S8 51 8 40z'), hl: new Path2D('M14 46c6 4 30 4 36 0'), eyes: new Path2D('M26 33c1.5 1.4 3 1.4 4 0M32 33c1.5 1.4 3 1.4 4 0') };
+function mark(c, u, B, discCol, partsA) {   // the real logo geometry (src/frontend/src/components/Icons.jsx), rebuilt as vector
+  const s = LOGO.r / 31, d = outCubic(prog(u, B.disc, B.disc + 1.0)), sc = lerp(0.6, 1, d);
+  c.save(); c.translate(LOGO.cx, LOGO.cy); c.scale(s * sc, s * sc); c.translate(-32, -32); c.globalAlpha = Math.min(1, d * 2);
+  c.beginPath(); c.arc(32, 32, 31, 0, Math.PI * 2); c.fillStyle = discCol; c.fill(); c.lineWidth = 0.6; c.strokeStyle = 'rgba(255,210,122,0.35)'; c.stroke();
+  if (partsA > 0.003) { c.globalAlpha *= partsA; c.save(); c.beginPath(); c.arc(32, 32, 31, 0, Math.PI * 2); c.clip();
+    const bw = outCubic(prog(u, B.bowl, B.bowl + 1.0)), hd = outCubic(prog(u, B.head, B.head + 0.9)), mn = outCubic(prog(u, B.moon, B.moon + 0.9));
+    c.save(); c.globalAlpha *= mn; c.translate(41, 22); c.scale(lerp(0.82, 1, mn), lerp(0.82, 1, mn)); c.rotate(lerp(-0.35, 0, mn)); c.translate(-41, -22); c.fillStyle = C.gold; c.fill(P.moon); c.restore();
+    c.save(); c.globalAlpha *= hd; c.translate(0, lerp(-14, 0, hd)); c.beginPath(); c.arc(30, 35, 8, 0, Math.PI * 2); c.fillStyle = '#FFE3C2'; c.fill(); c.lineWidth = 1.2; c.lineCap = 'round'; c.strokeStyle = '#7A4A1F'; c.stroke(P.eyes); c.restore();
+    c.save(); c.translate(0, lerp(26, 0, bw)); c.fillStyle = C.saffron; c.fill(P.bowl); c.lineWidth = 2; c.lineCap = 'round'; c.strokeStyle = '#FFD9A6'; c.stroke(P.hl); c.restore();
+    const sw = prog(u, B.sweep, B.sweep + 1.1);   // one light sweep across the mark
+    if (sw > 0 && sw < 1) { const x = lerp(-30, 94, sw), gr = c.createLinearGradient(x - 14, 0, x + 14, 40); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.40)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }
+    c.restore(); }
+  c.restore();
+}
+function chipsRow(c, u, B) {
+  c.save(); c.font = FONT(600, 30); c.letterSpacing = '0px'; const ws = CHIPS.map(t => c.measureText(t).width + 76), gap = 20, tot = ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1); c.restore();
+  let x = W / 2 - tot / 2; const y = 905;
+  CHIPS.forEach((t, i) => { const p = outCubic(prog(u, B.chips + i * B.chipGap, B.chips + i * B.chipGap + 0.55)); if (p > 0.003) { c.save(); c.globalAlpha *= p; c.filter = p < 0.98 ? `blur(${((1 - p) * 8 * GodiPage.SCALE).toFixed(1)}px)` : 'none';
+      const dy = (1 - p) * 26; rr(c, x, y + dy, ws[i], 64, 32); c.fillStyle = C.night2; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,0.14)'; c.stroke();
+      c.beginPath(); c.arc(x + 30, y + dy + 32, 7, 0, Math.PI * 2); c.fillStyle = C.saffron; c.fill(); c.font = FONT(600, 30); c.letterSpacing = '0px'; c.fillStyle = C.cream; c.textBaseline = 'middle'; c.fillText(t, x + 50, y + dy + 33); c.restore(); }
+    x += ws[i] + gap; });
+}
+run({
+  base: 11, tr: 1.0, bg: C.night, nextBg: C.cream, assets: [],
+  vo: { ids: ['s03'], t0: 0.6, gap: 0.4, fallback: { s03: 7.55 } },
+  beats: BEATS,
+  events: B => [{ name: 'sfx.chime', t: B.moon }, { name: 'sfx.pop', t: B.chips }],
+  draw(c, u, B, VS, TOTAL, inTr) {
+    const z = zoomOf(u, TOTAL); c.save(); c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-W / 2, -H / 2);
+    const tOut = TOTAL - 1.0 - 0.8, sat = prog(u, tOut, tOut + 0.6), glowA = 0.16 * outCubic(prog(u, 0.2, 1.8)) * (1 - sat);
+    const gl = c.createRadialGradient(LOGO.cx, LOGO.cy + 40, 10, LOGO.cx, LOGO.cy + 40, 520); gl.addColorStop(0, `rgba(242,140,40,${glowA})`); gl.addColorStop(1, 'rgba(242,140,40,0)'); c.fillStyle = gl; c.fillRect(0, 0, W, H);
+    if (!inTr) mark(c, u, B, mixc('#262D6E', C.saffron, sat), 1 - sat);
+    c.save(); c.globalAlpha *= 1 - sat;   // the text leaves as the disc turns saffron
+    words(c, 'Godi', u, B.word, { y: 590, size: 176, weight: 800, col: C.cream, grad: ['#FFFFFF', '#B9BFE8'] });
+    words(c, '\u0917\u094B\u0926\u0940  \u00B7  a mother\u2019s lap', u, B.hindi, { y: 672, size: 50, weight: 600, col: C.gold });
+    words(c, 'Which newborn to check first,', u, B.line1, { y: 790, size: 56, weight: 600, col: C.cream, grad: ['#FFFFFF', '#C9CEF0'] });
+    words(c, 'on the nights that matter.', u, B.line2, { y: 858, size: 56, weight: 600, col: C.gold, grad: ['#FFE2A6', '#F2A74F'] });
+    chipsRow(c, u, B); c.restore();
+    c.restore();
+  },
+  out(u, B, VS, TOTAL) { const [x, y, zz] = toScr(u, TOTAL, LOGO.cx, LOGO.cy); return { kind: 'circle', cx: x, cy: y, r: LOGO.r * zz, col: C.saffron }; },
+});
+</script></body></html>

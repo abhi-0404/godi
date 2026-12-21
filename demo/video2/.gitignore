@@ -1,0 +1,12 @@
+node_modules/
+out/
+out_b/
+review/
+clips/
+blender/shot01/
+blender/stills/
+blender/*_raw.mp4
+assets/_v1
+*.wav
+*.log
+*.bak

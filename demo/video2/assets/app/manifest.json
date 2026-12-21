@@ -1,0 +1,2688 @@
+{
+  "live_app": "https://main.d4jg9ttpdlup1.amplifyapp.com",
+  "note": "All numbers are PNG pixels (devicePixelRatio 2). size is the PNG size; boxes are x, y, w, h inside that PNG. Phone shots were 390x844 CSS px, desktop 1440x900 CSS px. source 'live' = read-only GETs against the live site; 'live site, RED check-in response and alert stubbed' = the live frontend and live GET data, with POST /checkin answered locally (real backend rules and template coaching, run offline) and one stubbed open alert, so nothing was written to AWS or Telegram. Boxes that fall outside the PNG (hidden, folded or scrolled away at capture time) were removed.",
+  "generated_at": "2026-12-21T03:46:26.810Z",
+  "screenshots": [
+    {
+      "file": "asha-alert-baby-card.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/asha",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "The alerted baby's card in the list with Why first chips.",
+      "boxes": [
+        {
+          "name": "alert_baby_card",
+          "x": 1331,
+          "y": 180,
+          "w": 1481,
+          "h": 674
+        },
+        {
+          "name": "why_first_chips",
+          "x": 1379,
+          "y": 370,
+          "w": 1401,
+          "h": 214
+        }
+      ]
+    },
+    {
+      "file": "asha-alert-card.png",
+      "size": {
+        "w": 655,
+        "h": 426
+      },
+      "route": "/asha",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Close crop of the open RED alert card.",
+      "boxes": [
+        {
+          "name": "alert_line",
+          "x": 28,
+          "y": 160,
+          "w": 599,
+          "h": 102
+        },
+        {
+          "name": "alert_actions",
+          "x": 28,
+          "y": 278,
+          "w": 599,
+          "h": 121
+        },
+        {
+          "name": "visited_button",
+          "x": 28,
+          "y": 278,
+          "w": 340,
+          "h": 121
+        },
+        {
+          "name": "referred_button",
+          "x": 384,
+          "y": 278,
+          "w": 243,
+          "h": 121
+        }
+      ]
+    },
+    {
+      "file": "asha-alert-open-full.png",
+      "size": {
+        "w": 2880,
+        "h": 16810
+      },
+      "route": "/asha",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "ASHA page, full length, B01 RED alert open.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "open_alert_card",
+          "x": 100,
+          "y": 1072,
+          "w": 655,
+          "h": 426
+        },
+        {
+          "name": "alert_line",
+          "x": 128,
+          "y": 1232,
+          "w": 599,
+          "h": 102
+        },
+        {
+          "name": "alert_actions",
+          "x": 128,
+          "y": 1350,
+          "w": 599,
+          "h": 121
+        },
+        {
+          "name": "visited_button",
+          "x": 128,
+          "y": 1350,
+          "w": 340,
+          "h": 121
+        },
+        {
+          "name": "referred_button",
+          "x": 484,
+          "y": 1350,
+          "w": 243,
+          "h": 121
+        },
+        {
+          "name": "confidence_chip",
+          "x": 104,
+          "y": 547,
+          "w": 2672,
+          "h": 202
+        },
+        {
+          "name": "open_alerts",
+          "x": 68,
+          "y": 967,
+          "w": 2744,
+          "h": 560
+        },
+        {
+          "name": "risk_counts",
+          "x": 104,
+          "y": 797,
+          "w": 820,
+          "h": 88
+        },
+        {
+          "name": "map",
+          "x": 68,
+          "y": 1555,
+          "w": 1235,
+          "h": 1500
+        },
+        {
+          "name": "risk_list",
+          "x": 1331,
+          "y": 1555,
+          "w": 1481,
+          "h": 15068
+        },
+        {
+          "name": "why_first_chips",
+          "x": 1379,
+          "y": 1822,
+          "w": 1401,
+          "h": 214
+        }
+      ]
+    },
+    {
+      "file": "asha-alert-open-scrolled.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/asha",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Scrolled so the open alert and the map with the pulsing marker are in view.",
+      "boxes": [
+        {
+          "name": "open_alert_card",
+          "x": 100,
+          "y": 286,
+          "w": 655,
+          "h": 426
+        },
+        {
+          "name": "visited_button",
+          "x": 128,
+          "y": 564,
+          "w": 340,
+          "h": 121
+        },
+        {
+          "name": "map",
+          "x": 68,
+          "y": 769,
+          "w": 1235,
+          "h": 1500
+        },
+        {
+          "name": "risk_list",
+          "x": 1331,
+          "y": 769,
+          "w": 1481,
+          "h": 15068
+        }
+      ]
+    },
+    {
+      "file": "asha-alert-open-top.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/asha",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "ASHA page with the B01 RED alert open: alert card with Visited/Referred under banner and confidence chip.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "open_alert_card",
+          "x": 100,
+          "y": 1072,
+          "w": 655,
+          "h": 426
+        },
+        {
+          "name": "alert_line",
+          "x": 128,
+          "y": 1232,
+          "w": 599,
+          "h": 102
+        },
+        {
+          "name": "alert_actions",
+          "x": 128,
+          "y": 1350,
+          "w": 599,
+          "h": 121
+        },
+        {
+          "name": "visited_button",
+          "x": 128,
+          "y": 1350,
+          "w": 340,
+          "h": 121
+        },
+        {
+          "name": "referred_button",
+          "x": 484,
+          "y": 1350,
+          "w": 243,
+          "h": 121
+        },
+        {
+          "name": "confidence_chip",
+          "x": 104,
+          "y": 547,
+          "w": 2672,
+          "h": 202
+        },
+        {
+          "name": "open_alerts",
+          "x": 68,
+          "y": 967,
+          "w": 2744,
+          "h": 560
+        },
+        {
+          "name": "risk_counts",
+          "x": 104,
+          "y": 797,
+          "w": 820,
+          "h": 88
+        },
+        {
+          "name": "map",
+          "x": 68,
+          "y": 1555,
+          "w": 1235,
+          "h": 1500
+        },
+        {
+          "name": "risk_list",
+          "x": 1331,
+          "y": 1555,
+          "w": 1481,
+          "h": 15068
+        }
+      ]
+    },
+    {
+      "file": "asha-alert-panel.png",
+      "size": {
+        "w": 2744,
+        "h": 560
+      },
+      "route": "/asha",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Close crop of the Open alerts panel.",
+      "boxes": [
+        {
+          "name": "open_alert_card",
+          "x": 32,
+          "y": 106,
+          "w": 655,
+          "h": 426
+        },
+        {
+          "name": "visited_button",
+          "x": 60,
+          "y": 383,
+          "w": 340,
+          "h": 121
+        }
+      ]
+    },
+    {
+      "file": "asha-en-after-toggle.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "en",
+      "shows": "ASHA top right after clicking English.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        }
+      ]
+    },
+    {
+      "file": "asha-en-banner.png",
+      "size": {
+        "w": 2744,
+        "h": 779
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "en",
+      "shows": "Tight crop of the ASHA banner with confidence chip and counts.",
+      "boxes": [
+        {
+          "name": "confidence_chip",
+          "x": 36,
+          "y": 387,
+          "w": 2672,
+          "h": 202
+        },
+        {
+          "name": "confidence_spread_bar",
+          "x": 1998,
+          "y": 447,
+          "w": 680,
+          "h": 80
+        },
+        {
+          "name": "risk_counts",
+          "x": 36,
+          "y": 637,
+          "w": 820,
+          "h": 88
+        }
+      ]
+    },
+    {
+      "file": "asha-en-confidence-chip.png",
+      "size": {
+        "w": 2672,
+        "h": 202
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "en",
+      "shows": "Close crop of the forecast confidence chip (cold-night probability, models agreeing, forecast count).",
+      "boxes": [
+        {
+          "name": "confidence_text",
+          "x": 30,
+          "y": 22,
+          "w": 1896,
+          "h": 158
+        },
+        {
+          "name": "confidence_spread_bar",
+          "x": 1962,
+          "y": 61,
+          "w": 680,
+          "h": 80
+        }
+      ]
+    },
+    {
+      "file": "asha-en-first-card.png",
+      "size": {
+        "w": 1481,
+        "h": 674
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "en",
+      "shows": "Close crop of the top-ranked baby card.",
+      "boxes": [
+        {
+          "name": "why_first_chips",
+          "x": 48,
+          "y": 190,
+          "w": 1401,
+          "h": 214
+        },
+        {
+          "name": "band_pill",
+          "x": 1288,
+          "y": 24,
+          "w": 161,
+          "h": 49
+        },
+        {
+          "name": "score_bar",
+          "x": 48,
+          "y": 407,
+          "w": 1401,
+          "h": 58
+        },
+        {
+          "name": "reasons",
+          "x": 48,
+          "y": 542,
+          "w": 1401,
+          "h": 279
+        },
+        {
+          "name": "visited_button",
+          "x": 48,
+          "y": 546,
+          "w": 808,
+          "h": 104
+        }
+      ]
+    },
+    {
+      "file": "asha-en-full.png",
+      "size": {
+        "w": 2880,
+        "h": 16446
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "en",
+      "shows": "ASHA page, full length, baseline.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "confidence_chip",
+          "x": 104,
+          "y": 547,
+          "w": 2672,
+          "h": 202
+        },
+        {
+          "name": "confidence_spread_bar",
+          "x": 2066,
+          "y": 607,
+          "w": 680,
+          "h": 80
+        },
+        {
+          "name": "risk_counts",
+          "x": 104,
+          "y": 797,
+          "w": 820,
+          "h": 88
+        },
+        {
+          "name": "banner",
+          "x": 68,
+          "y": 160,
+          "w": 2744,
+          "h": 779
+        },
+        {
+          "name": "map",
+          "x": 68,
+          "y": 1191,
+          "w": 1235,
+          "h": 1500
+        },
+        {
+          "name": "risk_list",
+          "x": 1331,
+          "y": 1191,
+          "w": 1481,
+          "h": 15068
+        },
+        {
+          "name": "first_baby_card",
+          "x": 1331,
+          "y": 1269,
+          "w": 1481,
+          "h": 674
+        },
+        {
+          "name": "why_first_chips",
+          "x": 1379,
+          "y": 1458,
+          "w": 1401,
+          "h": 214
+        }
+      ]
+    },
+    {
+      "file": "asha-en-list-scrolled.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "en",
+      "shows": "Risk list scrolled further.",
+      "boxes": [
+        {
+          "name": "risk_list",
+          "x": 1331,
+          "y": -2409,
+          "w": 1481,
+          "h": 15068
+        }
+      ]
+    },
+    {
+      "file": "asha-en-list.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "en",
+      "shows": "Risk list scrolled into view: bands, Why first chips, score bars, Visited/Referred buttons.",
+      "boxes": [
+        {
+          "name": "risk_list",
+          "x": 1331,
+          "y": 223,
+          "w": 1481,
+          "h": 15068
+        },
+        {
+          "name": "first_baby_card",
+          "x": 1331,
+          "y": 301,
+          "w": 1481,
+          "h": 674
+        },
+        {
+          "name": "why_first_chips",
+          "x": 1379,
+          "y": 490,
+          "w": 1401,
+          "h": 214
+        },
+        {
+          "name": "first_band_pill",
+          "x": 2619,
+          "y": 325,
+          "w": 161,
+          "h": 49
+        },
+        {
+          "name": "first_score_bar",
+          "x": 1379,
+          "y": 708,
+          "w": 1401,
+          "h": 58
+        },
+        {
+          "name": "visited_button",
+          "x": 1379,
+          "y": 846,
+          "w": 808,
+          "h": 104
+        },
+        {
+          "name": "map",
+          "x": 68,
+          "y": 223,
+          "w": 1235,
+          "h": 1500
+        }
+      ]
+    },
+    {
+      "file": "asha-en-top.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "en",
+      "shows": "ASHA page top, no open alert: banner, tonight's low, forecast confidence chip, counts, map.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "confidence_chip",
+          "x": 104,
+          "y": 547,
+          "w": 2672,
+          "h": 202
+        },
+        {
+          "name": "confidence_spread_bar",
+          "x": 2066,
+          "y": 607,
+          "w": 680,
+          "h": 80
+        },
+        {
+          "name": "risk_counts",
+          "x": 104,
+          "y": 797,
+          "w": 820,
+          "h": 88
+        },
+        {
+          "name": "banner",
+          "x": 68,
+          "y": 160,
+          "w": 2744,
+          "h": 779
+        },
+        {
+          "name": "map",
+          "x": 68,
+          "y": 1191,
+          "w": 1235,
+          "h": 1500
+        },
+        {
+          "name": "risk_list",
+          "x": 1331,
+          "y": 1191,
+          "w": 1481,
+          "h": 15068
+        },
+        {
+          "name": "first_baby_card",
+          "x": 1331,
+          "y": 1269,
+          "w": 1481,
+          "h": 674
+        },
+        {
+          "name": "why_first_chips",
+          "x": 1379,
+          "y": 1458,
+          "w": 1401,
+          "h": 214
+        }
+      ]
+    },
+    {
+      "file": "asha-hi-full.png",
+      "size": {
+        "w": 2880,
+        "h": 17022
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "hi",
+      "shows": "ASHA page in Hindi, full length.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2340,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 265,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2617,
+          "y": 30,
+          "w": 235,
+          "h": 69
+        },
+        {
+          "name": "confidence_chip",
+          "x": 104,
+          "y": 509,
+          "w": 2672,
+          "h": 232
+        },
+        {
+          "name": "confidence_spread_bar",
+          "x": 2066,
+          "y": 585,
+          "w": 680,
+          "h": 80
+        },
+        {
+          "name": "risk_counts",
+          "x": 104,
+          "y": 790,
+          "w": 1054,
+          "h": 88
+        },
+        {
+          "name": "banner",
+          "x": 68,
+          "y": 160,
+          "w": 2744,
+          "h": 771
+        },
+        {
+          "name": "map",
+          "x": 68,
+          "y": 1184,
+          "w": 1235,
+          "h": 1500
+        },
+        {
+          "name": "risk_list",
+          "x": 1331,
+          "y": 1184,
+          "w": 1481,
+          "h": 15651
+        },
+        {
+          "name": "first_baby_card",
+          "x": 1331,
+          "y": 1262,
+          "w": 1481,
+          "h": 611
+        },
+        {
+          "name": "why_first_chips",
+          "x": 1379,
+          "y": 1451,
+          "w": 1401,
+          "h": 125
+        }
+      ]
+    },
+    {
+      "file": "asha-hi-top.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "hi",
+      "shows": "ASHA page in Hindi (toggle on Hindi).",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2340,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 265,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2617,
+          "y": 30,
+          "w": 235,
+          "h": 69
+        },
+        {
+          "name": "confidence_chip",
+          "x": 104,
+          "y": 509,
+          "w": 2672,
+          "h": 232
+        },
+        {
+          "name": "confidence_spread_bar",
+          "x": 2066,
+          "y": 585,
+          "w": 680,
+          "h": 80
+        },
+        {
+          "name": "risk_counts",
+          "x": 104,
+          "y": 790,
+          "w": 1054,
+          "h": 88
+        },
+        {
+          "name": "banner",
+          "x": 68,
+          "y": 160,
+          "w": 2744,
+          "h": 771
+        },
+        {
+          "name": "map",
+          "x": 68,
+          "y": 1184,
+          "w": 1235,
+          "h": 1500
+        },
+        {
+          "name": "risk_list",
+          "x": 1331,
+          "y": 1184,
+          "w": 1481,
+          "h": 15651
+        },
+        {
+          "name": "first_baby_card",
+          "x": 1331,
+          "y": 1262,
+          "w": 1481,
+          "h": 611
+        },
+        {
+          "name": "why_first_chips",
+          "x": 1379,
+          "y": 1451,
+          "w": 1401,
+          "h": 125
+        }
+      ]
+    },
+    {
+      "file": "district-en-cost-crop.png",
+      "size": {
+        "w": 2000,
+        "h": 630
+      },
+      "route": "/district",
+      "source": "live",
+      "lang": "en",
+      "shows": "Close crop of the cost panel (maths folded, no Bedrock line).",
+      "boxes": [
+        {
+          "name": "rs22_headline",
+          "x": 34,
+          "y": 104,
+          "w": 1932,
+          "h": 129
+        },
+        {
+          "name": "rs22_bar",
+          "x": 34,
+          "y": 253,
+          "w": 1932,
+          "h": 51
+        },
+        {
+          "name": "cost_bars",
+          "x": 34,
+          "y": 253,
+          "w": 1932,
+          "h": 193
+        }
+      ]
+    },
+    {
+      "file": "district-en-cost.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/district",
+      "source": "live",
+      "lang": "en",
+      "shows": "Cost to serve per mother section in the viewport.",
+      "boxes": [
+        {
+          "name": "cost_section",
+          "x": 440,
+          "y": 983,
+          "w": 2000,
+          "h": 630
+        },
+        {
+          "name": "rs22_headline",
+          "x": 474,
+          "y": 1086,
+          "w": 1932,
+          "h": 129
+        },
+        {
+          "name": "rs22_bar",
+          "x": 474,
+          "y": 1235,
+          "w": 1932,
+          "h": 51
+        },
+        {
+          "name": "cost_bars",
+          "x": 474,
+          "y": 1235,
+          "w": 1932,
+          "h": 193
+        }
+      ]
+    },
+    {
+      "file": "district-en-full.png",
+      "size": {
+        "w": 2880,
+        "h": 2814
+      },
+      "route": "/district",
+      "source": "live",
+      "lang": "en",
+      "shows": "District dashboard, full length.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "district_banner",
+          "x": 440,
+          "y": 160,
+          "w": 2000,
+          "h": 223
+        },
+        {
+          "name": "kpi_cards",
+          "x": 440,
+          "y": 411,
+          "w": 2000,
+          "h": 285
+        },
+        {
+          "name": "seven_nights_chart",
+          "x": 474,
+          "y": 1111,
+          "w": 1932,
+          "h": 720
+        },
+        {
+          "name": "cost_section",
+          "x": 440,
+          "y": 1997,
+          "w": 2000,
+          "h": 630
+        },
+        {
+          "name": "rs22_headline",
+          "x": 474,
+          "y": 2100,
+          "w": 1932,
+          "h": 129
+        },
+        {
+          "name": "rs22_bar",
+          "x": 474,
+          "y": 2249,
+          "w": 1932,
+          "h": 51
+        },
+        {
+          "name": "cost_bars",
+          "x": 474,
+          "y": 2249,
+          "w": 1932,
+          "h": 193
+        }
+      ]
+    },
+    {
+      "file": "district-en-nights.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/district",
+      "source": "live",
+      "lang": "en",
+      "shows": "District last-7-nights chart.",
+      "boxes": [
+        {
+          "name": "seven_nights_chart",
+          "x": 474,
+          "y": 241,
+          "w": 1932,
+          "h": 720
+        }
+      ]
+    },
+    {
+      "file": "district-en-top.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/district",
+      "source": "live",
+      "lang": "en",
+      "shows": "District dashboard top.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "district_banner",
+          "x": 440,
+          "y": 160,
+          "w": 2000,
+          "h": 223
+        },
+        {
+          "name": "kpi_cards",
+          "x": 440,
+          "y": 411,
+          "w": 2000,
+          "h": 285
+        },
+        {
+          "name": "seven_nights_chart",
+          "x": 474,
+          "y": 1111,
+          "w": 1932,
+          "h": 720
+        }
+      ]
+    },
+    {
+      "file": "home-en-full.png",
+      "size": {
+        "w": 2880,
+        "h": 1958
+      },
+      "route": "/",
+      "source": "live",
+      "lang": "en",
+      "shows": "Home page, full length.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "main",
+          "x": 40,
+          "y": 128,
+          "w": 2800,
+          "h": 1706
+        }
+      ]
+    },
+    {
+      "file": "home-en.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/",
+      "source": "live",
+      "lang": "en",
+      "shows": "Home page entry points.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "main",
+          "x": 40,
+          "y": 128,
+          "w": 2800,
+          "h": 1706
+        }
+      ]
+    },
+    {
+      "file": "mother-01-start-full.png",
+      "size": {
+        "w": 780,
+        "h": 3464
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Mother flow, whole page before answering.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 196,
+          "y": 124,
+          "w": 249,
+          "h": 92
+        },
+        {
+          "name": "baby_header",
+          "x": 28,
+          "y": 372,
+          "w": 724,
+          "h": 293
+        },
+        {
+          "name": "tonight_temp",
+          "x": 524,
+          "y": 441,
+          "w": 192,
+          "h": 154
+        },
+        {
+          "name": "listen_button",
+          "x": 28,
+          "y": 852,
+          "w": 724,
+          "h": 156
+        },
+        {
+          "name": "q1",
+          "x": 28,
+          "y": 1036,
+          "w": 724,
+          "h": 494
+        },
+        {
+          "name": "q2",
+          "x": 28,
+          "y": 1558,
+          "w": 724,
+          "h": 477
+        },
+        {
+          "name": "q3",
+          "x": 28,
+          "y": 2063,
+          "w": 724,
+          "h": 444
+        },
+        {
+          "name": "thermometer",
+          "x": 28,
+          "y": 2536,
+          "w": 724,
+          "h": 265
+        },
+        {
+          "name": "mic_card",
+          "x": 28,
+          "y": 2829,
+          "w": 724,
+          "h": 216
+        },
+        {
+          "name": "send_button",
+          "x": 28,
+          "y": 3089,
+          "w": 724,
+          "h": 147
+        }
+      ]
+    },
+    {
+      "file": "mother-01-start.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Mother flow start: baby header, tonight's low, Listen button, question 1.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 196,
+          "y": 124,
+          "w": 249,
+          "h": 92
+        },
+        {
+          "name": "baby_header",
+          "x": 28,
+          "y": 372,
+          "w": 724,
+          "h": 293
+        },
+        {
+          "name": "tonight_temp",
+          "x": 524,
+          "y": 441,
+          "w": 192,
+          "h": 154
+        },
+        {
+          "name": "listen_button",
+          "x": 28,
+          "y": 852,
+          "w": 724,
+          "h": 156
+        },
+        {
+          "name": "q1",
+          "x": 28,
+          "y": 1036,
+          "w": 724,
+          "h": 494
+        },
+        {
+          "name": "q2",
+          "x": 28,
+          "y": 1558,
+          "w": 724,
+          "h": 477
+        }
+      ]
+    },
+    {
+      "file": "mother-02-q1.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Question 1: feet warm or cold (unanswered).",
+      "boxes": [
+        {
+          "name": "question",
+          "x": 28,
+          "y": 380,
+          "w": 724,
+          "h": 494
+        },
+        {
+          "name": "option_warm",
+          "x": 58,
+          "y": 564,
+          "w": 324,
+          "h": 280
+        },
+        {
+          "name": "option_cold",
+          "x": 398,
+          "y": 564,
+          "w": 324,
+          "h": 280
+        }
+      ]
+    },
+    {
+      "file": "mother-03-q1-cold.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Question 1 answered: cold.",
+      "boxes": [
+        {
+          "name": "question",
+          "x": 28,
+          "y": 380,
+          "w": 724,
+          "h": 494
+        },
+        {
+          "name": "selected_option",
+          "x": 398,
+          "y": 564,
+          "w": 324,
+          "h": 280
+        }
+      ]
+    },
+    {
+      "file": "mother-04-q2.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Question 2: feeding (unanswered).",
+      "boxes": [
+        {
+          "name": "question",
+          "x": 28,
+          "y": 380,
+          "w": 724,
+          "h": 477
+        },
+        {
+          "name": "option_good",
+          "x": 58,
+          "y": 515,
+          "w": 324,
+          "h": 313
+        },
+        {
+          "name": "option_poor",
+          "x": 398,
+          "y": 515,
+          "w": 324,
+          "h": 313
+        }
+      ]
+    },
+    {
+      "file": "mother-05-q2-poor.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Question 2 answered: poor feeding.",
+      "boxes": [
+        {
+          "name": "question",
+          "x": 28,
+          "y": 380,
+          "w": 724,
+          "h": 477
+        },
+        {
+          "name": "selected_option",
+          "x": 398,
+          "y": 515,
+          "w": 324,
+          "h": 313
+        }
+      ]
+    },
+    {
+      "file": "mother-06-q3.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Question 3: very sleepy (unanswered).",
+      "boxes": [
+        {
+          "name": "question",
+          "x": 28,
+          "y": 379,
+          "w": 724,
+          "h": 444
+        },
+        {
+          "name": "option_no",
+          "x": 58,
+          "y": 514,
+          "w": 324,
+          "h": 280
+        },
+        {
+          "name": "option_yes",
+          "x": 398,
+          "y": 514,
+          "w": 324,
+          "h": 280
+        }
+      ]
+    },
+    {
+      "file": "mother-07-q3-yes.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Question 3 answered: yes, very sleepy.",
+      "boxes": [
+        {
+          "name": "question",
+          "x": 28,
+          "y": 379,
+          "w": 724,
+          "h": 444
+        },
+        {
+          "name": "selected_option",
+          "x": 398,
+          "y": 514,
+          "w": 324,
+          "h": 280
+        }
+      ]
+    },
+    {
+      "file": "mother-08-ready-to-send.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "All three answers given; thermometer, mic and Send check-in button visible.",
+      "boxes": [
+        {
+          "name": "thermometer",
+          "x": 28,
+          "y": 760,
+          "w": 724,
+          "h": 265
+        },
+        {
+          "name": "mic_card",
+          "x": 28,
+          "y": 1053,
+          "w": 724,
+          "h": 216
+        },
+        {
+          "name": "send_button",
+          "x": 28,
+          "y": 1313,
+          "w": 724,
+          "h": 147
+        }
+      ]
+    },
+    {
+      "file": "mother-09-answered-full.png",
+      "size": {
+        "w": 780,
+        "h": 3464
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Mother flow, whole page, all three answers selected.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 196,
+          "y": 1900,
+          "w": 249,
+          "h": 92
+        },
+        {
+          "name": "baby_header",
+          "x": 28,
+          "y": 372,
+          "w": 724,
+          "h": 293
+        },
+        {
+          "name": "tonight_temp",
+          "x": 524,
+          "y": 441,
+          "w": 192,
+          "h": 154
+        },
+        {
+          "name": "listen_button",
+          "x": 28,
+          "y": 852,
+          "w": 724,
+          "h": 156
+        },
+        {
+          "name": "q1",
+          "x": 28,
+          "y": 1036,
+          "w": 724,
+          "h": 494
+        },
+        {
+          "name": "q2",
+          "x": 28,
+          "y": 1558,
+          "w": 724,
+          "h": 477
+        },
+        {
+          "name": "q3",
+          "x": 28,
+          "y": 2063,
+          "w": 724,
+          "h": 444
+        },
+        {
+          "name": "thermometer",
+          "x": 28,
+          "y": 2536,
+          "w": 724,
+          "h": 265
+        },
+        {
+          "name": "mic_card",
+          "x": 28,
+          "y": 2829,
+          "w": 724,
+          "h": 216
+        },
+        {
+          "name": "send_button",
+          "x": 28,
+          "y": 3089,
+          "w": 724,
+          "h": 147
+        }
+      ]
+    },
+    {
+      "file": "mother-red-help.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "RED result lower part: Calling your ASHA didi, Call 108 button, skin-to-skin.",
+      "boxes": [
+        {
+          "name": "calling_asha",
+          "x": 36,
+          "y": 998,
+          "w": 708,
+          "h": 136
+        },
+        {
+          "name": "call_108_button",
+          "x": 36,
+          "y": 1159,
+          "w": 708,
+          "h": 160
+        },
+        {
+          "name": "skin_to_skin",
+          "x": 42,
+          "y": 1343,
+          "w": 695,
+          "h": 48
+        }
+      ]
+    },
+    {
+      "file": "mother-red-result.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "RED result: status, reasons, Hindi coaching with English gloss, Why-this-result bar with pills.",
+      "boxes": [
+        {
+          "name": "result_card",
+          "x": 0,
+          "y": 0,
+          "w": 780,
+          "h": 1688
+        },
+        {
+          "name": "status_title",
+          "x": 275,
+          "y": 300,
+          "w": 230,
+          "h": 77
+        },
+        {
+          "name": "reasons",
+          "x": 36,
+          "y": 556,
+          "w": 708,
+          "h": 237
+        },
+        {
+          "name": "coach",
+          "x": 36,
+          "y": 821,
+          "w": 708,
+          "h": 759
+        },
+        {
+          "name": "why_toggle",
+          "x": 36,
+          "y": 1600,
+          "w": 708,
+          "h": 173
+        }
+      ]
+    },
+    {
+      "file": "mother-red-why-1.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Why this result, part 1: pills and rules fired.",
+      "boxes": [
+        {
+          "name": "why_panel",
+          "x": 36,
+          "y": 16,
+          "w": 708,
+          "h": 2952
+        },
+        {
+          "name": "why_toggle",
+          "x": 36,
+          "y": 16,
+          "w": 708,
+          "h": 173
+        },
+        {
+          "name": "rules_fired",
+          "x": 64,
+          "y": 198,
+          "w": 652,
+          "h": 487
+        },
+        {
+          "name": "answers_used",
+          "x": 64,
+          "y": 713,
+          "w": 652,
+          "h": 1028
+        }
+      ]
+    },
+    {
+      "file": "mother-red-why-2.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Why this result, part 2: answers used, per-answer confidence.",
+      "boxes": [
+        {
+          "name": "why_panel",
+          "x": 36,
+          "y": -672,
+          "w": 708,
+          "h": 2952
+        },
+        {
+          "name": "answers_used",
+          "x": 64,
+          "y": 25,
+          "w": 652,
+          "h": 1028
+        },
+        {
+          "name": "decision_confidence",
+          "x": 64,
+          "y": 1080,
+          "w": 652,
+          "h": 239
+        },
+        {
+          "name": "coaching_safety_check",
+          "x": 64,
+          "y": 1347,
+          "w": 652,
+          "h": 905
+        }
+      ]
+    },
+    {
+      "file": "mother-red-why-3.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "Why this result, part 3: decision confidence and safety check.",
+      "boxes": [
+        {
+          "name": "why_panel",
+          "x": 36,
+          "y": -1728,
+          "w": 708,
+          "h": 2952
+        },
+        {
+          "name": "decision_confidence",
+          "x": 64,
+          "y": 24,
+          "w": 652,
+          "h": 239
+        },
+        {
+          "name": "coaching_safety_check",
+          "x": 64,
+          "y": 291,
+          "w": 652,
+          "h": 905
+        }
+      ]
+    },
+    {
+      "file": "mother-red-why-collapsed.png",
+      "size": {
+        "w": 780,
+        "h": 1688
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "RED result scrolled to the collapsed Why-this-result bar.",
+      "boxes": [
+        {
+          "name": "why_toggle",
+          "x": 36,
+          "y": 840,
+          "w": 708,
+          "h": 173
+        },
+        {
+          "name": "decision_confidence_pill",
+          "x": 64,
+          "y": 942,
+          "w": 259,
+          "h": 50
+        },
+        {
+          "name": "safety_pill",
+          "x": 335,
+          "y": 942,
+          "w": 193,
+          "h": 50
+        },
+        {
+          "name": "coach",
+          "x": 36,
+          "y": 61,
+          "w": 708,
+          "h": 759
+        }
+      ]
+    },
+    {
+      "file": "mother-red-why-tall.png",
+      "size": {
+        "w": 780,
+        "h": 5350
+      },
+      "route": "/mother/B01",
+      "source": "live site, RED check-in response and alert stubbed",
+      "lang": "en",
+      "shows": "RED result with Why-this-result expanded, whole content in one tall image for the pan.",
+      "boxes": [
+        {
+          "name": "why_panel",
+          "x": 36,
+          "y": 1600,
+          "w": 708,
+          "h": 2952
+        },
+        {
+          "name": "why_toggle",
+          "x": 36,
+          "y": 1600,
+          "w": 708,
+          "h": 173
+        },
+        {
+          "name": "rules_fired",
+          "x": 64,
+          "y": 1782,
+          "w": 652,
+          "h": 487
+        },
+        {
+          "name": "answers_used",
+          "x": 64,
+          "y": 2297,
+          "w": 652,
+          "h": 1028
+        },
+        {
+          "name": "decision_confidence",
+          "x": 64,
+          "y": 3352,
+          "w": 652,
+          "h": 239
+        },
+        {
+          "name": "coaching_safety_check",
+          "x": 64,
+          "y": 3619,
+          "w": 652,
+          "h": 905
+        },
+        {
+          "name": "status_title",
+          "x": 275,
+          "y": 300,
+          "w": 230,
+          "h": 77
+        },
+        {
+          "name": "call_108_button",
+          "x": 36,
+          "y": 4740,
+          "w": 708,
+          "h": 160
+        },
+        {
+          "name": "calling_asha",
+          "x": 36,
+          "y": 4580,
+          "w": 708,
+          "h": 136
+        },
+        {
+          "name": "coach",
+          "x": 36,
+          "y": 821,
+          "w": 708,
+          "h": 759
+        }
+      ]
+    },
+    {
+      "file": "replay-en-chart.png",
+      "size": {
+        "w": 2744,
+        "h": 783
+      },
+      "route": "/replay",
+      "source": "live",
+      "lang": "en",
+      "shows": "Close crop of the replay chart, peak night selected.",
+      "boxes": [
+        {
+          "name": "replay_chart",
+          "x": 30,
+          "y": 185,
+          "w": 2684,
+          "h": 520
+        },
+        {
+          "name": "night_detail",
+          "x": 338,
+          "y": 61,
+          "w": 819,
+          "h": 69
+        },
+        {
+          "name": "play_button",
+          "x": 30,
+          "y": 30,
+          "w": 280,
+          "h": 131
+        }
+      ]
+    },
+    {
+      "file": "replay-en-full.png",
+      "size": {
+        "w": 2880,
+        "h": 2938
+      },
+      "route": "/replay",
+      "source": "live",
+      "lang": "en",
+      "shows": "Replay, full length with map.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "date_range",
+          "x": 104,
+          "y": 494,
+          "w": 2672,
+          "h": 159
+        },
+        {
+          "name": "headline",
+          "x": 68,
+          "y": 713,
+          "w": 2744,
+          "h": 259
+        },
+        {
+          "name": "replay_chart",
+          "x": 98,
+          "y": 1185,
+          "w": 2684,
+          "h": 520
+        },
+        {
+          "name": "timeline",
+          "x": 68,
+          "y": 1000,
+          "w": 2744,
+          "h": 783
+        },
+        {
+          "name": "play_button",
+          "x": 98,
+          "y": 1030,
+          "w": 280,
+          "h": 131
+        },
+        {
+          "name": "map",
+          "x": 68,
+          "y": 1811,
+          "w": 2744,
+          "h": 840
+        },
+        {
+          "name": "night_detail",
+          "x": 406,
+          "y": 1061,
+          "w": 799,
+          "h": 69
+        }
+      ]
+    },
+    {
+      "file": "replay-en-map.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/replay",
+      "source": "live",
+      "lang": "en",
+      "shows": "Replay map for the peak night.",
+      "boxes": [
+        {
+          "name": "map",
+          "x": 68,
+          "y": 673,
+          "w": 2744,
+          "h": 840
+        }
+      ]
+    },
+    {
+      "file": "replay-en-peak-night.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/replay",
+      "source": "live",
+      "lang": "en",
+      "shows": "Replay with the peak night selected (66°11): detail and red markers.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "headline",
+          "x": 68,
+          "y": -87,
+          "w": 2744,
+          "h": 259
+        },
+        {
+          "name": "replay_chart",
+          "x": 98,
+          "y": 385,
+          "w": 2684,
+          "h": 520
+        },
+        {
+          "name": "timeline",
+          "x": 68,
+          "y": 200,
+          "w": 2744,
+          "h": 783
+        },
+        {
+          "name": "play_button",
+          "x": 98,
+          "y": 230,
+          "w": 280,
+          "h": 131
+        },
+        {
+          "name": "map",
+          "x": 68,
+          "y": 1011,
+          "w": 2744,
+          "h": 840
+        },
+        {
+          "name": "night_detail",
+          "x": 406,
+          "y": 261,
+          "w": 819,
+          "h": 69
+        }
+      ]
+    },
+    {
+      "file": "replay-en-top.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/replay",
+      "source": "live",
+      "lang": "en",
+      "shows": "Replay of January 2024 cold wave: headline, range, night-by-night bars.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "date_range",
+          "x": 104,
+          "y": 494,
+          "w": 2672,
+          "h": 159
+        },
+        {
+          "name": "headline",
+          "x": 68,
+          "y": 713,
+          "w": 2744,
+          "h": 259
+        },
+        {
+          "name": "replay_chart",
+          "x": 98,
+          "y": 1185,
+          "w": 2684,
+          "h": 520
+        },
+        {
+          "name": "timeline",
+          "x": 68,
+          "y": 1000,
+          "w": 2744,
+          "h": 783
+        },
+        {
+          "name": "play_button",
+          "x": 98,
+          "y": 1030,
+          "w": 280,
+          "h": 131
+        },
+        {
+          "name": "night_detail",
+          "x": 406,
+          "y": 1061,
+          "w": 799,
+          "h": 69
+        }
+      ]
+    },
+    {
+      "file": "toggle-en-on.png",
+      "size": {
+        "w": 265,
+        "h": 92
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "en",
+      "shows": "Language toggle close-up, English selected.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 0,
+          "y": 0,
+          "w": 265,
+          "h": 92
+        }
+      ]
+    },
+    {
+      "file": "toggle-hi-on.png",
+      "size": {
+        "w": 265,
+        "h": 92
+      },
+      "route": "/asha",
+      "source": "live",
+      "lang": "hi",
+      "shows": "Language toggle close-up, Hindi selected.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 0,
+          "y": 0,
+          "w": 265,
+          "h": 92
+        }
+      ]
+    },
+    {
+      "file": "trust-en-75-card.png",
+      "size": {
+        "w": 668,
+        "h": 569
+      },
+      "route": "/quality",
+      "source": "live",
+      "lang": "en",
+      "shows": "Close crop of the eval card that reads 75%.",
+      "boxes": []
+    },
+    {
+      "file": "trust-en-badge.png",
+      "size": {
+        "w": 2744,
+        "h": 409
+      },
+      "route": "/quality",
+      "source": "live",
+      "lang": "en",
+      "shows": "Close crop of the Trust banner with the 8/8 badge.",
+      "boxes": [
+        {
+          "name": "badge_8_of_8",
+          "x": 2193,
+          "y": 62,
+          "w": 515,
+          "h": 103
+        }
+      ]
+    },
+    {
+      "file": "trust-en-calibration.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/quality",
+      "source": "live",
+      "lang": "en",
+      "shows": "Voice confidence calibration chart opened.",
+      "boxes": [
+        {
+          "name": "calibration_panel",
+          "x": 68,
+          "y": 375,
+          "w": 2744,
+          "h": 744
+        }
+      ]
+    },
+    {
+      "file": "trust-en-evals-more.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/quality",
+      "source": "live",
+      "lang": "en",
+      "shows": "Trust page with 'Show more checks' opened: the remaining four eval cards including the 75% card.",
+      "boxes": [
+        {
+          "name": "more_eval_grid",
+          "x": 68,
+          "y": 345,
+          "w": 2744,
+          "h": 569
+        },
+        {
+          "name": "card_75pct",
+          "x": 1452,
+          "y": 345,
+          "w": 668,
+          "h": 569
+        }
+      ]
+    },
+    {
+      "file": "trust-en-evals.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/quality",
+      "source": "live",
+      "lang": "en",
+      "shows": "Trust page scrolled to the eval cards.",
+      "boxes": [
+        {
+          "name": "eval_grid",
+          "x": 68,
+          "y": 257,
+          "w": 2744,
+          "h": 534
+        },
+        {
+          "name": "first_eval_card",
+          "x": 68,
+          "y": 257,
+          "w": 668,
+          "h": 534
+        }
+      ]
+    },
+    {
+      "file": "trust-en-full-open.png",
+      "size": {
+        "w": 2880,
+        "h": 3350
+      },
+      "route": "/quality",
+      "source": "live",
+      "lang": "en",
+      "shows": "Trust page, full length with both folds opened.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "badge_8_of_8",
+          "x": 2261,
+          "y": 222,
+          "w": 515,
+          "h": 103
+        },
+        {
+          "name": "trust_banner",
+          "x": 68,
+          "y": 160,
+          "w": 2744,
+          "h": 409
+        },
+        {
+          "name": "eval_grid",
+          "x": 68,
+          "y": 625,
+          "w": 2744,
+          "h": 534
+        },
+        {
+          "name": "first_eval_card",
+          "x": 68,
+          "y": 625,
+          "w": 668,
+          "h": 534
+        },
+        {
+          "name": "card_75pct",
+          "x": 1452,
+          "y": 1299,
+          "w": 668,
+          "h": 569
+        },
+        {
+          "name": "calibration_panel",
+          "x": 68,
+          "y": 1925,
+          "w": 2744,
+          "h": 744
+        },
+        {
+          "name": "build_panel",
+          "x": 68,
+          "y": 2724,
+          "w": 2744,
+          "h": 438
+        }
+      ]
+    },
+    {
+      "file": "trust-en-full.png",
+      "size": {
+        "w": 2880,
+        "h": 2168
+      },
+      "route": "/quality",
+      "source": "live",
+      "lang": "en",
+      "shows": "Trust page, full length: badge, eval cards, calibration, build and live counts.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "badge_8_of_8",
+          "x": 2261,
+          "y": 222,
+          "w": 515,
+          "h": 103
+        },
+        {
+          "name": "trust_banner",
+          "x": 68,
+          "y": 160,
+          "w": 2744,
+          "h": 409
+        },
+        {
+          "name": "eval_grid",
+          "x": 68,
+          "y": 625,
+          "w": 2744,
+          "h": 534
+        },
+        {
+          "name": "first_eval_card",
+          "x": 68,
+          "y": 625,
+          "w": 668,
+          "h": 534
+        },
+        {
+          "name": "calibration_panel",
+          "x": 68,
+          "y": 1339,
+          "w": 2744,
+          "h": 148
+        },
+        {
+          "name": "build_panel",
+          "x": 68,
+          "y": 1543,
+          "w": 2744,
+          "h": 438
+        }
+      ]
+    },
+    {
+      "file": "trust-en-top.png",
+      "size": {
+        "w": 2880,
+        "h": 1800
+      },
+      "route": "/quality",
+      "source": "live",
+      "lang": "en",
+      "shows": "Trust page top: 8/8 badge and eval cards.",
+      "boxes": [
+        {
+          "name": "lang_toggle_pill",
+          "x": 2280,
+          "y": 18,
+          "w": 265,
+          "h": 92
+        },
+        {
+          "name": "topbar_tabs",
+          "x": 290,
+          "y": 16,
+          "w": 1432,
+          "h": 96
+        },
+        {
+          "name": "demo_badge",
+          "x": 2556,
+          "y": 30,
+          "w": 296,
+          "h": 69
+        },
+        {
+          "name": "badge_8_of_8",
+          "x": 2261,
+          "y": 222,
+          "w": 515,
+          "h": 103
+        },
+        {
+          "name": "trust_banner",
+          "x": 68,
+          "y": 160,
+          "w": 2744,
+          "h": 409
+        },
+        {
+          "name": "eval_grid",
+          "x": 68,
+          "y": 625,
+          "w": 2744,
+          "h": 534
+        },
+        {
+          "name": "first_eval_card",
+          "x": 68,
+          "y": 625,
+          "w": 668,
+          "h": 534
+        },
+        {
+          "name": "calibration_panel",
+          "x": 68,
+          "y": 1339,
+          "w": 2744,
+          "h": 148
+        },
+        {
+          "name": "build_panel",
+          "x": 68,
+          "y": 1543,
+          "w": 2744,
+          "h": 438
+        }
+      ]
+    }
+  ]
+}

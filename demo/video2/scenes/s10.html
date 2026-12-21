@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Godi shot 10: cost, replay, English or Hindi</title>
+<style>html,body{margin:0;background:#000;height:100%} body{display:flex;align-items:center;justify-content:center} canvas{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="common_b.js"></script>
+<script>
+// Shot 10: estimated cost per mother (clean crop, no Bedrock line), the replay of a past cold wave, and the English/Hindi toggle. One forward stack.
+// Starts on Cream (shot 9's 75% card grew into it). Ends: the saffron "Hindi" toggle segment grows to fill the frame in Night (shot 11 is the Blender close on dark).
+const { COL, V0, lerp, prog, outCubic, inOutCubic, sine, rr, text, words, hbox, pushXf, panel, crop, setShadow, noShadow } = CB;
+
+// ================= BEATS (absolute seconds on this page; V0 = voice starts) =================
+const B = {
+  X: [V0 + 4.4, V0 + 7.9],                  // push cost -> replay (before 'Replay the January...'), replay -> toggle (before 'English or Hindi')
+  in0: [0.3, 1.0],                          // first stage arrives from depth
+  head0: V0 + 0.2,                          // "Per mother, per winter: an estimate."
+  hlHead: V0 + 1.1,                         // box on the Rs 22 headline
+  bars: [V0 + 2.0, V0 + 3.5],               // bars grow (wipe, left to right)
+  hlBar: V0 + 3.7,                          // box on the Godi bar
+  head1: V0 + 4.7,                          // "Replay a past cold wave."
+  hlDetail: V0 + 5.3, hlBar11: V0 + 6.1,    // 11 Jan strip, then its bar
+  pops: V0 + 6.6,                           // red markers pop on the map (staggered)
+  flip: V0 + 9.3,                           // toggle English -> Hindi
+  hlPill: V0 + 8.7,                         // box on the app's own toggle
+};
+// ============================================================================================
+
+const HC = [V0 + 2.4, V0 + 6.2, V0 + 9.5], OPT = { cx: 960, cy: 560 };
+const xf = (lt, i) => { const f = pushXf(lt, B.X, i, HC[i], OPT); if (i === 0) { const q = prog(lt, B.in0[0], B.in0[1]); return { s: f.s * lerp(0.85, 1, outCubic(q)), a: f.a * outCubic(prog(q, 0, 0.7)) }; } return f; };
+const wrap = (c, lt, i, fn) => { const { s, a } = xf(lt, i); if (a <= 0.003) return; c.save(); c.translate(960, 560); c.scale(s, s); c.translate(-960, -560); c.globalAlpha *= a; fn(); c.restore(); };
+
+// ---- stage 0: cost ----
+const CP = { w: 1640, h: 1640 * 630 / 2000, x: 140, y: 410 }, ck = CP.w / 2000;
+function stage0(c, lt, A) {
+  words(c, 'Per mother, per winter: an estimate.', lt, B.head0, { size: 66, y: 300, col: COL.ink });
+  panel(c, A.cost, 0, 0, 2000, 630, CP.x, CP.y, CP.w, CP.h, 24);
+  const P = (x, y) => [CP.x + x * ck, CP.y + y * ck], wp = outCubic(CB.prog(lt, B.bars[0], B.bars[1]));
+  if (wp < 1) { const [x, y] = P(520, 250), wFull = 1300; c.save(); rr(c, CP.x, CP.y, CP.w, CP.h, 24); c.clip(); c.fillStyle = '#fff'; c.fillRect(x + wFull * ck * wp, y, (wFull * (1 - wp) + 10) * ck, 205 * ck); c.fillRect(...P(1818, 250), 175 * ck, 205 * ck); c.restore(); }
+  { const p = prog(lt, B.hlHead, B.hlHead + 0.7); if (p > 0) { const [x, y] = P(34, 104); hbox(c, x, y, 1932 * ck, 129 * ck, p, { pad: 6, r: 10, width: 5 }); } }
+  { const p = prog(lt, B.hlBar, B.hlBar + 0.7); if (p > 0) { const [x, y] = P(34, 253); hbox(c, x, y, 1932 * ck, 51 * ck, p, { pad: 6, r: 10, width: 5 }); } }
+}
+// ---- stage 1: replay ----
+const RH = 1510, RP = { w: 1540, h: 1540 * RH / 2880, x: 190, y: 250 }, rk = RP.w / 2880, RY0 = 190;
+const RPt = (x, y) => [RP.x + x * rk, RP.y + (y - RY0) * rk];
+const MARK = [[1367, 1327], [1602, 1194], [1673, 1168], [1555, 1587], [1346, 1642], [1741, 1615]];
+function stage1(c, lt, A) {
+  words(c, 'Replay a past cold wave.', lt, B.head1, { size: 56, y: 165, col: COL.ink });
+  panel(c, A.replay, 0, RY0, 2880, RH, RP.x, RP.y, RP.w, RP.h, 22);
+  { const p = prog(lt, B.hlDetail, B.hlDetail + 0.7); if (p > 0) { const [x, y] = RPt(406, 261); hbox(c, x, y, 819 * rk, 69 * rk, p, { pad: 6, r: 10, width: 5 }); } }
+  { const p = prog(lt, B.hlBar11, B.hlBar11 + 0.7); if (p > 0) { const [x, y] = RPt(1445, 393); hbox(c, x, y, 123 * rk, 505 * rk, p, { pad: 6, r: 10, width: 5 }); } }
+  MARK.forEach(([mx, my], i) => { const t0 = B.pops + i * 0.16; for (let r = 0; r < 2; r++) { const p = prog(lt, t0 + r * 0.7, t0 + r * 0.7 + 0.9); if (p > 0 && p < 1) { const [x, y] = RPt(mx, my); c.save(); c.globalAlpha *= (1 - p) * 0.9; c.beginPath(); c.arc(x, y, (10 + 38 * outCubic(p)) * rk * 2, 0, 6.2832); c.lineWidth = 5; c.strokeStyle = COL.red; c.stroke(); c.restore(); } } });
+}
+// ---- stage 2: English / Hindi toggle ----
+const TG = { x: 650, y: 90, w: 620, h: 200, inset: 14, hiW: 236 };
+const flipOf = lt => inOutCubic(prog(lt, B.flip, B.flip + 0.55));
+function segRect(f) { const x0 = TG.x + TG.inset, wAll = TG.w - 2 * TG.inset, enW = wAll - TG.hiW; return { x: lerp(x0 + TG.hiW, x0, f), y: TG.y + TG.inset, w: lerp(enW, TG.hiW, f), h: TG.h - 2 * TG.inset }; }
+function toggle(c, lt, skipSeg) {
+  const f = flipOf(lt); c.save(); setShadow(c, 40, 16, 'rgba(27,31,75,0.30)'); rr(c, TG.x, TG.y, TG.w, TG.h, TG.h / 2); c.fillStyle = '#353C85'; c.fill(); noShadow(c);
+  c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.35)'; c.stroke(); c.restore();
+  const s = segRect(f); if (!skipSeg) { rr(c, s.x, s.y, s.w, s.h, s.h / 2); c.fillStyle = COL.saffron; c.fill(); }
+  const x0 = TG.x + TG.inset;
+  text(c, '\u0939\u093F\u0902\u0926\u0940', x0 + TG.hiW / 2, TG.y + TG.h / 2 + 26, { size: 76, weight: 700, align: 'center', font: '"Nirmala UI","Noto Sans Devanagari",sans-serif', col: CB.mix('#E6E9FF', COL.ink, f), track: 0 });
+  text(c, 'English', x0 + TG.hiW + (TG.w - 2 * TG.inset - TG.hiW) / 2, TG.y + TG.h / 2 + 24, { size: 72, weight: 700, align: 'center', col: CB.mix(COL.ink, '#E6E9FF', f), track: -0.01 });
+}
+const AP = { w: 1540, h: 1540 * 1010 / 2880, x: 190, y: 430 }, ak = AP.w / 2880;
+function stage2(c, lt, A) {
+  const f = flipOf(lt), showSeg = !(lt > window.TR0 - 0.1);
+  toggle(c, lt, !showSeg);
+  panel(c, A.en, 0, 0, 2880, 1010, AP.x, AP.y, AP.w, AP.h, 22);
+  if (f > 0) { c.save(); c.globalAlpha *= f; CB.crop(c, A.hi, 0, 0, 2880, 1010, AP.x, AP.y, AP.w, AP.h, 22); c.restore(); }
+  const p = prog(lt, B.hlPill, B.hlPill + 0.7); if (p > 0) { const px = lerp(2280, 2340, f); hbox(c, AP.x + px * ak, AP.y + 18 * ak, 265 * ak, 92 * ak, p, { pad: 6, r: 14, width: 5 }); }
+}
+function draw(c, lt, A) {
+  wrap(c, lt, 2, () => stage2(c, lt, A)); wrap(c, lt, 1, () => stage1(c, lt, A)); wrap(c, lt, 0, () => stage0(c, lt, A));
+}
+function out(lt) {
+  if (lt < window.TR0 - 0.1) return null; const { s } = xf(lt, 2), g = segRect(1), x = 960 + (g.x - 960) * s, y = 560 + (g.y - 560) * s;
+  return { x, y, w: g.w * s, h: g.h * s, rad: g.h * s / 2, fill: COL.saffron, mixR: [0.6, 0.9], content(c, r) { text(c, '\u0939\u093F\u0902\u0926\u0940', r.x + r.w / 2, r.y + r.h / 2 + 26 * s, { size: 76 * s, weight: 700, align: 'center', font: '"Nirmala UI","Noto Sans Devanagari",sans-serif', col: COL.ink, track: 0 }); } };
+}
+
+const EV = [{ name: 'head0', t: B.head0 }, { name: 'bars', t: B.bars[0] }, { name: 'replay', t: B.head1 }, { name: 'pops', t: B.pops }, { name: 'flip', t: B.flip }];
+CB.boot({ id: 's10', D: 12, voSecs: 10.198, bg: COL.cream, next: COL.night, assets: { cost: ['district-en-cost-crop.png'], replay: ['replay-en-peak-night.png'], en: ['asha-en-top.png'], hi: ['asha-hi-top.png'] }, draw, out, events: EV });
+</script></body></html>

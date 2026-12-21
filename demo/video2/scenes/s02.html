@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Godi v2 - shot 2: the problem</title></head><body><canvas id="c"></canvas>
+<script src="common.js"></script>
+<script>
+// Shot 2 (storyboard 0:09-0:25, 16 s): 19% vs 3%, then +80%. Cream. Starts on Cream (shot 1 ends growing into Cream),
+// ends with the "0" of "+80%" becoming a disc that floods Night (shot 3).
+const { run, W, H, C, lerp, prog, outCubic, outExpo, inOutCubic, sine, FONT, words, textW, fade, tag, rr } = GodiPage;
+const BASE = 16, VO0 = 0.6;
+function BEATS(VS) {   // ALL beat times (seconds), relative to the VO line start where it matters
+  const v = VS.s02.start;
+  return { head: 0.6, t19: v + 1.2, t3: v + 4.2, aOut: v + 5.7, bIn: v + 6.0, track: v + 6.6, t80: v + 7.4, src: v + 7.6, zero: 0 };
+}
+const ST = { bars: [700, 1220], base: 820, pxPerPct: 20, bw: 300 };
+function metrics(c, size) {   // layout of "+80%" centred at x=W/2, baseline 560
+  c.save(); c.font = FONT(800, size); c.letterSpacing = (-0.03 * size) + 'px'; const wp = c.measureText('+').width, w8 = c.measureText('8').width, w0 = c.measureText('0').width, wc = c.measureText('%').width, tot = wp + w8 + w0 + wc;
+  const x0 = W / 2 - tot / 2, mz = c.measureText('0'); const r = { x0, wp, w8, w0, wc, xp: x0, x8: x0 + wp, x0z: x0 + wp + w8, xc: x0 + wp + w8 + w0, abl: mz.actualBoundingBoxLeft, abr: mz.actualBoundingBoxRight, asc: mz.actualBoundingBoxAscent, desc: mz.actualBoundingBoxDescent }; c.restore(); return r;
+}
+const zoomOf = u => 1 + 0.05 * prog(u, 0, 16);
+const toScr = (u, x, y) => { const z = zoomOf(u); return [W / 2 + (x - W / 2) * z, H / 2 + (y - H / 2) * z, z]; };
+const BASE_Y = 560, NUM = 420;
+function zeroShape(m) { const pad = 6; return { x: m.x0z - m.abl - pad, y: BASE_Y - m.asc - pad, w: m.abl + m.abr + pad * 2, h: m.asc + m.desc + pad * 2 }; }   // ink box of the final 0 (becomes the disc)
+run({
+  base: BASE, tr: 1.0, bg: C.cream, nextBg: C.night, assets: [],
+  vo: { ids: ['s02'], t0: VO0, gap: 0.4, fallback: { s02: 9.96 } },
+  beats: BEATS,
+  events: B => [{ name: 'sfx.count', t: B.t19 }, { name: 'sfx.count', t: B.t3 }, { name: 'sfx.count', t: B.t80 }],
+  draw(c, u, B, VS, TOTAL, inTr) {
+    const z = zoomOf(u); c.save(); c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-W / 2, -H / 2);
+    // ---- scene A: two bars ----
+    const aA = 1 - sine(prog(u, B.aOut, B.aOut + 0.6)), rise = -50 * sine(prog(u, B.aOut, B.aOut + 0.7));
+    if (aA > 0.003) { c.save(); c.globalAlpha = aA; c.translate(0, rise);
+      words(c, 'Newborns found cold at home', u, B.head, { y: 200, size: 66, col: C.ink, out: B.aOut, outDur: 0.5 });
+      c.fillStyle = C.line; c.fillRect(W / 2 - 560 * outCubic(prog(u, 0.9, 1.9)), ST.base, 1120 * outCubic(prog(u, 0.9, 1.9)), 4);
+      [[0, B.t19, 19, C.red, 'In winter'], [1, B.t3, 3, C.night, 'In summer']].forEach(([i, t0, val, col, lab]) => {
+        const e = outExpo(prog(u, t0, t0 + 1.7)), h = val * ST.pxPerPct * e, x = ST.bars[i] - ST.bw / 2, top = ST.base - h;
+        if (h > 1) { c.save(); c.beginPath(); c.rect(x - 4, ST.base - h - 4, ST.bw + 8, h + 4); c.clip(); rr(c, x, top, ST.bw, h + 40, 22); c.fillStyle = col; c.fill(); c.restore(); }
+        const n = Math.round(val * e); c.save(); c.globalAlpha *= outCubic(prog(u, t0 - 0.1, t0 + 0.3)); c.font = FONT(800, 190); c.letterSpacing = '-6px'; c.textAlign = 'center'; c.fillStyle = col; c.fillText(n + '%', ST.bars[i], top - 34); c.restore();
+        words(c, lab, u, t0 + 0.2, { x: ST.bars[i], y: ST.base + 70, size: 46, weight: 600, col: C.ink, out: B.aOut, outDur: 0.4 });
+      });
+      words(c, 'Lunze et al., 2013 review, Haryana', u, B.t19 + 0.8, { y: 975, size: 26, weight: 400, col: C.muted, out: B.aOut, outDur: 0.4 });
+      c.restore(); }
+    // ---- scene B: +80% ----
+    const m = metrics(c, NUM), ones = prog(u, B.t80, B.t80 + 2.2), val = Math.round(80 * outExpo(ones)), inB = outCubic(prog(u, B.bIn, B.bIn + 0.6)), numA = outCubic(prog(u, B.t80 - 0.6, B.t80));
+    const zStart = TOTAL - 1.0 - 0.45;   // the 0 turns into a solid stadium just before the morph
+    const zeroSolid = prog(u, zStart, zStart + 0.4);
+    if (inB > 0.003) {
+      c.save(); c.globalAlpha = inB * numA; c.font = FONT(800, NUM); c.letterSpacing = (-0.03 * NUM) + 'px'; c.fillStyle = C.red; c.textBaseline = 'alphabetic';
+      c.save(); c.globalAlpha *= outCubic(prog(u, B.bIn + 0.1, B.bIn + 0.6)); c.fillText('+', m.xp, BASE_Y); c.restore();
+      const s = String(val), ons = s.length === 2 ? s[1] : s[0], tens = s.length === 2 ? s[0] : '';
+      c.save(); c.textAlign = 'left';
+      if (tens) c.fillText(tens, m.x8, BASE_Y);
+      if (!(inTr || zeroSolid > 0.999)) { c.save(); c.globalAlpha *= 1 - zeroSolid; c.fillText(ons, m.x0z, BASE_Y); c.restore(); }
+      c.restore();
+      c.save(); c.globalAlpha *= outCubic(prog(u, B.bIn + 0.2, B.bIn + 0.7)); c.fillText('%', m.xc, BASE_Y); c.restore();
+      c.restore();
+      // zero becomes a solid stadium (the shape that floods Night)
+      if (zeroSolid > 0 && !inTr) { const sh = zeroShape(m); c.save(); c.globalAlpha = zeroSolid; c.beginPath(); c.ellipse(sh.x + sh.w / 2, sh.y + sh.h / 2, sh.w / 2, sh.h / 2, 0, 0, Math.PI * 2); c.fillStyle = GodiPage.mixc(C.red, C.night, zeroSolid); c.fill(); c.restore(); }
+      words(c, 'higher mortality for each', u, B.bIn + 0.5, { y: 690, size: 54, weight: 600, col: C.ink });
+      words(c, '1 \u00B0C of body heat lost.', u, B.bIn + 0.9, { y: 765, size: 54, weight: 600, col: C.ink });
+      // temperature track: a dot slides from 37 to 36 degrees (one direction, fast then slow)
+      const tk = outCubic(prog(u, B.track, B.track + 0.8)); if (tk > 0.003) { c.save(); c.globalAlpha = tk * inB; const x0 = 700, x1 = 1220, y = 868; c.fillStyle = C.line; rr(c, x0, y - 4, x1 - x0, 8, 4); c.fill();
+        const d = outExpo(prog(u, B.track + 0.3, B.track + 8)); const dx = lerp(x0, x1, d); c.fillStyle = C.red; rr(c, x0, y - 4, dx - x0, 8, 4); c.fill(); c.beginPath(); c.arc(dx, y, 17, 0, Math.PI * 2); c.fillStyle = C.red; c.fill(); c.lineWidth = 5; c.strokeStyle = C.cream; c.stroke();
+        c.font = FONT(600, 30); c.letterSpacing = '0px'; c.fillStyle = C.muted; c.textAlign = 'right'; c.fillText('37 \u00B0C', x0 - 26, y + 11); c.textAlign = 'left'; c.fillText('36 \u00B0C', x1 + 26, y + 11); c.restore(); }
+      words(c, 'Nepal cohort, in Lunze et al., 2013', u, B.src, { y: 975, size: 26, weight: 400, col: C.muted });
+    }
+    c.restore();
+  },
+  out(u, B, VS, TOTAL) { const c = document.createElement('canvas').getContext('2d'), m = metrics(c, NUM), sh = zeroShape(m), [x, y, z] = toScr(u, sh.x, sh.y); return { kind: 'circle', cx: x + sh.w * z / 2, cy: y + sh.h * z / 2, r: sh.w * z / 2, sy: sh.h / sh.w, col: C.night }; },
+});
+</script></body></html>

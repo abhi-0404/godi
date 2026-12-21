@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Godi v2 - shot 4: Sunita answers in Hindi</title></head><body><canvas id="c"></canvas>
+<script src="gl3d.js"></script>
+<script src="common.js"></script>
+<script>
+// Shot 4 (storyboard 0:36-0:54, 18 s, longer if the voice runs long): the real mother screens in a vector phone drifting toward camera (3D panels).
+// Starts on Cream (shot 3 floods Cream). Ends: the "Send check-in" button grows and floods RED (shot 5).
+const G = GodiPage, { run, W, H, C, lerp, prog, outCubic, outExpo, inOutCubic, sine, FONT, words, fade, tag, rr, panel, panelPoint, render3D, phoneBody, cursor, ripple, ASSET, HL, SCALE } = G;
+const SW = 390, SH = 844;
+const TAPS = [   // each tap: screenshot it happens on, the box in that screenshot, the answer card it adds
+  { img: 'mother-02-q1', box: 'option_cold', lab: 'Feet', val: 'Cold', col: C.blue },
+  { img: 'mother-04-q2', box: 'option_poor', lab: 'Feeding', val: 'Poor', col: C.red },
+  { img: 'mother-06-q3', box: 'option_yes', lab: 'Sleepiness', val: 'Very sleepy', col: C.red },
+  { img: 'mother-08-ready-to-send', box: 'send_button', lab: null, val: null, col: C.saffron }];
+function BEATS(VS) {   // ALL beat times (seconds). Everything hangs off the voice lines, so a longer voice just shifts the beats.
+  const a = VS.s04a, b = VS.s04b, c = VS.s04c, d = VS.s04d, B = {};
+  B.tap = [a.end - 0.55, c.start + 2.0, d.start + 2.55, d.end - 0.3];
+  B.sw = [B.tap[0] + 0.12, b.start + 0.3, B.tap[1] + 0.12, c.end + 0.1, B.tap[2] + 0.12, B.tap[2] + 0.75];   // screen changes: 02->03, 03->04, 04->05, 05->06, 06->07, 07->08
+  B.capA = a.start + 0.25; B.capAout = a.end + 0.1; B.capC = c.start + 0.25; B.capCout = c.end + 0.1;
+  B.b1 = b.start + 0.1; B.b2 = b.start + 1.9; B.bout = b.end + 0.2;
+  B.d = [d.start, d.start + 1.05, d.start + 2.1]; B.dout = d.end - 0.1;
+  B.voice = a.start; B.cardsTitle = B.tap[0]; B.ctl = {};
+  return B;
+}
+const SEQ_IMG = ['mother-02-q1', 'mother-03-q1-cold', 'mother-04-q2', 'mother-05-q2-poor', 'mother-06-q3', 'mother-07-q3-yes', 'mother-08-ready-to-send'];
+function screenAt(u, B) {   // which screenshot(s) show, with the cross-fade
+  let i = 0; for (let k = 0; k < B.sw.length; k++) if (u >= B.sw[k]) i = k + 1;
+  const prev = i > 0 ? i - 1 : null, k = i > 0 ? prog(u, B.sw[i - 1], B.sw[i - 1] + 0.32) : 1; return { cur: SEQ_IMG[i], prev: prev !== null && k < 1 ? SEQ_IMG[prev] : null, k: sine(k) };
+}
+const center = (img, box) => { const r = HL(img, box); return [r[0] + r[2] / 2, r[1] + r[3] / 2, r]; };
+function cursorAt(u, B) {   // one smooth path: tap to tap, easing out of each move, a small arc
+  let px = 330, py = 790, t0 = B.tap[0] - 2.0, res = null;
+  for (let i = 0; i < TAPS.length; i++) { const [tx, ty] = center(TAPS[i].img, TAPS[i].box), t1 = B.tap[i] - 0.06, s0 = i === 0 ? t0 : B.tap[i - 1] + 0.45;
+    if (u < t1 + 0.0001 || i === TAPS.length - 1) { const k = outCubic(prog(u, s0, t1)); res = { x: lerp(px, tx, k) + Math.sin(Math.PI * k) * 26, y: lerp(py, ty, k) - Math.sin(Math.PI * k) * 18, i }; break; }
+    px = tx; py = ty; }
+  const lastEnd = B.tap[TAPS.length - 1];
+  return { ...res, a: outCubic(prog(u, t0 - 0.2, t0 + 0.4)), press: TAPS.reduce((m, _, i) => Math.max(m, 1 - prog(Math.abs(u - B.tap[i] - 0.04), 0, 0.14)), 0) };
+}
+let S3, P = {}, camLast = null;
+function cam(u, TOTAL) {   // one continuous camera: drifts toward the phone, the turn settles frontal, never reverses
+  const D = lerp(2250, 1690, outCubic(prog(u, 0, TOTAL - 0.8))), th = -0.24 * (1 - sine(prog(u, 0, 9.5))), ey = 120 * (1 - sine(prog(u, 0, 9.5)));
+  return { eye: [D * Math.sin(th), ey, D * Math.cos(th)], target: [0, 0, 0], fov: 34, focus: D, aperture: 0.0 };
+}
+function barsCard(c, u, B, VS) {   // right column: who is speaking, with live bars
+  const a = VS.s04a, cc = VS.s04c, sp = (u >= a.start && u <= a.end) ? 'a' : (u >= cc.start && u <= cc.end) ? 'c' : null, win = l => outCubic(prog(u, l.start - 0.1, l.start + 0.4)) * (1 - sine(prog(u, l.end, l.end + 0.4))), inA = Math.max(win(a), win(cc));
+  fade(c, inA, () => { const x = 1250, y = 175, w = 560, h = 104; c.save(); c.shadowColor = 'rgba(27,31,75,0.14)'; c.shadowBlur = 30; c.shadowOffsetY = 10; rr(c, x, y, w, h, 28); c.fillStyle = '#fff'; c.fill(); c.restore(); rr(c, x, y, w, h, 28); c.lineWidth = 2; c.strokeStyle = C.line; c.stroke();
+    const on = sp ? 1 : 0.0; for (let i = 0; i < 9; i++) { const ph = u * 9 + i * 0.9, hgt = 10 + (sp ? 40 * (0.5 + 0.5 * Math.sin(ph) * Math.sin(ph * 0.37 + i)) : 5 + 3 * Math.sin(u * 2 + i)); rr(c, x + 38 + i * 15, y + h / 2 - hgt / 2, 8, hgt, 4); c.fillStyle = sp ? C.saffron : C.line; c.fill(); }
+    words(c, (sp || (u > (a.end + cc.start) / 2 ? 'c' : 'a')) === 'c' ? 'Sunita answers' : 'Godi asks', sp ? u : 99, 0, { x: x + 200, y: y + 46, size: 36, weight: 700, col: C.ink, align: 'left', stagger: 0, dur: 0.01 });
+    c.font = FONT(400, 26); c.letterSpacing = '0px'; c.fillStyle = C.muted; c.textAlign = 'left'; c.fillText('in Hindi, by voice', x + 200, y + 82); });
+}
+function answerCards(c, u, B) {
+  const t = outCubic(prog(u, B.cardsTitle, B.cardsTitle + 0.5)); if (t > 0.003) words(c, 'What Sunita told Godi', u, B.cardsTitle, { x: 1250, y: 395, size: 30, weight: 600, col: C.muted, align: 'left', stagger: 0.05 });
+  TAPS.slice(0, 3).forEach((tp, i) => { const p = outCubic(prog(u, B.tap[i] + 0.3, B.tap[i] + 0.9)); if (p < 0.003) return; const x = 1250, y = 430 + i * 128, w = 560, h = 108, dy = (1 - p) * 40;
+    c.save(); c.globalAlpha *= p; c.filter = p < 0.98 ? `blur(${((1 - p) * 8 * SCALE).toFixed(1)}px)` : 'none'; c.translate(0, dy); c.shadowColor = 'rgba(27,31,75,0.12)'; c.shadowBlur = 24; c.shadowOffsetY = 8; rr(c, x, y, w, h, 24); c.fillStyle = '#fff'; c.fill(); c.shadowColor = 'transparent'; rr(c, x, y, w, h, 24); c.lineWidth = 2; c.strokeStyle = C.line; c.stroke();
+    c.beginPath(); c.arc(x + 54, y + h / 2, 22, 0, Math.PI * 2); c.fillStyle = tp.col; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 5; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x + 44, y + h / 2); c.lineTo(x + 51, y + h / 2 + 8); c.lineTo(x + 65, y + h / 2 - 8); c.stroke();
+    c.textAlign = 'left'; c.font = FONT(400, 26); c.letterSpacing = '0px'; c.fillStyle = C.muted; c.fillText(tp.lab, x + 100, y + 44); c.font = FONT(700, 42); c.letterSpacing = '-0.8px'; c.fillStyle = C.ink; c.fillText(tp.val, x + 100, y + 88); c.restore(); });
+}
+function leftText(c, u, B, VS) {
+  const X = 110, a = VS.s04a;
+  // line a (Hindi, then English subtitle)
+  words(c, '\u092C\u091A\u094D\u091A\u0947 \u0915\u0947 \u092A\u0948\u0930 \u091B\u0942\u0915\u0930 \u0926\u0947\u0916\u093F\u090F\u0964', u, B.capA, { x: X, y: 440, size: 50, weight: 700, col: C.ink, align: 'left', out: B.capAout, stagger: 0.1 });
+  words(c, '\u0917\u0930\u094D\u092E \u0939\u0948\u0902, \u092F\u093E \u0920\u0902\u0921\u0947?', u, B.capA + 0.5, { x: X, y: 510, size: 50, weight: 700, col: C.ink, align: 'left', out: B.capAout, stagger: 0.1 });
+  words(c, 'Touch the baby\u2019s feet.', u, B.capA + 1.0, { x: X, y: 595, size: 34, weight: 400, col: C.muted, align: 'left', out: B.capAout });
+  words(c, 'Warm, or cold?', u, B.capA + 1.5, { x: X, y: 642, size: 34, weight: 400, col: C.muted, align: 'left', out: B.capAout });
+  // line b (narrator): keywords
+  words(c, 'Three questions,', u, B.b1, { x: X, y: 470, size: 78, weight: 800, col: C.ink, align: 'left', out: B.bout });
+  words(c, 'by tap or voice.', u, B.b1 + 0.45, { x: X, y: 560, size: 78, weight: 800, col: C.ink, align: 'left', out: B.bout });
+  words(c, 'Sunita answers.', u, B.b2, { x: X, y: 665, size: 52, weight: 700, col: C.saffron === C.saffron ? '#B85D06' : C.ink, align: 'left', out: B.bout });
+  // line c (Hindi answer)
+  words(c, '\u092A\u0948\u0930 \u0920\u0902\u0921\u0947 \u0939\u0948\u0902, \u0914\u0930 \u092C\u091A\u094D\u091A\u0940', u, B.capC, { x: X, y: 440, size: 50, weight: 700, col: C.ink, align: 'left', out: B.capCout, stagger: 0.1 });
+  words(c, '\u0926\u0942\u0927 \u0920\u0940\u0915 \u0938\u0947 \u0928\u0939\u0940\u0902 \u092A\u0940 \u0930\u0939\u0940\u0964', u, B.capC + 0.5, { x: X, y: 510, size: 50, weight: 700, col: C.ink, align: 'left', out: B.capCout, stagger: 0.1 });
+  words(c, 'The feet are cold, and the baby', u, B.capC + 1.0, { x: X, y: 595, size: 34, weight: 400, col: C.muted, align: 'left', out: B.capCout });
+  words(c, 'is not feeding well.', u, B.capC + 1.5, { x: X, y: 642, size: 34, weight: 400, col: C.muted, align: 'left', out: B.capCout });
+  // line d (narrator)
+  ['Cold feet.', 'Poor feeding.', 'Very sleepy.'].forEach((t, i) => words(c, t, u, B.d[i], { x: X, y: 440 + i * 100, size: 74, weight: 800, col: i === 0 ? C.blue : C.red, align: 'left', out: B.dout }));
+}
+run({
+  base: 18, tr: 1.0, bg: C.cream, nextBg: C.red, assets: SEQ_IMG,
+  vo: { ids: ['s04a', 's04b', 's04c', 's04d'], t0: 0.4, gap: 0.4, fallback: { s04a: 4.278, s04b: 4.349, s04c: 3.332, s04d: 3.96 } },
+  beats: BEATS,
+  events: B => [...B.tap.map(t => ({ name: 'sfx.tap', t })), { name: 'sfx.pop', t: B.tap[0] + 0.3 }, { name: 'sfx.pop', t: B.tap[1] + 0.3 }, { name: 'sfx.pop', t: B.tap[2] + 0.3 }],
+  init() {
+    S3 = GL3D.create(W * SCALE, H * SCALE);
+    P.body = panel(S3, SW, SH, 110, g => phoneBody(g, SW, SH)).redraw();
+    P.screen = panel(S3, SW, SH, 0, (g, st, cur, tapHint, rip) => {
+      g.save(); rr(g, 0, 0, SW, SH, 42); g.clip(); g.drawImage(ASSET(st.cur), 0, 0, SW, SH);
+      if (st.prev) { g.save(); g.globalAlpha = 1; g.drawImage(ASSET(st.prev), 0, 0, SW, SH); g.globalAlpha = st.k; g.drawImage(ASSET(st.cur), 0, 0, SW, SH); g.restore(); }
+      if (tapHint && tapHint.a > 0.01) { const r = tapHint.r, pul = 0.5 + 0.5 * Math.sin(tapHint.t * 7); g.save(); g.globalAlpha = tapHint.a; g.lineWidth = 4; g.strokeStyle = C.saffron; rr(g, r[0] - 5 - pul * 3, r[1] - 5 - pul * 3, r[2] + 10 + pul * 6, r[3] + 10 + pul * 6, 22); g.stroke(); g.restore(); }
+      rip.forEach(([x, y, k]) => ripple(g, x, y, k));
+      if (cur && cur.a > 0.01) { g.save(); g.globalAlpha = cur.a; cursor(g, cur.x, cur.y, cur.press); g.restore(); }
+      g.restore(); });
+  },
+  draw(c, u, B, VS, TOTAL, inTr) {
+    // soft light and a ground glow behind the phone (2D, drawn once, under the 3D layer)
+    const gl = c.createRadialGradient(W / 2, H * 0.62, 20, W / 2, H * 0.62, 640); gl.addColorStop(0, 'rgba(242,140,40,0.13)'); gl.addColorStop(1, 'rgba(242,140,40,0)'); c.fillStyle = gl; c.fillRect(0, 0, W, H);
+    leftText(c, u, B, VS); barsCard(c, u, B, VS); answerCards(c, u, B); tag(c, outCubic(prog(u, 0.8, 1.6)));
+    const draw3 = (ts) => {   // screen panel texture for time ts
+      const st = screenAt(ts, B), cu = cursorAt(ts, B), tp = TAPS.findIndex(t => t.img === st.cur);
+      let hint = null; if (tp >= 0) { const a0 = Math.max(B.tap[tp] - 1.0, [0.6, B.sw[1], B.sw[3], B.sw[5]][tp]); hint = { r: HL(TAPS[tp].img, TAPS[tp].box), a: outCubic(prog(ts, a0 + 0.2, a0 + 0.7)) * (1 - prog(ts, B.tap[tp] + 0.05, B.tap[tp] + 0.3)), t: ts }; }
+      const rip = TAPS.map((t, i) => { const [x, y] = center(t.img, t.box); return [x, y, prog(ts, B.tap[i], B.tap[i] + 0.75)]; });
+      P.screen.redraw(st, { x: cu.x, y: cu.y, a: cu.a, press: cu.press }, hint, rip); };
+    P.body.pos = [0, 0, -4]; P.screen.pos = [0, 0, 0];
+    const th = (ts) => cam(ts, TOTAL);
+    render3D(S3, c, u, TOTAL, { SUB: 4, shutter: 0.5 / 24, cam: th,
+      scene: (ts, cm) => { draw3(ts); const rot = [0, 0, 0]; P.body.rot = rot; P.screen.rot = rot; return [{ tex: P.body.tex, w: P.body.w, h: P.body.h, pos: P.body.pos, rot }, { tex: P.screen.tex, w: P.screen.w, h: P.screen.h, pos: P.screen.pos, rot, bias: 8, sheen: 0.05, sheenPos: 0.2 + 0.6 * prog(ts, 0, TOTAL) }]; } });
+  },
+  out(u, B, VS, TOTAL) {   // the Send check-in button (projected from the phone screen) grows and floods RED
+    const cm = cam(u, TOTAL), r = HL('mother-08-ready-to-send', 'send_button'), pts = [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0], r[1] + r[3]], [r[0] + r[2], r[1] + r[3]]].map(([x, y]) => S3.project(panelPoint(P.screen, x, y), cm));
+    const xs = pts.map(p => p[0] / SCALE), ys = pts.map(p => p[1] / SCALE), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+    return { kind: 'rect', x, y, w, h, r: 20 * (w / r[2]), col: C.saffron };
+  },
+});
+</script></body></html>
